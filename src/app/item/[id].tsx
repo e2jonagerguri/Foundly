@@ -1,0 +1,156 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { CalendarDays, ChevronLeft, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Avatar } from '@/components/avatar';
+import { Button } from '@/components/button';
+import { KindTag, StatusTag } from '@/components/tag';
+import { useQuery } from '@/hooks/use-query';
+import { getItem, markReturned, reportItem } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { formatDate } from '@/lib/format';
+import { confirm, notify } from '@/lib/notify';
+import { colors, radius } from '@/theme';
+
+const HOLDER_TEXT = { finder: 'Sendi është te personi që e gjeti', police: 'Sendi është dorëzuar në Polici', business: 'Sendi është te një biznes' };
+
+export default function ItemScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { profile } = useAuth();
+  const { data: item, loading } = useQuery(`item|${id}`, () => getItem(Number(id)));
+
+  if (loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
+  if (!item) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <Text style={styles.empty}>Postimi nuk u gjet ose nuk është më aktiv.</Text>
+        <Button label="Kthehu në ballinë" variant="secondary" onPress={() => router.replace('/home')} style={{ margin: 20 }} />
+      </SafeAreaView>
+    );
+  }
+
+  const lost = item.kind === 'lost';
+  const mine = profile?.id === item.owner_id;
+  const ownerName = item.owner?.full_name ?? 'Përdorues';
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <View style={styles.wrap}>
+        <ScrollView>
+          <View style={[styles.hero, { backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+            <Package size={72} color={lost ? colors.lost : colors.found} />
+            <Pressable accessibilityLabel="Kthehu" style={styles.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))}>
+              <ChevronLeft size={20} color={colors.text} />
+            </Pressable>
+          </View>
+          <View style={styles.body}>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              <KindTag kind={item.kind} />
+              {mine && <StatusTag status={item.status} />}
+            </View>
+            <Text style={styles.title}>{item.title}</Text>
+            <Meta icon={<MapPin size={18} color={colors.muted} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
+            <Meta icon={<CalendarDays size={18} color={colors.muted} />} text={`Postuar ${formatDate(item.created_at)}`} />
+            {item.current_holder && <Meta icon={<Package size={18} color={colors.muted} />} text={HOLDER_TEXT[item.current_holder]} />}
+
+            {!!item.description && (
+              <View style={{ gap: 6 }}>
+                <Text style={styles.label}>Përshkrimi</Text>
+                <Text style={styles.desc}>{item.description}</Text>
+              </View>
+            )}
+
+            {!lost && item.verification_question && !mine && (
+              <View style={[styles.note, { backgroundColor: colors.bg }]}>
+                <KeyRound size={20} color={colors.text} />
+                <Text style={[styles.noteText, { color: colors.text }]}>
+                  Për ta marrë sendin, do të duhet t’i përgjigjesh një pyetjeje që e di vetëm pronari.
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.owner}>
+              <Avatar name={ownerName} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>{mine ? 'Ti' : ownerName}</Text>
+                <Text style={styles.muted}>{lost ? 'E ka humbur' : 'E ka gjetur'}</Text>
+              </View>
+            </View>
+
+            <View style={styles.note}>
+              <ShieldCheck size={20} color={colors.primary} />
+              <Text style={styles.noteText}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
+            </View>
+
+            {!mine && profile && (
+              <Pressable
+                style={styles.report}
+                onPress={() =>
+                  confirm('Raporto postimin', 'Do ta raportosh këtë postim te ekipi i Foundly?', async () => {
+                    try {
+                      await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');
+                      notify('Faleminderit', 'Ekipi do ta shqyrtojë raportimin.');
+                    } catch (e) {
+                      notify('Nuk u dërgua', (e as Error).message);
+                    }
+                  }, 'Raporto')
+                }>
+                <Flag size={16} color={colors.muted} />
+                <Text style={styles.muted}>Raporto postimin</Text>
+              </Pressable>
+            )}
+          </View>
+        </ScrollView>
+        <View style={styles.footer}>
+          <Button
+            label="Shpërndaj"
+            variant="secondary"
+            style={{ flex: 1 }}
+            onPress={() => Share.share({ message: `${lost ? 'Humbur' : 'Gjetur'}: ${item.title} – ${item.city}. Shiko në Foundly.` })}
+          />
+          {mine ? (
+            item.status === 'approved' && (
+              <Button
+                label="U kthye te pronari"
+                style={{ flex: 1 }}
+                onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po')}
+              />
+            )
+          ) : (
+            <Button label="Dërgo mesazh" style={{ flex: 1 }} onPress={() => notify('Së shpejti', 'Mesazhet brenda aplikacionit janë hapi i radhës.')} />
+          )}
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function Meta({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <View style={styles.meta}>
+      {icon}
+      <Text style={styles.metaText}>{text}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  hero: { height: 250, alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', top: 12, left: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  body: { padding: 20, gap: 12 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  metaText: { flex: 1, fontSize: 14, color: colors.text },
+  label: { fontSize: 15, fontWeight: '600', color: colors.text },
+  desc: { fontSize: 14, lineHeight: 20, color: colors.muted },
+  muted: { fontSize: 13, color: colors.muted },
+  owner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.primaryLight },
+  noteText: { flex: 1, fontSize: 13, fontWeight: '500', color: colors.primary },
+  report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8, borderRadius: radius.sm },
+  footer: { flexDirection: 'row', gap: 12, padding: 20, paddingBottom: 26, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
+  empty: { textAlign: 'center', marginTop: 80, color: colors.muted },
+});

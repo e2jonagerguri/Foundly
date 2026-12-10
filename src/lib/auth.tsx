@@ -1,0 +1,99 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+
+import { DEMO_ADMIN_ID, DEMO_USER_ID, demo } from './demo-store';
+import { supabase } from './supabase';
+import type { Profile } from './types';
+
+type AuthContextValue = {
+  ready: boolean;
+  profile: Profile | null;
+  /** Returns an error message in Albanian, or null on success. */
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signUp: (input: { fullName: string; email: string; password: string; city: string }) => Promise<string | null>;
+  signOut: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+const BLOCKED = 'Llogaria jote është bllokuar. Kontakto ekipin e Foundly.';
+
+function translate(message: string): string {
+  if (/invalid login/i.test(message)) return 'Email-i ose fjalëkalimi është i gabuar.';
+  if (/already registered/i.test(message)) return 'Ky email është i regjistruar tashmë.';
+  if (/password/i.test(message)) return 'Fjalëkalimi duhet të ketë të paktën 8 shkronja.';
+  return message;
+}
+
+async function loadProfile(userId: string): Promise<Profile | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+  return (data as Profile | null) ?? null;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(!supabase);
+  const [profile, setProfile] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) setProfile(await loadProfile(data.session.user.id));
+      setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) setProfile(null);
+      else loadProfile(session.user.id).then(setProfile);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const value: AuthContextValue = {
+    ready,
+    profile,
+    async signIn(email, password) {
+      if (!email.trim() || !password) return 'Plotëso email-in dhe fjalëkalimin.';
+      if (!supabase) {
+        // Demo: any email works; an email containing "admin" opens the admin account.
+        const id = email.toLowerCase().includes('admin') ? DEMO_ADMIN_ID : DEMO_USER_ID;
+        setProfile(demo.profiles.find((p) => p.id === id) ?? null);
+        return null;
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) return translate(error.message);
+      const p = await loadProfile(data.user.id);
+      if (p?.is_blocked) {
+        await supabase.auth.signOut();
+        return BLOCKED;
+      }
+      setProfile(p);
+      return null;
+    },
+    async signUp({ fullName, email, password, city }) {
+      if (!fullName.trim() || !email.trim()) return 'Plotëso emrin dhe email-in.';
+      if (password.length < 8) return 'Fjalëkalimi duhet të ketë të paktën 8 shkronja.';
+      if (!supabase) {
+        setProfile(demo.profiles.find((p) => p.id === DEMO_USER_ID) ?? null);
+        return null;
+      }
+      // Role is never sent from the app: the database always creates 'user' accounts.
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { full_name: fullName.trim(), city } },
+      });
+      return error ? translate(error.message) : null;
+    },
+    async signOut() {
+      if (supabase) await supabase.auth.signOut();
+      setProfile(null);
+    },
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  return ctx;
+}

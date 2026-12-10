@@ -1,56 +1,70 @@
-# Welcome to your Expo app 👋
+# Foundly
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Lost & found app for Kosovo – one codebase for the **website**, **Android** and **iPhone** (Expo + React Native), with **Supabase** for accounts, database and photos.
 
-## Get started
+## What works today
 
-1. Install dependencies
+- Login / sign-up (Albanian UI)
+- Home feed with search, city filter and Lost / Found tabs
+- Post an item as the **owner** ("E kam humbur") or the **finder** ("E kam gjetur"): where the item is now, a verification question for the owner, hide personal details
+- Item details, share, report a post, owner can mark an item as returned
+- Profile with your posts and their status (pending / active / rejected / returned)
+- **Admin panel** (`/admin`, best on a computer): stats, approve / reject new posts, handle reports, block / unblock users
 
-   ```bash
-   npm install
-   ```
+Chat ("Mesazhet") and photo upload are next – the database tables for chat already exist.
 
-2. Start the app
+## Roles
 
-   ```bash
-   npx expo start
-   ```
+| Role | How you get it | Can do |
+|---|---|---|
+| `user` | Anyone who signs up | Post, search, report, manage own posts |
+| `admin` | Set manually in Supabase (SQL below) | Everything above + approve/reject, reports, block users |
 
-In the output, you'll find options to open the app in a
+These rules are enforced **in the database** (Row Level Security + triggers), not only in the app – so nobody can make themselves admin or approve their own post, even with a modified app.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Demo mode
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Without Supabase keys the app runs with sample data in memory. Any email logs you in; an email containing `admin` opens the admin panel.
 
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env      # then paste your Supabase URL and anon key
+npx expo start            # press w for web, or scan the QR code with Expo Go
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Supabase (one time)
 
-### Other setup steps
+1. Create a project at supabase.com (region: EU Central / Frankfurt).
+2. SQL Editor → paste and run `supabase/migrations/20261210000000_init.sql`.
+3. Project Settings → API → copy **Project URL** and **anon public key** into `.env`.
+4. Sign up in the app with your own email, then make yourself admin in the SQL Editor:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'YOUR@EMAIL.COM');
+```
 
-## Learn more
+## Useful commands
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run typecheck              # TypeScript
+npx eslint src                 # lint
+npx expo export --platform web # build the website into dist/ (deploy to Vercel/Netlify)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project layout
 
-## Join the community
+```
+src/app/            screens (Expo Router – every file is a page)
+  (tabs)/           home, post, messages, profile
+  item/[id].tsx     item details
+  admin/            admin panel (dashboard, reports, users)
+src/components/     buttons, cards, form fields…
+src/lib/            Supabase client, data functions, auth, demo data
+src/theme.ts        colors and sizes (same as the Figma file)
+supabase/migrations database schema + security rules
+```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Design: Figma file "Foundly – App Designs".
