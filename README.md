@@ -46,6 +46,13 @@ update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR@EMAIL.COM');
 ```
 
+## Put the website online (Vercel)
+
+1. vercel.com → Add New → Project → import this GitHub repo.
+2. Environment Variables: add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the publishable key).
+3. Deploy. Build settings come from `vercel.json`.
+4. In Supabase → Authentication → URL Configuration, set **Site URL** to your Vercel address.
+
 ## Useful commands
 
 ```bash
