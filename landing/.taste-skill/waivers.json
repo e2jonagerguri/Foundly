@@ -1,0 +1,6 @@
+[
+  { "check": "assets", "target": "(the page)", "reason": "Google Fonts is blocked by this build machine's network only; the live site loads it (checked on the Vercel deploy)" },
+  { "check": "no-visual", "target": "section#pyetjet", "reason": "the FAQ is the page's one picture-less section, which sections.md allows once; its neighbours both carry visuals" },
+  { "check": "copy-headline", "target": "h1#hero-h", "reason": "the page is in Albanian: 'Humbur e gjetur' is the category (lost and found) and 'Kosovën' the place; the check matches the English category words" },
+  { "check": "copy-headings", "target": "h2#kontrolli-h", "reason": "Albanian headings: each names a thing (postim = post, detajet = details, statusin = status, pyetjet = questions); the check looks for English nouns" }
+]

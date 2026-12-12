@@ -11,7 +11,7 @@ import { getItem, markReturned, reportItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 const HOLDER_TEXT = { finder: 'Sendi është te personi që e gjeti', police: 'Sendi është dorëzuar në Polici', business: 'Sendi është te një biznes' };
 
@@ -141,15 +141,15 @@ const styles = StyleSheet.create({
   hero: { height: 250, alignItems: 'center', justifyContent: 'center' },
   back: { position: 'absolute', top: 12, left: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   body: { padding: 20, gap: 12 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  metaText: { flex: 1, fontSize: 14, color: colors.text },
-  label: { fontSize: 15, fontWeight: '600', color: colors.text },
-  desc: { fontSize: 14, lineHeight: 20, color: colors.muted },
-  muted: { fontSize: 13, color: colors.muted },
+  metaText: { flex: 1, fontFamily: font.regular, fontSize: 14, color: colors.text },
+  label: { fontSize: 15, fontFamily: font.medium, color: colors.text },
+  desc: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
+  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
   owner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.primaryLight },
-  noteText: { flex: 1, fontSize: 13, fontWeight: '500', color: colors.primary },
+  noteText: { flex: 1, fontSize: 13, fontFamily: font.medium, color: colors.primary },
   report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8, borderRadius: radius.sm },
   footer: { flexDirection: 'row', gap: 12, padding: 20, paddingBottom: 26, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
   empty: { textAlign: 'center', marginTop: 80, color: colors.muted },

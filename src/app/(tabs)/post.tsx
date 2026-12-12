@@ -10,7 +10,7 @@ import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import type { Holder, ItemKind } from '@/lib/types';
-import { CATEGORIES, CITIES, colors, radius } from '@/theme';
+import { font, CATEGORIES, CITIES, colors, radius } from '@/theme';
 
 const HOLDERS: { value: Holder; label: string }[] = [
   { value: 'finder', label: 'Me mua' },
@@ -140,10 +140,10 @@ export default function PostScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
-  help: { fontSize: 13, color: colors.muted },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
+  title: { fontSize: 22, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  help: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
+  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -6 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  error: { color: colors.lost, fontSize: 14 },
+  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
 });

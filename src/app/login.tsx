@@ -8,7 +8,7 @@ import { Field } from '@/components/form';
 import { Screen } from '@/components/screen';
 import { useAuth } from '@/lib/auth';
 import { isDemo } from '@/lib/supabase';
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -61,11 +61,11 @@ export default function Login() {
 const styles = StyleSheet.create({
   logo: { alignItems: 'center', gap: 10, paddingTop: 24, paddingBottom: 12 },
   mark: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  brand: { fontSize: 30, fontWeight: '700', color: colors.primary },
-  muted: { fontSize: 14, color: colors.muted },
-  link: { fontSize: 14, fontWeight: '600', color: colors.primary },
+  brand: { fontSize: 30, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
+  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
+  link: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   footerRow: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  error: { color: colors.lost, fontSize: 14 },
+  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
   demo: { backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 12 },
-  demoText: { color: colors.primary, fontSize: 13 },
+  demoText: { color: colors.primary, fontFamily: font.regular, fontSize: 13 },
 });

@@ -9,7 +9,7 @@ import { Screen } from '@/components/screen';
 import { useQuery } from '@/hooks/use-query';
 import { myItems } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 export default function ProfileScreen() {
   const { profile, signOut } = useAuth();
@@ -69,13 +69,13 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   card: { alignItems: 'center', gap: 6, paddingVertical: 18, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  name: { fontSize: 19, fontWeight: '700', color: colors.text, marginTop: 4 },
-  muted: { fontSize: 13, color: colors.muted },
+  name: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text, marginTop: 4 },
+  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  statValue: { fontSize: 20, fontWeight: '700', color: colors.primary },
-  statLabel: { fontSize: 12, fontWeight: '500', color: colors.muted },
-  section: { fontSize: 17, fontWeight: '700', color: colors.text },
+  statValue: { fontSize: 20, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
+  statLabel: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
+  section: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
 });

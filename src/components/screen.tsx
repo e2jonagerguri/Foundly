@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors } from '@/theme';
+import { font, colors } from '@/theme';
 
 /** Page wrapper: safe area, background, optional scroll, optional fixed footer. */
 export function Screen({
@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
   footer: { padding: 20, paddingBottom: 26, gap: 12, flexDirection: 'row', backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '600', color: colors.text },
+  headerTitle: { fontSize: 18, fontFamily: font.medium, color: colors.text },
 });

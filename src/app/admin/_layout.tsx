@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { useAuth } from '@/lib/auth';
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 const NAV = [
   { href: '/admin', label: 'Paneli', icon: LayoutDashboard },
@@ -71,7 +71,7 @@ export default function AdminLayout() {
         <View style={styles.logo}>
           <Text style={styles.brand}>Foundly</Text>
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>ADMIN</Text>
+            <Text style={styles.badgeText}>Admin</Text>
           </View>
         </View>
         {nav}
@@ -103,15 +103,15 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
   sidebar: { width: 248, padding: 16, paddingTop: 24, gap: 4, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: colors.border },
   logo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 8, paddingBottom: 20 },
-  brand: { fontSize: 22, fontWeight: '700', color: colors.primary },
+  brand: { fontSize: 22, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.primaryLight },
-  badgeText: { fontSize: 11, fontWeight: '700', color: colors.primary },
+  badgeText: { fontSize: 11, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
   navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10 },
   navCompact: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, borderRadius: radius.pill, paddingVertical: 8 },
   navOn: { backgroundColor: colors.primaryLight },
-  navText: { fontSize: 14, fontWeight: '500', color: colors.text },
-  navTextOn: { fontWeight: '600', color: colors.primary },
+  navText: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  navTextOn: { fontFamily: font.medium, color: colors.primary },
   topNav: { gap: 8, padding: 12 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, marginTop: 8, borderRadius: 10, borderWidth: 1, borderColor: colors.border },
-  meName: { fontSize: 14, fontWeight: '600', color: colors.text },
+  meName: { fontSize: 14, fontFamily: font.medium, color: colors.text },
 });

@@ -1,4 +1,4 @@
-// Foundly design tokens – same values as the "Foundly Colors" variables in Figma.
+// Foundly design tokens – same values as the "Foundly Colors" variables in Figma and the landing page.
 export const colors = {
   primary: '#2F7F74',
   primaryLight: '#EDF5F3',
@@ -14,16 +14,23 @@ export const colors = {
   onPrimary: '#FFFFFF',
 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
+// taste-skill "round" radius scale: controls 10, panels 16, cards and frames 24; buttons are pills.
+export const radius = { sm: 10, md: 16, lg: 24, xl: 24, pill: 999 } as const;
+
+// Instrument Sans (the landing page's dealt type): 500 for headings and labels, 400 for text, never bolder.
+export const font = {
+  regular: 'InstrumentSans_400Regular',
+  medium: 'InstrumentSans_500Medium',
+} as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 
 export const type = {
-  title: { fontSize: 24, fontWeight: '700' as const, color: colors.text },
-  h2: { fontSize: 18, fontWeight: '700' as const, color: colors.text },
-  body: { fontSize: 15, color: colors.text },
-  label: { fontSize: 14, fontWeight: '600' as const, color: colors.text },
-  small: { fontSize: 13, color: colors.muted },
+  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  h2: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  body: { fontFamily: font.regular, fontSize: 15, color: colors.text },
+  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  small: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
 };
 
 export const CITIES = ['Prishtinë', 'Prizren', 'Pejë', 'Gjakovë', 'Ferizaj', 'Gjilan', 'Mitrovicë'] as const;

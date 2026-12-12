@@ -9,7 +9,7 @@ import { BackHeader, Screen } from '@/components/screen';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { isDemo } from '@/lib/supabase';
-import { CITIES, colors } from '@/theme';
+import { font, CITIES, colors } from '@/theme';
 
 export default function Register() {
   const { signUp } = useAuth();
@@ -55,12 +55,12 @@ export default function Register() {
 }
 
 const styles = StyleSheet.create({
-  muted: { fontSize: 14, color: colors.muted },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: -8 },
+  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
+  label: { fontSize: 14, fontFamily: font.medium, color: colors.text, marginBottom: -8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  termsText: { flex: 1, fontSize: 13, color: colors.text },
-  error: { color: colors.lost, fontSize: 14 },
+  termsText: { flex: 1, fontFamily: font.regular, fontSize: 13, color: colors.text },
+  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
 });

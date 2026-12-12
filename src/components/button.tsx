@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { colors, font, radius } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
+// react-native-web adds `hovered` to the pressable state
+type State = PressableStateCallbackType & { hovered?: boolean };
 
+/** Pill button (taste-skill "pill" look): it steps up 1px on hover and presses in on click. */
 export function Button({
   label,
   onPress,
@@ -30,11 +33,13 @@ export function Button({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => [
+      style={(state: State) => [
         styles.base,
         small && styles.small,
         { backgroundColor: v.bg, borderColor: v.border },
-        (pressed || disabled) && { opacity: disabled ? 0.5 : 0.85 },
+        state.hovered && !state.pressed && { transform: [{ translateY: -1 }], backgroundColor: v.hover },
+        state.pressed && { transform: [{ scale: 0.97 }] },
+        disabled && { opacity: 0.5 },
         style,
       ]}>
       {loading ? (
@@ -49,17 +54,17 @@ export function Button({
   );
 }
 
-const VARIANTS: Record<Variant, { bg: string; border: string; text: string }> = {
-  primary: { bg: colors.primary, border: colors.primary, text: colors.onPrimary },
-  secondary: { bg: colors.card, border: colors.border, text: colors.text },
-  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary },
-  dangerOutline: { bg: colors.card, border: colors.lost, text: colors.lost },
+const VARIANTS: Record<Variant, { bg: string; border: string; text: string; hover: string }> = {
+  primary: { bg: colors.primary, border: colors.primary, text: colors.onPrimary, hover: '#28706A' },
+  secondary: { bg: colors.border, border: colors.border, text: colors.text, hover: '#DEDED9' },
+  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary, hover: '#B04F44' },
+  dangerOutline: { bg: colors.card, border: colors.lost, text: colors.lost, hover: colors.lostBg },
 };
 
 const styles = StyleSheet.create({
-  base: { height: 52, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  small: { height: 34, borderRadius: radius.sm, borderWidth: 1, paddingHorizontal: 12 },
+  base: { height: 52, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  small: { height: 36, borderWidth: 1, paddingHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 16, fontWeight: '600' },
-  smallLabel: { fontSize: 13 },
+  label: { fontSize: 16, fontFamily: font.medium },
+  smallLabel: { fontSize: 13, fontFamily: font.medium },
 });

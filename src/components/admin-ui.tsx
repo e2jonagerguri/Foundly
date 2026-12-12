@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 export function AdminPage({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
@@ -42,10 +42,10 @@ export function EmptyRow({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   page: { padding: 28, gap: 20 },
-  title: { fontSize: 26, fontWeight: '700', color: colors.text },
-  subtitle: { fontSize: 14, color: colors.muted },
+  title: { fontSize: 26, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  subtitle: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
   panel: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },
-  panelTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  panelTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
 });

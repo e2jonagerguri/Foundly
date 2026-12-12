@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius } from '@/theme';
+import { font, colors, radius } from '@/theme';
 
 /** Labelled text input (Figma "Field"). */
 export function Field({ label, multiline, ...props }: { label: string } & TextInputProps) {
@@ -59,23 +59,23 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 
 const styles = StyleSheet.create({
   field: { gap: 8 },
-  label: { fontSize: 14, fontWeight: '600', color: colors.text },
+  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   input: {
     backgroundColor: colors.card,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: 16,
     paddingVertical: 13,
-    fontSize: 15,
+    fontFamily: font.regular, fontSize: 15,
     color: colors.text,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.md, backgroundColor: colors.border },
   segment: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 9 },
   segmentOn: { backgroundColor: colors.card },
-  segmentText: { fontSize: 14, fontWeight: '500', color: colors.muted },
-  segmentTextOn: { fontWeight: '600', color: colors.text },
+  segmentText: { fontSize: 14, fontFamily: font.medium, color: colors.muted },
+  segmentTextOn: { fontFamily: font.medium, color: colors.text },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  chipText: { fontSize: 13, fontWeight: '500', color: colors.text },
-  chipTextOn: { fontWeight: '600', color: colors.primary },
+  chipText: { fontSize: 13, fontFamily: font.medium, color: colors.text },
+  chipTextOn: { fontFamily: font.medium, color: colors.primary },
 });

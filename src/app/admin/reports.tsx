@@ -8,7 +8,7 @@ import { useQuery } from '@/hooks/use-query';
 import { closeReport, deleteItem, openReports } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
-import { colors } from '@/theme';
+import { font, colors } from '@/theme';
 
 export default function AdminReports() {
   const { data, reload } = useQuery('reports-all', openReports);
@@ -56,7 +56,7 @@ export default function AdminReports() {
 const styles = StyleSheet.create({
   icon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 200, gap: 3 },
-  title: { fontSize: 14, fontWeight: '600', color: colors.text },
-  muted: { fontSize: 12, color: colors.muted },
-  comment: { fontSize: 13, color: colors.text },
+  title: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  muted: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  comment: { fontFamily: font.regular, fontSize: 13, color: colors.text },
 });

@@ -10,7 +10,7 @@ import { useQuery } from '@/hooks/use-query';
 import { adminStats, openReports, pendingItems, setItemStatus } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { colors } from '@/theme';
+import { font, colors } from '@/theme';
 
 export default function AdminDashboard() {
   const stats = useQuery('stats', adminStats);
@@ -106,14 +106,14 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   stat: { flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  statValue: { fontSize: 24, fontWeight: '700', color: colors.text },
+  statValue: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
   thumb: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 160, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', gap: 8 },
-  itemTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  itemTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  muted: { fontSize: 12, color: colors.muted },
-  link: { fontSize: 13, fontWeight: '600', color: colors.primary },
+  muted: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  link: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
 });

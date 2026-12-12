@@ -4,7 +4,7 @@ import { Home, MessageSquare, Plus, User } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/theme';
+import { font, colors } from '@/theme';
 
 export default function TabsLayout() {
   const { ready, profile } = useAuth();
@@ -17,7 +17,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border, height: 72, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: font.medium },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
       <Tabs.Screen name="home" options={{ title: 'Ballina', tabBarIcon: ({ color }) => <Home size={22} color={color} /> }} />

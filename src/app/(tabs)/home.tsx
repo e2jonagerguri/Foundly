@@ -9,7 +9,7 @@ import { ItemCard } from '@/components/item-card';
 import { useQuery } from '@/hooks/use-query';
 import { listItems } from '@/lib/api';
 import type { ItemKind } from '@/lib/types';
-import { CITIES, colors, radius } from '@/theme';
+import { font, CITIES, colors, radius } from '@/theme';
 
 type Filter = 'all' | ItemKind;
 
@@ -89,13 +89,13 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   list: { padding: 20, paddingBottom: 32 },
   head: { gap: 16, marginBottom: 12 },
-  brand: { fontSize: 26, fontWeight: '700', color: colors.primary },
+  brand: { fontSize: 26, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
   city: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  cityText: { fontSize: 13, fontWeight: '500', color: colors.muted },
+  cityText: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.text },
-  section: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 4 },
+  searchInput: { flex: 1, paddingVertical: 14, fontFamily: font.regular, fontSize: 15, color: colors.text },
+  section: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text, marginTop: 4 },
   empty: { textAlign: 'center', color: colors.muted, marginTop: 24 },
   error: { color: colors.lost, borderRadius: radius.md },
 });

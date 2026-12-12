@@ -2,7 +2,7 @@ import { MessageSquare } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
-import { colors } from '@/theme';
+import { font, colors } from '@/theme';
 
 // Chat is the next feature to build (tables already exist in the database).
 export default function MessagesScreen() {
@@ -19,8 +19,8 @@ export default function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   empty: { alignItems: 'center', gap: 8, paddingTop: 80, paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  muted: { fontSize: 14, color: colors.muted, textAlign: 'center' },
+  emptyTitle: { fontSize: 17, fontFamily: font.medium, color: colors.text },
+  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted, textAlign: 'center' },
 });
