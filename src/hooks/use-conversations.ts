@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useQuery } from '@/hooks/use-query';
-import { listConversations, watchMessages } from '@/lib/api';
+import { listConversations, onChatChange, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
 /** The signed-in user's chats, refreshed when a new message arrives, plus the total unread count. */
@@ -16,7 +16,12 @@ export function useConversations() {
 
   useEffect(() => {
     if (!me) return;
-    return watchMessages(() => reload.current());
+    const stopLive = watchMessages(() => reload.current());
+    const stopLocal = onChatChange(() => reload.current());
+    return () => {
+      stopLive();
+      stopLocal();
+    };
   }, [me]);
 
   const unread = (q.data ?? []).reduce((n, c) => n + c.unread, 0);

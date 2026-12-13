@@ -174,6 +174,17 @@ export async function adminStats(): Promise<AdminStats> {
 }
 
 // ---------- Chat ----------
+// Tells chat lists and unread badges to refresh (a chat was read or a message was sent).
+const chatListeners = new Set<() => void>();
+export function onChatChange(fn: () => void): () => void {
+  chatListeners.add(fn);
+  return () => {
+    chatListeners.delete(fn);
+  };
+}
+function chatChanged() {
+  chatListeners.forEach((fn) => fn());
+}
 const nowIso = () => new Date().toISOString();
 
 function demoSummary(c: (typeof demo.conversations)[number], me: string): ConversationSummary {
@@ -204,6 +215,7 @@ export async function listConversations(me: string): Promise<ConversationSummary
     return demo.conversations
       .filter((c) => c.user_a === me || c.user_b === me)
       .map((c) => demoSummary(c, me))
+      .filter((c) => c.last_body !== null || !c.i_am_owner)
       .sort((a, b) => b.last_at.localeCompare(a.last_at));
   }
   const { data, error } = await supabase.rpc('my_conversations');
@@ -264,6 +276,7 @@ export async function sendMessage(conversationId: number, me: string, body: stri
   }
   const { data, error } = await supabase.from('messages').insert({ conversation_id: conversationId, sender_id: me, body: text }).select().single();
   fail(error);
+  chatChanged();
   return data as Message;
 }
 
@@ -281,6 +294,7 @@ export async function markRead(conversationId: number, me: string): Promise<void
   }
   const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId });
   fail(error);
+  chatChanged();
 }
 
 /**

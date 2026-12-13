@@ -13,6 +13,7 @@ import {
   View,
   type PressableStateCallbackType,
   type ScrollViewInstance,
+  type TextInputInstance,
   type TextInputKeyPressEvent,
 } from 'react-native';
 
@@ -40,6 +41,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   const [error, setError] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
+  const input = useRef<TextInputInstance>(null);
 
   // Messages that arrive while the chat is open (Supabase realtime); the demo store re-renders by itself.
   useEffect(() => {
@@ -138,6 +140,25 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             </View>
           );
         })}
+        {!all.some((m) => m.sender_id === me) && (
+          <View style={styles.starters}>
+            <Text style={styles.startersLabel}>Fillo me një pyetje</Text>
+            <View style={styles.startersRow}>
+              {starterQuestions(c.i_am_owner, c.item_kind).map((q) => (
+                <Pressable
+                  key={q}
+                  role="button"
+                  onPress={() => {
+                    setText(q);
+                    input.current?.focus();
+                  }}
+                  style={(st: Hover) => [styles.starter, st.hovered && styles.starterHover, st.pressed && { transform: [{ scale: 0.97 }] }]}>
+                  <Text style={styles.starterText}>{q}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
       </ScrollView>
 
       <View style={styles.composer}>
@@ -147,6 +168,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             Mesazhi për {c.other_name}
           </Text>
           <TextInput
+            ref={input}
             value={text}
             onChangeText={setText}
             onKeyPress={onKeyPress}
@@ -171,6 +193,38 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** Ready questions to open a chat, by who is writing and whether the post is a lost or a found item. */
+export function starterQuestions(iAmOwner: boolean, kind: 'lost' | 'found' | null): string[] {
+  if (!iAmOwner && kind === 'found') {
+    // I lost something and write to the person who found it
+    return [
+      'Përshëndetje! Mendoj se ky send është i imi.',
+      'Mund të të them një detaj që e di vetëm pronari.',
+      'A është ende te ti, apo e ke dorëzuar diku?',
+      'Kur dhe ku mund të takohemi për ta marrë?',
+    ];
+  }
+  if (!iAmOwner && kind === 'lost') {
+    // I found something and write to the person who lost it
+    return [
+      'Përshëndetje! Mendoj se e kam gjetur sendin tënd.',
+      'Mund ta përshkruash pak që të sigurohem që është i yti?',
+      'Ku e humbe saktësisht, dhe kur?',
+      'Ku të takohemi? Mund ta lë edhe te policia.',
+    ];
+  }
+  if (iAmOwner && kind === 'found') {
+    // I found it and someone says it is theirs
+    return [
+      'Më trego një detaj që e di vetëm pronari.',
+      'Ku dhe kur e humbe?',
+      'Mund të takohemi në një vend publik, p.sh. në qendër.',
+    ];
+  }
+  // I lost it and someone says they found it
+  return ['Faleminderit shumë që më shkrove!', 'Ku e gjete saktësisht?', 'Kur dhe ku mund të takohemi?'];
 }
 
 function mergeById(a: Message[], b: Message[]): Message[] {
@@ -219,6 +273,12 @@ const styles = StyleSheet.create({
   inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(40,112,106,0.18)' } as object,
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   sendOff: { backgroundColor: '#A9BDBA' },
+  starters: { gap: 8, marginTop: 8 },
+  startersLabel: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
+  startersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  starter: { minHeight: 44, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(40,112,106,0.35)', backgroundColor: colors.primaryLight },
+  starterHover: { borderColor: colors.primary },
+  starterText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 24 },

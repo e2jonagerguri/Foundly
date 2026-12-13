@@ -140,6 +140,8 @@ language sql stable security invoker set search_path = '' as $$
        order by m.created_at desc limit 1
     ) lm on true
    where (select auth.uid()) in (c.user_a, c.user_b)
+     -- an opened chat with no message yet shows only for the person who opened it
+     and (lm.body is not null or c.user_b = (select auth.uid()))
    order by c.last_message_at desc;
 $$;
 
