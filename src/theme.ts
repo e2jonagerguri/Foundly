@@ -1,10 +1,10 @@
 // Foundly design tokens – same values as the "Foundly Colors" variables in Figma and the landing page.
 export const colors = {
-  primary: '#2F7F74',
+  primary: '#28706A',
   primaryLight: '#EDF5F3',
-  lost: '#C25A4E',
+  lost: '#B04A3F',
   lostBg: '#FBEEEC',
-  found: '#3B7F5A',
+  found: '#2F6F4D',
   foundBg: '#EAF5EE',
   bg: '#F7F7F5',
   card: '#FFFFFF',

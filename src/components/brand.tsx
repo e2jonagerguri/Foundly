@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { colors, font } from '@/theme';
 
@@ -12,12 +12,21 @@ export function Mark({ size = 22, color = colors.text }: { size?: number; color?
   );
 }
 
-/** Mark + name, as in the landing page's nav. */
+/** Mark + name, as in the landing page's nav, drawn as one picture so the name never drifts off the page's left line. */
 export function Logo({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+  const h = Math.round(size * 1.3);
+  const w = Math.round(size * 4.9);
+  const m = size * 0.82;
   return (
-    <View style={styles.logo} accessibilityRole="header" accessibilityLabel="Foundly">
-      <Mark size={Math.round(size * 0.82)} color={color} />
-      <Text style={[styles.logoText, { fontSize: size, color }]}>Foundly</Text>
+    <View role="img" aria-label="Foundly" style={{ width: w, height: h }}>
+      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+        <G transform={`translate(0 ${(h - m) / 2}) scale(${m / 24})`}>
+          <Path fill={color} fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+        </G>
+        <SvgText x={m + size * 0.36} y={h / 2 + size * 0.36} fontSize={size} fontFamily={font.medium} letterSpacing={-0.5} fill={color}>
+          Foundly
+        </SvgText>
+      </Svg>
     </View>
   );
 }
@@ -28,6 +37,11 @@ export function Logo({ size = 22, color = colors.text }: { size?: number; color?
  */
 export function Ground({ style, children, tone = 'teal' }: { style?: ViewStyle; children?: React.ReactNode; tone?: 'teal' | 'lost' | 'found' }) {
   const t = TONES[tone];
+  if (Platform.OS === 'web') {
+    // On the web the ground is a CSS background, a layer behind the content rather than a picture.
+    const backgroundImage = `radial-gradient(75% 62% at 18% 112%, ${t.low}, transparent), radial-gradient(70% 58% at 86% -6%, ${t.high}, transparent), linear-gradient(${t.top}, ${t.bottom})`;
+    return <View style={[styles.ground, { backgroundImage } as ViewStyle, style]}>{children}</View>;
+  }
   return (
     <View style={[styles.ground, style]}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">

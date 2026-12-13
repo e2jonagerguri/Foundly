@@ -27,7 +27,7 @@ export default function AdminReports() {
       <Panel title="Të hapura">
         {data?.length === 0 && <EmptyRow text="Nuk ka raportime të hapura." />}
         {data?.map((r) => (
-          <Row key={r.id}>
+          <Row key={r.id} onPress={() => router.push(`/item/${r.item_id}`)}>
             <View style={styles.icon}>
               <Flag size={16} color={colors.lost} />
             </View>
@@ -38,8 +38,7 @@ export default function AdminReports() {
               </Text>
               {r.comment && <Text style={styles.comment}>“{r.comment}”</Text>}
             </View>
-            <Button small variant="secondary" label="Hap postimin" onPress={() => router.push(`/item/${r.item_id}`)} />
-            <Button small variant="secondary" label="Mbyll – s’ka shkelje" onPress={() => run(() => closeReport(r.id))} />
+            <Button small variant="secondary" label="Mbyll raportin" onPress={() => run(() => closeReport(r.id))} />
             <Button
               small
               variant="danger"
@@ -58,5 +57,5 @@ const styles = StyleSheet.create({
   info: { flex: 1, minWidth: 200, gap: 3 },
   title: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  comment: { fontFamily: font.regular, fontSize: 13, color: colors.text },
+  comment: { fontFamily: font.regular, fontSize: 14, color: colors.text },
 });

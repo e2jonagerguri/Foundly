@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+
+import { useLayout } from '@/hooks/use-layout';
 
 import { colors, font, panel, type } from '@/theme';
 
@@ -7,15 +9,15 @@ type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 /** Admin page: large title, optional line and control, then content (after the landing page's app frame). */
 export function AdminPage({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
-  const narrow = useWindowDimensions().width < 700;
+  const { wide, pad } = useLayout();
   return (
-    <ScrollView contentContainerStyle={[styles.page, narrow && { padding: 16, gap: 16 }]}>
+    <ScrollView contentContainerStyle={[styles.page, { paddingHorizontal: pad }, !wide && { paddingTop: 16, gap: 16 }]}>
       <View style={styles.head}>
         <View style={{ flex: 1, gap: 4, minWidth: 220 }}>
           <Text style={type.title} accessibilityRole="header">
             {title}
           </Text>
-          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+          {subtitle && <Text style={styles.lead}>{subtitle}</Text>}
         </View>
         {right}
       </View>
@@ -81,8 +83,9 @@ export function StatTile({ icon, tint, value, label }: { icon: ReactNode; tint: 
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 32, gap: 20 },
+  page: { paddingTop: 40, paddingBottom: 64, gap: 24 },
   head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 },
+  lead: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   subtitle: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
   panel: { ...panel, overflow: 'hidden' },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },

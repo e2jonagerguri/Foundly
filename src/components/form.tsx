@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type TextInputProps } from 'react-native';
 
 import { colors, font, panel, radius } from '@/theme';
@@ -9,10 +9,14 @@ type HoverState = PressableStateCallbackType & { hovered?: boolean };
 /** Labelled text input: hairline border, accent ring on focus, optional hint under it. */
 export function Field({ label, hint, multiline, onFocus, onBlur, ...props }: { label: string; hint?: string } & TextInputProps) {
   const [focused, setFocused] = useState(false);
+  const id = 'f' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text nativeID={id} style={styles.label}>
+        {label}
+      </Text>
       <TextInput
+        aria-labelledby={id}
         placeholderTextColor={colors.muted}
         multiline={multiline}
         onFocus={(e) => {
@@ -32,9 +36,9 @@ export function Field({ label, hint, multiline, onFocus, onBlur, ...props }: { l
 }
 
 /** A titled group of form fields on a white panel. */
-export function FormSection({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+export function FormSection({ title, note, children, grow }: { title: string; note?: string; children: ReactNode; grow?: boolean }) {
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, grow && { flexGrow: 1 }]}>
       <View style={{ gap: 2 }}>
         <Text style={styles.sectionTitle}>{title}</Text>
         {note && <Text style={styles.hint}>{note}</Text>}
@@ -78,8 +82,8 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      role="radio"
+      aria-checked={!!selected}
       style={(s: HoverState) => [styles.chip, selected && styles.chipOn, !selected && s.hovered && styles.chipHover, s.pressed && { transform: [{ scale: 0.97 }] }]}>
       {selected && <Check size={14} color={colors.primary} />}
       <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
@@ -102,22 +106,22 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
-  inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(47,127,116,0.18)', outlineStyle: 'none' } as object,
+  inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(40,112,106,0.18)', outlineStyle: 'none' } as object,
   multiline: { minHeight: 104, textAlignVertical: 'top' },
   section: { ...panel, padding: 18, gap: 16 },
   sectionTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
   segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: '#ECECE8' },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.pill },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.pill },
   segmentHover: { backgroundColor: 'rgba(255,255,255,0.55)' },
   segmentOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 12px -6px rgba(43,47,54,0.25)' },
-  segmentText: { fontSize: 14, fontFamily: font.medium, color: colors.muted },
+  segmentText: { fontSize: 14, fontFamily: font.medium, color: '#545A65' },
   segmentTextOn: { color: colors.text },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingHorizontal: 16,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: 'rgba(43,47,54,0.12)',

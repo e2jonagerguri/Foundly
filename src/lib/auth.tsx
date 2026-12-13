@@ -24,6 +24,14 @@ function translate(message: string): string {
   return message;
 }
 
+/** Demo build only (no Supabase keys): `?as=user` or `?as=admin` opens a page already signed in, so each screen can be checked by URL. */
+function demoProfileFromUrl(): Profile | null {
+  if (supabase || typeof window === 'undefined' || !window.location) return null;
+  const as = new URLSearchParams(window.location.search).get('as');
+  const id = as === 'admin' ? DEMO_ADMIN_ID : as === 'user' ? DEMO_USER_ID : null;
+  return id ? (demo.profiles.find((p) => p.id === id) ?? null) : null;
+}
+
 async function loadProfile(userId: string): Promise<Profile | null> {
   if (!supabase) return null;
   const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
@@ -32,7 +40,7 @@ async function loadProfile(userId: string): Promise<Profile | null> {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!supabase);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(demoProfileFromUrl);
 
   useEffect(() => {
     if (!supabase) return;

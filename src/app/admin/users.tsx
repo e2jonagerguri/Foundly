@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AdminPage, Panel, Row } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
-import { Chip } from '@/components/form';
+import { Chip, Field } from '@/components/form';
 import { Pill } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
 import { listProfiles, setBlocked } from '@/lib/api';
@@ -33,9 +33,11 @@ export default function AdminUsers() {
   }
 
   return (
-    <AdminPage title="Përdoruesit" subtitle={`${all.length} përdorues gjithsej`}>
-      <TextInput value={q} onChangeText={setQ} placeholder="Kërko sipas emrit…" placeholderTextColor={colors.muted} style={styles.search} />
-      <View style={styles.filters}>
+    <AdminPage title="Përdoruesit" subtitle={`${all.length} përdorues gjithsej. Adminët e rinj shtohen vetëm nga Supabase, jo nga aplikacioni.`}>
+      <View style={{ maxWidth: 420 }}>
+        <Field label="Kërko përdorues" placeholder="Emri ose mbiemri" value={q} onChangeText={setQ} />
+      </View>
+      <View role="radiogroup" aria-label="Filtro përdoruesit" style={styles.filters}>
         <Chip label={`Të gjithë · ${all.length}`} selected={filter === 'all'} onPress={() => setFilter('all')} />
         <Chip label={`Përdorues · ${all.filter((p) => p.role === 'user').length}`} selected={filter === 'user'} onPress={() => setFilter('user')} />
         <Chip label={`Admin · ${all.filter((p) => p.role === 'admin').length}`} selected={filter === 'admin'} onPress={() => setFilter('admin')} />
@@ -60,15 +62,11 @@ export default function AdminUsers() {
           </Row>
         ))}
       </Panel>
-      <Text style={styles.muted}>
-        Adminët e rinj shtohen nga paneli i Supabase (SQL), jo nga aplikacioni – kështu askush nuk mund ta bëjë veten admin.
-      </Text>
     </AdminPage>
   );
 }
 
 const styles = StyleSheet.create({
-  search: { backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11, fontFamily: font.regular, fontSize: 15, color: colors.text, maxWidth: 360, outlineStyle: 'none' } as object,
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   info: { flex: 1, minWidth: 140 },
   name: { fontSize: 15, fontFamily: font.medium, color: colors.text },

@@ -31,7 +31,7 @@ export function ItemCard({ item, onPress, showStatus }: { item: Item; onPress?: 
         </Text>
         <View style={styles.meta}>
           <MapPin size={14} color={colors.muted} />
-          <Text style={styles.metaText} numberOfLines={1}>
+          <Text style={styles.metaText} numberOfLines={2}>
             {[item.location_text, item.city].filter(Boolean).join(', ')} · {timeAgo(item.created_at)}
           </Text>
         </View>
@@ -44,9 +44,9 @@ const styles = StyleSheet.create({
   card: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 },
   lifted: { transform: [{ translateY: -2 }], boxShadow: '0 1px 2px rgba(43,47,54,0.05), 0 22px 40px -22px rgba(43,47,54,0.45)' },
   photo: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1, gap: 6 },
+  info: { flex: 1, minWidth: 0, gap: 6 },
   tags: { flexDirection: 'row', gap: 6 },
   title: { fontSize: 16, fontFamily: font.medium, letterSpacing: -0.2, color: colors.text },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { flex: 1, fontFamily: font.regular, fontSize: 13, color: colors.muted },
+  meta: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
+  metaText: { flex: 1, minWidth: 0, fontFamily: font.regular, fontSize: 13, color: colors.muted },
 });

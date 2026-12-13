@@ -11,6 +11,7 @@ import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
 import { getItem, markReturned, reportItem } from '@/lib/api';
+import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
@@ -22,6 +23,7 @@ export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useAuth();
   const { data: item, loading } = useQuery(`item|${id}`, () => getItem(Number(id)));
+  const { wide, pad } = useLayout();
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!item) {
@@ -43,97 +45,104 @@ export default function ItemScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.wrap}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-          <Ground tone={lost ? 'lost' : 'found'} style={styles.hero}>
-            <View style={styles.heroIcon}>
-              <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
-            </View>
-            <View style={styles.back}>
-              <BackButton floating />
-            </View>
-          </Ground>
-
-          <View style={styles.body}>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              <KindTag kind={item.kind} />
-              {mine && <StatusTag status={item.status} />}
-            </View>
-            <Text style={type.title} accessibilityRole="header">
-              {item.title}
-            </Text>
-
-            <View style={styles.card}>
-              <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
-              <Meta icon={<CalendarDays size={18} color={colors.text} />} text={`Postuar ${formatDate(item.created_at)}`} />
-              {item.current_holder && <Meta icon={<Package size={18} color={colors.text} />} text={HOLDER_TEXT[item.current_holder]} />}
-            </View>
-
-            {!!item.description && (
-              <View style={{ gap: 6 }}>
-                <Text style={styles.label}>Përshkrimi</Text>
-                <Text style={styles.desc}>{item.description}</Text>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: pad, paddingBottom: 32 }}>
+          <View style={styles.back}>
+            <BackButton />
+          </View>
+          <View style={wide ? styles.split : undefined}>
+            <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : styles.hero}>
+              <View style={styles.heroIcon}>
+                <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
               </View>
-            )}
+            </Ground>
 
-            {!lost && item.verification_question && !mine && (
-              <View style={styles.note}>
-                <KeyRound size={20} color={colors.text} />
-                <Text style={styles.noteText}>Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.</Text>
+            <View style={[styles.body, wide && styles.bodyWide]}>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                <KindTag kind={item.kind} />
+                {mine && <StatusTag status={item.status} />}
               </View>
-            )}
+              <Text style={type.title} accessibilityRole="header">
+                {item.title}
+              </Text>
 
-            <View style={[styles.card, styles.owner]}>
-              <Avatar name={ownerName} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.label}>{mine ? 'Ti' : ownerName}</Text>
-                <Text style={styles.muted}>{lost ? 'E ka humbur' : 'E ka gjetur'}</Text>
+              <View style={styles.card}>
+                <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
+                <Meta icon={<CalendarDays size={18} color={colors.text} />} text={`Postuar ${formatDate(item.created_at)}`} />
+                {item.current_holder && <Meta icon={<Package size={18} color={colors.text} />} text={HOLDER_TEXT[item.current_holder]} />}
               </View>
-            </View>
+              <View style={styles.actions}>
+                <Button
+                  label="Shpërndaj"
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  onPress={() => Share.share({ message: `${lost ? 'Humbur' : 'Gjetur'}: ${item.title} – ${item.city}. Shiko në Foundly.` })}
+                />
+                {mine ? (
+                  item.status === 'approved' && (
+                    <Button
+                      label="U kthye te pronari"
+                      style={{ flex: 1 }}
+                      onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po')}
+                    />
+                  )
+                ) : (
+                  <Button label="Dërgo mesazh" style={{ flex: 1 }} onPress={() => notify('Së shpejti', 'Mesazhet brenda aplikacionit janë hapi i radhës.')} />
+                )}
+              </View>
 
-            <View style={[styles.note, styles.safety]}>
-              <ShieldCheck size={20} color={colors.primary} />
-              <Text style={[styles.noteText, { color: colors.primary }]}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
-            </View>
+              {!!item.description && (
+                <View style={{ gap: 6 }}>
+                  <Text style={styles.label}>Përshkrimi</Text>
+                  <Text style={styles.desc}>{item.description}</Text>
+                </View>
+              )}
 
-            {!mine && profile && (
-              <Pressable
-                style={styles.report}
-                accessibilityRole="button"
-                onPress={() =>
-                  confirm('Raporto postimin', 'Do ta raportosh këtë postim te ekipi i Foundly?', async () => {
-                    try {
-                      await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');
-                      notify('Faleminderit', 'Ekipi do ta shqyrtojë raportimin.');
-                    } catch (e) {
-                      notify('Nuk u dërgua', (e as Error).message);
-                    }
-                  }, 'Raporto')
-                }>
-                <Flag size={16} color={colors.muted} />
-                <Text style={styles.muted}>Raporto postimin</Text>
-              </Pressable>
-            )}
+              {!lost && item.verification_question && !mine && (
+                <View style={styles.note}>
+                  <KeyRound size={20} color={colors.text} />
+                  <Text style={styles.noteText}>Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.</Text>
+                </View>
+              )}
+
+              <View style={[styles.card, styles.owner]}>
+                <Avatar name={ownerName} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.label}>{mine ? 'Ti' : ownerName}</Text>
+                  <Text style={styles.muted}>{lost ? 'E ka humbur' : 'E ka gjetur'}</Text>
+                </View>
+              </View>
+
+              <View style={[styles.note, styles.safety]}>
+                <ShieldCheck size={20} color={colors.primary} />
+                <Text style={[styles.noteText, { color: colors.primary }]}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
+              </View>
+
+              {!mine && profile && (
+                <Pressable
+                  style={styles.report}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    confirm(
+                      'Raporto postimin',
+                      'Do ta raportosh këtë postim te ekipi i Foundly?',
+                      async () => {
+                        try {
+                          await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');
+                          notify('Faleminderit', 'Ekipi do ta shqyrtojë raportimin.');
+                        } catch (e) {
+                          notify('Nuk u dërgua', (e as Error).message);
+                        }
+                      },
+                      'Raporto',
+                    )
+                  }>
+                  <Flag size={16} color={colors.muted} />
+                  <Text style={styles.muted}>Raporto postimin</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         </ScrollView>
-        <View style={styles.footer}>
-          <Button
-            label="Shpërndaj"
-            variant="secondary"
-            style={{ flex: 1 }}
-            onPress={() => Share.share({ message: `${lost ? 'Humbur' : 'Gjetur'}: ${item.title} – ${item.city}. Shiko në Foundly.` })}
-          />
-          {mine ? (
-            item.status === 'approved' && (
-              <Button
-                label="U kthye te pronari"
-                style={{ flex: 1 }}
-                onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po')}
-              />
-            )
-          ) : (
-            <Button label="Dërgo mesazh" style={{ flex: 1 }} onPress={() => notify('Së shpejti', 'Mesazhet brenda aplikacionit janë hapi i radhës.')} />
-          )}
-        </View>
       </View>
     </SafeAreaView>
   );
@@ -150,11 +159,15 @@ function Meta({ icon, text }: { icon: ReactNode; text: string }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  hero: { height: 240, margin: 12, marginBottom: 0, borderRadius: 24 },
+  wrap: { flex: 1, width: '100%' },
+  hero: { height: 220, borderRadius: 24 },
+  heroWide: { flex: 1, height: 460 },
+  split: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 24 },
   heroIcon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  back: { position: 'absolute', top: 12, left: 12 },
-  body: { padding: 20, gap: 14 },
+  back: { paddingTop: 12, paddingBottom: 12, alignItems: 'flex-start' },
+  body: { paddingTop: 20, gap: 14 },
+  bodyWide: { flex: 1, paddingTop: 0 },
+  actions: { flexDirection: 'row', gap: 12, paddingTop: 6 },
   card: { ...panel, padding: 14, gap: 10 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   metaText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
@@ -166,5 +179,4 @@ const styles = StyleSheet.create({
   safety: { backgroundColor: colors.primaryLight },
   noteText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
   report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8 },
-  footer: { flexDirection: 'row', gap: 12, padding: 16, paddingHorizontal: 20, paddingBottom: 24, backgroundColor: 'rgba(255,255,255,0.92)', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.08)' },
 });

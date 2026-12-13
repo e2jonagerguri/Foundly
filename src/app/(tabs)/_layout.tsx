@@ -1,18 +1,45 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Home, MessageSquare, Plus, User } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { Button } from '@/components/button';
+import { TopNav } from '@/components/top-nav';
+import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
 
 export default function TabsLayout() {
   const { ready, profile } = useAuth();
+  const { wide } = useLayout();
   if (ready && !profile) return <Redirect href="/login" />;
 
   return (
     <Tabs
+      tabBar={
+        wide
+          ? ({ state, descriptors, navigateToTab }) => (
+              <TopNav
+                links={state.routes
+                  .filter((r) => r.name !== 'post')
+                  .map((r) => ({
+                    key: r.key,
+                    label: String(descriptors[r.key]?.options.title ?? r.name),
+                    on: state.routes[state.index]?.key === r.key,
+                    onPress: () => navigateToTab(r.key),
+                  }))}
+                right={
+                  <>
+                    {profile?.role === 'admin' && <Button small variant="secondary" label="Paneli i adminit" onPress={() => router.push('/admin')} />}
+                    <Button small label="Posto një send" onPress={() => router.push('/post')} />
+                  </>
+                }
+              />
+            )
+          : undefined
+      }
       screenOptions={{
+        tabBarPosition: wide ? 'top' : 'bottom',
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
@@ -39,7 +66,7 @@ export default function TabsLayout() {
                 backgroundColor: colors.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: focused ? '0 0 0 3px rgba(47,127,116,0.18)' : '0 4px 10px -4px rgba(47,127,116,0.6)',
+                boxShadow: focused ? '0 0 0 3px rgba(40,112,106,0.18)' : '0 4px 10px -4px rgba(40,112,106,0.6)',
               }}>
               <Plus size={18} color={colors.onPrimary} />
             </View>

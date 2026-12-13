@@ -53,7 +53,7 @@ export default function Register() {
       <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} />
       <View style={{ gap: 8 }}>
         <Text style={styles.label}>Qyteti</Text>
-        <View style={styles.chips}>
+        <View role="radiogroup" style={styles.chips}>
           {CITIES.map((c) => (
             <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
           ))}
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   termsText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
   error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
-  switch: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 4 },
-  muted: { fontSize: 15, fontFamily: font.regular, color: colors.muted },
-  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
+  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
 });

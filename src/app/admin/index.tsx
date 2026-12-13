@@ -73,7 +73,7 @@ export default function AdminDashboard() {
         <Panel title="Raportimet e fundit" grow={1} right={<Text style={styles.link} onPress={() => router.push('/admin/reports')}>Shiko të gjitha</Text>}>
           {reports.data?.length === 0 && <EmptyRow text="Nuk ka raportime të hapura." />}
           {reports.data?.slice(0, 5).map((r) => (
-            <Row key={r.id}>
+            <Row key={r.id} onPress={() => router.push('/admin/reports')}>
               <View style={[styles.thumb, { backgroundColor: colors.lostBg }]}>
                 <Flag size={16} color={colors.lost} />
               </View>
@@ -81,7 +81,6 @@ export default function AdminDashboard() {
                 <Text style={styles.itemTitle}>{r.reason}</Text>
                 <Text style={styles.muted}>“{r.item?.title ?? 'Postim i fshirë'}” · {timeAgo(r.created_at)}</Text>
               </View>
-              <Button small variant="secondary" label="Shiko" onPress={() => router.push('/admin/reports')} />
             </Row>
           ))}
         </Panel>
@@ -107,7 +106,7 @@ const styles = StyleSheet.create({
   stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
-  cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
+  cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' },
   thumb: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 160, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },

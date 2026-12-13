@@ -6,6 +6,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
 import { PageHeader, Screen } from '@/components/screen';
+import { useLayout } from '@/hooks/use-layout';
 import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
@@ -36,8 +37,14 @@ export default function PostScreen() {
   const found = kind === 'found';
 
   function reset() {
-    setTitle(''); setPlace(''); setWhen(''); setDescription(''); setQuestion('');
+    setTitle('');
+    setPlace('');
+    setWhen('');
+    setDescription('');
+    setQuestion('');
   }
+
+  const { wide } = useLayout();
 
   async function submit() {
     if (!profile) return;
@@ -70,79 +77,103 @@ export default function PostScreen() {
   }
 
   return (
-    <Screen footer={<Button label={found ? 'Publiko sendin e gjetur' : 'Publiko postimin'} onPress={submit} loading={busy} style={{ flex: 1 }} />}>
+    <Screen
+      footer={
+        <Button label={found ? 'Publiko sendin e gjetur' : 'Publiko postimin'} onPress={submit} loading={busy} style={wide ? { minWidth: 280 } : { flex: 1 }} />
+      }>
       <PageHeader
         title="Posto një send"
-        subtitle={found ? 'Faleminderit që po ndihmon. Pronari e gjen postimin sipas qytetit dhe llojit.' : 'Posto si pronar, ose kalo te “E kam gjetur” nëse ke gjetur diçka.'}
+        subtitle={
+          found
+            ? 'Faleminderit që po ndihmon. Pronari e gjen postimin sipas qytetit dhe llojit.'
+            : 'Posto si pronar, ose kalo te “E kam gjetur” nëse ke gjetur diçka.'
+        }
       />
-      <Segmented<ItemKind>
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: 'lost', label: 'E kam humbur' },
-          { value: 'found', label: 'E kam gjetur' },
-        ]}
-      />
+      <View style={wide ? { maxWidth: 420 } : undefined}>
+        <Segmented<ItemKind>
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'lost', label: 'E kam humbur' },
+            { value: 'found', label: 'E kam gjetur' },
+          ]}
+        />
+      </View>
 
-      <FormSection title="Sendi">
-        <Field label={found ? 'Çfarë ke gjetur?' : 'Çfarë ke humbur?'} placeholder="p.sh. Portofol, çelësa, telefon" value={title} onChangeText={setTitle} />
-        <View style={styles.group}>
-          <Text style={styles.label}>Kategoria</Text>
-          <View style={styles.chips}>
-            {CATEGORIES.map((c) => (
-              <Chip key={c.key} label={c.label} selected={category === c.key} onPress={() => setCategory(c.key)} />
-            ))}
-          </View>
-        </View>
-        <Field label="Përshkrimi" placeholder="Ngjyra, marka, shenja dalluese…" multiline value={description} onChangeText={setDescription} />
-      </FormSection>
-
-      <FormSection title="Vendi dhe koha">
-        <View style={styles.group}>
-          <Text style={styles.label}>Qyteti</Text>
-          <View style={styles.chips}>
-            {CITIES.map((c) => (
-              <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
-            ))}
-          </View>
-        </View>
-        <Field label={found ? 'Ku e ke gjetur?' : 'Ku e ke humbur?'} placeholder="p.sh. Rr. Nëna Terezë, pranë parkut" value={place} onChangeText={setPlace} />
-        <Field label="Kur?" placeholder="p.sh. Sot rreth orës 14:00" value={when} onChangeText={setWhen} />
-      </FormSection>
-
-      {found && (
-        <FormSection title="Për pronarin" note="Këto e mbrojnë pronarin dhe ty.">
-          <View style={styles.group}>
-            <Text style={styles.label}>Ku ndodhet sendi tani?</Text>
-            <View style={styles.chips}>
-              {HOLDERS.map((h) => (
-                <Chip key={h.value} label={h.label} selected={holder === h.value} onPress={() => setHolder(h.value)} />
-              ))}
-            </View>
-          </View>
-          <Field
-            label="Pyetje verifikimi"
-            hint="Vetëm pronari duhet ta dijë përgjigjen."
-            placeholder="p.sh. Çfarë ngjyre ka varësja?"
-            value={question}
-            onChangeText={setQuestion}
-          />
-          <View style={styles.toggle}>
-            <EyeOff size={20} color={colors.text} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.label}>Fshih detajet personale</Text>
-              <Text style={styles.help}>Emri ose numri në dokument nuk shfaqen.</Text>
-            </View>
-            <Switch
-              value={hidePersonal}
-              onValueChange={setHidePersonal}
-              trackColor={{ true: colors.primary, false: '#D9D9D4' }}
-              thumbColor={colors.card}
-              accessibilityLabel="Fshih detajet personale"
+      <View style={[styles.cols, wide && styles.colsWide]}>
+        <View style={styles.col}>
+          <FormSection title="Sendi" grow={wide && !found}>
+            <Field
+              label={found ? 'Çfarë ke gjetur?' : 'Çfarë ke humbur?'}
+              placeholder="p.sh. Portofol, çelësa, telefon"
+              value={title}
+              onChangeText={setTitle}
             />
-          </View>
-        </FormSection>
-      )}
+            <View style={styles.group}>
+              <Text style={styles.label}>Kategoria</Text>
+              <View role="radiogroup" style={styles.chips}>
+                {CATEGORIES.map((c) => (
+                  <Chip key={c.key} label={c.label} selected={category === c.key} onPress={() => setCategory(c.key)} />
+                ))}
+              </View>
+            </View>
+            <Field label="Përshkrimi" placeholder="Ngjyra, marka, shenja dalluese…" multiline value={description} onChangeText={setDescription} />
+          </FormSection>
+        </View>
+        <View style={styles.col}>
+          <FormSection title="Vendi dhe koha" grow={wide && !found}>
+            <View style={styles.group}>
+              <Text style={styles.label}>Qyteti</Text>
+              <View role="radiogroup" style={styles.chips}>
+                {CITIES.map((c) => (
+                  <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
+                ))}
+              </View>
+            </View>
+            <Field
+              label={found ? 'Ku e ke gjetur?' : 'Ku e ke humbur?'}
+              placeholder="p.sh. Rr. Nëna Terezë, pranë parkut"
+              value={place}
+              onChangeText={setPlace}
+            />
+            <Field label="Kur?" placeholder="p.sh. Sot rreth orës 14:00" value={when} onChangeText={setWhen} />
+          </FormSection>
+
+          {found && (
+            <FormSection title="Për pronarin" note="Këto e mbrojnë pronarin dhe ty.">
+              <View style={styles.group}>
+                <Text style={styles.label}>Ku ndodhet sendi tani?</Text>
+                <View role="radiogroup" style={styles.chips}>
+                  {HOLDERS.map((h) => (
+                    <Chip key={h.value} label={h.label} selected={holder === h.value} onPress={() => setHolder(h.value)} />
+                  ))}
+                </View>
+              </View>
+              <Field
+                label="Pyetje verifikimi"
+                hint="Vetëm pronari duhet ta dijë përgjigjen."
+                placeholder="p.sh. Çfarë ngjyre ka varësja?"
+                value={question}
+                onChangeText={setQuestion}
+              />
+              <View style={styles.toggle}>
+                <EyeOff size={20} color={colors.text} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.label}>Fshih detajet personale</Text>
+                  <Text style={styles.help}>Emri ose numri në dokument nuk shfaqen.</Text>
+                </View>
+                <Switch
+                  value={hidePersonal}
+                  onValueChange={setHidePersonal}
+                  trackColor={{ true: colors.primary, false: '#D9D9D4' }}
+                  thumbColor={colors.card}
+                  accessibilityLabel="Fshih detajet personale"
+                />
+              </View>
+            </FormSection>
+          )}
+        </View>
+      </View>
       {error && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -157,6 +188,16 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   group: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, backgroundColor: colors.bg },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: colors.bg,
+  },
+  cols: { gap: 16 },
+  colsWide: { flexDirection: 'row', alignItems: 'stretch', gap: 24 },
+  col: { flex: 1, gap: 16 },
   error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
 });

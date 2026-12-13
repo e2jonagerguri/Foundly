@@ -55,10 +55,10 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  switch: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 4 },
-  muted: { fontSize: 15, fontFamily: font.regular, color: colors.muted },
-  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
+  switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
+  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
   error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
-  demo: { backgroundColor: colors.primaryLight, borderRadius: 12, padding: 12 },
-  demoText: { color: colors.primary, fontSize: 14, fontFamily: font.regular },
+  demo: { borderLeftWidth: 0 },
+  demoText: { color: colors.text, fontSize: 14, fontFamily: font.regular },
 });

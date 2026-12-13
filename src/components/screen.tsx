@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { useLayout } from '@/hooks/use-layout';
 import { colors, font, type } from '@/theme';
 
-/** Page wrapper: safe area, background, optional scroll, optional fixed footer. */
+/** Page wrapper: safe area, background, the page grid (one container), optional closing actions in the flow. */
 export function Screen({
   children,
   scroll = true,
@@ -18,18 +19,23 @@ export function Screen({
   footer?: ReactNode;
   edges?: Edge[];
 }) {
+  const { wide, pad } = useLayout();
+  const content = [styles.content, { paddingHorizontal: pad }, wide && styles.contentWide];
+  const body = (
+    <>
+      {children}
+      {footer && <View style={styles.actions}>{footer}</View>}
+    </>
+  );
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
-      <View style={styles.center}>
-        {scroll ? (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={[styles.content, { flex: 1 }]}>{children}</View>
-        )}
-        {footer && <View style={styles.footer}>{footer}</View>}
-      </View>
+      {scroll ? (
+        <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">
+          {body}
+        </ScrollView>
+      ) : (
+        <View style={[content, { flex: 1 }]}>{body}</View>
+      )}
     </SafeAreaView>
   );
 }
@@ -79,26 +85,16 @@ export function BackButton({ floating }: { floating?: boolean }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  // keeps the phone layout readable when opened on a wide web screen
-  center: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  content: { padding: 20, paddingBottom: 32, gap: 16 },
-  footer: {
-    padding: 16,
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-    gap: 12,
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(43,47,54,0.08)',
-  },
+  content: { paddingTop: 20, paddingBottom: 32, gap: 16 },
+  contentWide: { paddingTop: 40, paddingBottom: 64, gap: 24 },
+  actions: { flexDirection: 'row', gap: 12, paddingTop: 4 },
   pageHeader: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingTop: 4 },
-  subtitle: { fontSize: 15, fontFamily: font.regular, color: colors.muted },
+  subtitle: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: 'rgba(43,47,54,0.10)',

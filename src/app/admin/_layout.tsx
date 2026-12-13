@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/avatar';
 import { Logo } from '@/components/brand';
+import { Button } from '@/components/button';
+import { TopNav } from '@/components/top-nav';
 import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
 
@@ -66,23 +67,17 @@ export default function AdminLayout() {
   }
 
   return (
-    <View style={styles.row}>
-      <View style={styles.sidebar}>
-        <View style={styles.logo}>
-          <Logo size={22} />
-          <Text style={styles.badge}>Admin</Text>
-        </View>
-        {items}
-        <View style={{ flex: 1 }} />
-        {extra}
-        <View style={styles.me}>
-          <Avatar name={profile.full_name} size={34} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.meName}>{profile.full_name}</Text>
-            <Text style={styles.meRole}>Admin</Text>
-          </View>
-        </View>
-      </View>
+    <View style={styles.safe}>
+      <TopNav
+        badge="Admin"
+        links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, onPress: () => router.push(n.href) }))}
+        right={
+          <>
+            <Button small variant="secondary" label="Shiko aplikacionin" onPress={() => router.push('/home')} />
+            <Button small variant="secondary" label="Dil" onPress={logout} />
+          </>
+        }
+      />
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
@@ -109,8 +104,8 @@ const styles = StyleSheet.create({
   sidebar: { width: 252, padding: 16, paddingTop: 24, gap: 4, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: 'rgba(43,47,54,0.08)' },
   logo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8, paddingBottom: 24 },
   badge: { fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
-  navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12 },
-  navCompact: { borderWidth: 1, borderColor: 'rgba(43,47,54,0.10)', backgroundColor: colors.card, borderRadius: 99, paddingVertical: 8 },
+  navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 44, borderRadius: 12 },
+  navCompact: { borderWidth: 1, borderColor: 'rgba(43,47,54,0.10)', backgroundColor: colors.card, borderRadius: 99, paddingVertical: 0, paddingHorizontal: 16, minHeight: 44 },
   navHover: { backgroundColor: '#F4F4F1' },
   navOn: { backgroundColor: colors.primaryLight, borderColor: colors.primaryLight },
   navText: { fontSize: 15, fontFamily: font.medium, color: colors.text },

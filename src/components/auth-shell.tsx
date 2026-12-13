@@ -22,8 +22,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
   const wide = width >= 900;
 
   const form = (
-    <View style={[styles.form, wide && styles.formWide]}>
-      {wide && <Logo size={24} />}
+    <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
       <View style={{ gap: 6 }}>
         <Text style={type.title} accessibilityRole="header">
           {title}
@@ -38,6 +37,9 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
   if (wide) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.topbar}>
+          <Logo size={24} />
+        </View>
         <View style={styles.row}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.formScroll} keyboardShouldPersistTaps="handled">
             {form}
@@ -109,17 +111,19 @@ function Preview() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  row: { flex: 1, flexDirection: 'row' },
-  formScroll: { flexGrow: 1, justifyContent: 'center', padding: 48 },
+  topbar: { height: 88, justifyContent: 'center', paddingHorizontal: 64 },
+  row: { flex: 1, flexDirection: 'row', paddingHorizontal: 64, paddingBottom: 16, gap: 24 },
+  formScroll: { flexGrow: 1, paddingTop: 0, paddingBottom: 48 },
   form: { gap: 18, width: '100%', maxWidth: 440, alignSelf: 'center' },
+  formTop: { alignSelf: 'flex-start' },
   formWide: { gap: 22 },
   subtitle: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
-  side: { flex: 1, margin: 16, borderRadius: 24 },
-  sideInner: { flex: 1, padding: 48, justifyContent: 'center', gap: 32 },
+  side: { flex: 1, borderRadius: 24 },
+  sideInner: { flex: 1, padding: 48, gap: 32 },
   trust: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 420 },
   trustText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
   band: { minHeight: 190 },
-  bandInner: { padding: 24, paddingTop: 28, paddingBottom: 56, gap: 14 },
+  bandInner: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 56, gap: 14 },
   bandLine: { fontSize: 26, lineHeight: 30, fontFamily: font.medium, letterSpacing: -0.7, color: colors.text, maxWidth: 300 },
   sheet: { marginTop: -28, marginHorizontal: 12, padding: 20, paddingTop: 24, borderRadius: 24, backgroundColor: colors.bg },
   preview: { ...panel, maxWidth: 440, overflow: 'hidden', padding: 0, gap: 0 },
