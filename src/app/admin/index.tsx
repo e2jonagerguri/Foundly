@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AdminPage, EmptyRow, Panel, Row } from '@/components/admin-ui';
 import { Button } from '@/components/button';
 import { KindTag } from '@/components/tag';
+import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
 import { adminStats, openReports, pendingItems, setItemStatus } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
@@ -28,13 +29,18 @@ export default function AdminDashboard() {
   }
 
   const s = stats.data;
+  const { inner, wide } = useLayout();
+  const per = wide && inner >= 900 ? 4 : 2;
+  const gap = wide ? 16 : 12;
+  const tileW = Math.floor((inner - gap * (per - 1)) / per);
+  const compact = !wide;
   return (
     <AdminPage title="Paneli" subtitle={formatDate(new Date().toISOString()).split(',')[0]}>
-      <View style={styles.stats}>
-        <Stat icon={<Clock size={22} color={colors.text} />} bg={colors.bg} value={s?.pending} label="Në pritje të miratimit" />
-        <Stat icon={<Flag size={22} color={colors.lost} />} bg={colors.lostBg} value={s?.openReports} label="Raportime të hapura" />
-        <Stat icon={<Package size={22} color={colors.primary} />} bg={colors.primaryLight} value={s?.live} label="Postime aktive" />
-        <Stat icon={<CircleCheck size={22} color={colors.found} />} bg={colors.foundBg} value={s?.returned} label="Sende të kthyera" />
+      <View style={[styles.stats, { gap }]}>
+        <Stat icon={<Clock size={22} color={colors.text} />} bg={colors.bg} w={tileW} compact={compact} value={s?.pending} label="Në pritje të miratimit" />
+        <Stat icon={<Flag size={22} color={colors.lost} />} bg={colors.lostBg} w={tileW} compact={compact} value={s?.openReports} label="Raportime të hapura" />
+        <Stat icon={<Package size={22} color={colors.primary} />} bg={colors.primaryLight} w={tileW} compact={compact} value={s?.live} label="Postime aktive" />
+        <Stat icon={<CircleCheck size={22} color={colors.found} />} bg={colors.foundBg} w={tileW} compact={compact} value={s?.returned} label="Sende të kthyera" />
       </View>
 
       <View style={styles.cols}>
@@ -89,9 +95,9 @@ export default function AdminDashboard() {
   );
 }
 
-function Stat({ icon, bg, value, label }: { icon: ReactNode; bg: string; value?: number; label: string }) {
+function Stat({ icon, bg, value, label, w, compact }: { icon: ReactNode; bg: string; value?: number; label: string; w: number; compact: boolean }) {
   return (
-    <View style={styles.stat}>
+    <View style={[styles.stat, { width: w }, compact && styles.statCompact]}>
       <View style={[styles.statIcon, { backgroundColor: bg }]}>{icon}</View>
       <View style={{ flex: 1 }}>
         <Text style={styles.statValue}>{value ?? '–'}</Text>
@@ -103,7 +109,8 @@ function Stat({ icon, bg, value, label }: { icon: ReactNode; bg: string; value?:
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  stat: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  statCompact: { flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: 14 },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' },

@@ -23,7 +23,7 @@ export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useAuth();
   const { data: item, loading } = useQuery(`item|${id}`, () => getItem(Number(id)));
-  const { wide, pad } = useLayout();
+  const { wide, tablet, pad } = useLayout();
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!item) {
@@ -50,7 +50,7 @@ export default function ItemScreen() {
             <BackButton />
           </View>
           <View style={wide ? styles.split : undefined}>
-            <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : styles.hero}>
+            <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : tablet ? { ...styles.hero, height: 300 } : styles.hero}>
               <View style={styles.heroIcon}>
                 <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
               </View>

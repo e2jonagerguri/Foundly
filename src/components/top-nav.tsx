@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Logo } from '@/components/brand';
+import { useLayout } from '@/hooks/use-layout';
 import { colors, font } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -10,8 +11,9 @@ export type NavLink = { key: string; label: string; on: boolean; onPress: () => 
 
 /** The desktop navigation, as on the landing page: logo left, links, one action right. */
 export function TopNav({ links, badge, right }: { links: NavLink[]; badge?: string; right?: ReactNode }) {
+  const { pad } = useLayout();
   return (
-    <View style={styles.bar} role="navigation">
+    <View style={[styles.bar, { paddingHorizontal: pad }]} role="navigation">
       <View style={styles.brand}>
         <Logo size={22} />
         {badge && <Text style={styles.badge}>{badge}</Text>}
@@ -38,7 +40,6 @@ const styles = StyleSheet.create({
     height: 72,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 64,
     gap: 24,
     backgroundColor: 'rgba(247,247,245,0.94)',
     borderBottomWidth: 1,

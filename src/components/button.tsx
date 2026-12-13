@@ -47,7 +47,9 @@ export function Button({
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text style={[styles.label, small && styles.smallLabel, { color: v.text }]}>{label}</Text>
+          <Text numberOfLines={1} style={[styles.label, small && styles.smallLabel, { color: v.text }]}>
+            {label}
+          </Text>
         </View>
       )}
     </Pressable>
@@ -62,7 +64,7 @@ const VARIANTS: Record<Variant, { bg: string; border: string; text: string; hove
 };
 
 const styles = StyleSheet.create({
-  base: { height: 52, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  base: { height: 52, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   small: { height: 44, borderWidth: 1, paddingHorizontal: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontSize: 16, fontFamily: font.medium },

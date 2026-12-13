@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronDown, MapPin, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, useWindowDimensions, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ground, Logo } from '@/components/brand';
@@ -27,9 +27,8 @@ export default function HomeScreen() {
 
   const { data, error, loading } = useQuery(`${kind}|${city}|${q}`, () => listItems({ kind: kind === 'all' ? undefined : kind, city: city ?? undefined, q }));
   const firstName = profile?.full_name.split(' ')[0];
-  const { wide, pad, cols } = useLayout();
-  const { width } = useWindowDimensions();
-  const cardW = Math.floor((width - 2 * pad - 16 * (cols - 1)) / cols);
+  const { wide, tablet, pad, cols, inner } = useLayout();
+  const cardW = Math.floor((inner - 16 * (cols - 1)) / cols);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -94,8 +93,8 @@ export default function HomeScreen() {
                 </View>
               </Ground>
 
-              <View style={wide ? styles.filterRow : styles.filterCol}>
-                <View style={[styles.searchField, wide && { flex: 1 }]}>
+              <View style={wide || tablet ? styles.filterRow : styles.filterCol}>
+                <View style={[styles.searchField, (wide || tablet) && { flex: 1 }]}>
                   <Text nativeID="home-search-label" style={styles.searchLabel}>
                     Kërko postimet
                   </Text>
@@ -115,7 +114,7 @@ export default function HomeScreen() {
                     </View>
                   </View>
                 </View>
-                <View style={wide ? { width: 420 } : undefined}>
+                <View style={wide ? { width: 420 } : tablet ? { width: 320 } : undefined}>
                   <Segmented<Filter>
                     value={kind}
                     onChange={setKind}

@@ -1,6 +1,8 @@
 import { MapPin, Package, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { useLayout } from '@/hooks/use-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, font, panel, type } from '@/theme';
@@ -18,8 +20,7 @@ const SAMPLE = [
  * and the brand ground with a glimpse of the feed beside it (above it on phones).
  */
 export function AuthShell({ title, subtitle, children, below }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode }) {
-  const { width } = useWindowDimensions();
-  const wide = width >= 900;
+  const { wide, tablet, pad } = useLayout();
 
   const form = (
     <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
@@ -37,10 +38,10 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
   if (wide) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.topbar}>
+        <View style={[styles.topbar, { paddingHorizontal: pad }]}>
           <Logo size={24} />
         </View>
-        <View style={styles.row}>
+        <View style={[styles.row, { paddingHorizontal: pad }]}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.formScroll} keyboardShouldPersistTaps="handled">
             {form}
           </ScrollView>
@@ -63,12 +64,12 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <Ground style={styles.band}>
-          <View style={styles.bandInner}>
+          <View style={[styles.bandInner, tablet && styles.sheetTablet, tablet && { paddingBottom: 56, paddingTop: 28 }]}>
             <Logo size={24} />
             <Text style={styles.bandLine}>Humbur e gjetur, për gjithë Kosovën</Text>
           </View>
         </Ground>
-        <View style={styles.sheet}>{form}</View>
+        <View style={[styles.sheet, tablet && styles.sheetTablet]}>{form}</View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -111,8 +112,8 @@ function Preview() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  topbar: { height: 88, justifyContent: 'center', paddingHorizontal: 64 },
-  row: { flex: 1, flexDirection: 'row', paddingHorizontal: 64, paddingBottom: 16, gap: 24 },
+  topbar: { height: 88, justifyContent: 'center' },
+  row: { flex: 1, flexDirection: 'row', paddingBottom: 16, gap: 24 },
   formScroll: { flexGrow: 1, paddingTop: 0, paddingBottom: 48 },
   form: { gap: 18, width: '100%', maxWidth: 440, alignSelf: 'center' },
   formTop: { alignSelf: 'flex-start' },
@@ -125,6 +126,7 @@ const styles = StyleSheet.create({
   band: { minHeight: 190 },
   bandInner: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 56, gap: 14 },
   bandLine: { fontSize: 26, lineHeight: 30, fontFamily: font.medium, letterSpacing: -0.7, color: colors.text, maxWidth: 300 },
+  sheetTablet: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 32 },
   sheet: { marginTop: -28, marginHorizontal: 12, padding: 20, paddingTop: 24, borderRadius: 24, backgroundColor: colors.bg },
   preview: { ...panel, maxWidth: 440, overflow: 'hidden', padding: 0, gap: 0 },
   previewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 38, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.08)' },

@@ -1,12 +1,13 @@
 import { Redirect, Slot, router, usePathname } from 'expo-router';
 import { Flag, LayoutDashboard, LogOut, Smartphone, Users } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/brand';
 import { Button } from '@/components/button';
 import { TopNav } from '@/components/top-nav';
+import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
 
@@ -22,8 +23,7 @@ const NAV = [
 export default function AdminLayout() {
   const { ready, profile, signOut } = useAuth();
   const path = usePathname();
-  const { width } = useWindowDimensions();
-  const wide = width >= 900;
+  const { wide } = useLayout();
 
   if (!ready) return null;
   if (!profile) return <Redirect href="/login" />;
