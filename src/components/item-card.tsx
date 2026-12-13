@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } fr
 
 import type { Item } from '@/lib/types';
 import { timeAgo } from '@/lib/format';
-import { font, colors, radius } from '@/theme';
+import { colors, font, panel } from '@/theme';
 
 import { KindTag, StatusTag } from './tag';
 
@@ -41,12 +41,12 @@ export function ItemCard({ item, onPress, showStatus }: { item: Item; onPress?: 
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  lifted: { transform: [{ translateY: -2 }], boxShadow: '0 10px 24px -14px rgba(43,47,54,0.35)' },
-  photo: { width: 72, height: 72, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  card: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12 },
+  lifted: { transform: [{ translateY: -2 }], boxShadow: '0 1px 2px rgba(43,47,54,0.05), 0 22px 40px -22px rgba(43,47,54,0.45)' },
+  photo: { width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, gap: 6 },
   tags: { flexDirection: 'row', gap: 6 },
-  title: { fontSize: 16, fontFamily: font.medium, color: colors.text },
+  title: { fontSize: 16, fontFamily: font.medium, letterSpacing: -0.2, color: colors.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText: { flex: 1, fontFamily: font.regular, fontSize: 13, color: colors.muted },
 });

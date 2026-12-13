@@ -10,7 +10,7 @@ export const colors = {
   card: '#FFFFFF',
   border: '#E8E8E4',
   text: '#2B2F36',
-  muted: '#6E7480',
+  muted: '#686E7A', // 4.9:1 on bg: labels and meta only; text people read uses `text` (7:1+)
   onPrimary: '#FFFFFF',
 } as const;
 
@@ -25,9 +25,20 @@ export const font = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 
+// Panel look shared with the landing page's UI fragments: white, hairline border, soft long shadow.
+export const panel = {
+  backgroundColor: '#FFFFFF',
+  borderWidth: 1,
+  borderColor: 'rgba(43,47,54,0.08)',
+  borderRadius: 16,
+  boxShadow: '0 1px 2px rgba(43,47,54,0.04), 0 18px 36px -24px rgba(43,47,54,0.30)',
+} as const;
+
+// Type scale: display and titles at 500 with tight tracking (landing: -0.028em), text at 400.
 export const type = {
-  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  h2: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  display: { fontSize: 34, lineHeight: 38, fontFamily: font.medium, letterSpacing: -1, color: colors.text },
+  title: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
+  h2: { fontSize: 19, lineHeight: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
   body: { fontFamily: font.regular, fontSize: 15, color: colors.text },
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   small: { fontFamily: font.regular, fontSize: 13, color: colors.muted },

@@ -54,9 +54,9 @@ export default function AdminReports() {
 }
 
 const styles = StyleSheet.create({
-  icon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 200, gap: 3 },
-  title: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  muted: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  title: { fontSize: 15, fontFamily: font.medium, color: colors.text },
+  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
   comment: { fontFamily: font.regular, fontSize: 13, color: colors.text },
 });

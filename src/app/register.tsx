@@ -1,15 +1,15 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { Chip, Field } from '@/components/form';
-import { BackHeader, Screen } from '@/components/screen';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
-import { isDemo } from '@/lib/supabase';
-import { font, CITIES, colors } from '@/theme';
+import { isDemo, supabase } from '@/lib/supabase';
+import { CITIES, colors, font } from '@/theme';
 
 export default function Register() {
   const { signUp } = useAuth();
@@ -28,39 +28,60 @@ export default function Register() {
     const err = await signUp({ fullName, email, password, city });
     setBusy(false);
     if (err) return setError(err);
-    if (!isDemo) notify('Llogaria u krijua', 'Kontrollo email-in për ta konfirmuar llogarinë, pastaj hyr.');
-    router.replace(isDemo ? '/' : '/login');
+    if (isDemo) return router.replace('/');
+    // With "Confirm email" off in Supabase the new account is already signed in.
+    const { data } = await supabase!.auth.getSession();
+    if (data.session) return router.replace('/');
+    notify('Llogaria u krijua', 'Kontrollo email-in për ta konfirmuar llogarinë, pastaj hyr.');
+    router.replace('/login');
   }
 
   return (
-    <Screen footer={<Button label="Regjistrohu" onPress={submit} loading={busy} style={{ flex: 1 }} />}>
-      <BackHeader title="Krijo llogari" />
-      <Text style={styles.muted}>Llogaria jote të lejon të postosh, të shkruash mesazhe dhe të marrësh njoftime kur gjendet diçka.</Text>
-      <Field label="Emri dhe mbiemri" placeholder="p.sh. Arta Krasniqi" value={fullName} onChangeText={setFullName} />
-      <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry value={password} onChangeText={setPassword} />
-      <Text style={styles.label}>Qyteti</Text>
-      <View style={styles.chips}>
-        {CITIES.map((c) => (
-          <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
-        ))}
+    <AuthShell
+      title="Krijo llogari"
+      subtitle="Me llogari poston sende, raporton postime dhe sheh statusin e postimeve të tua."
+      below={
+        <View style={styles.switch}>
+          <Text style={styles.muted}>Ke llogari?</Text>
+          <Link href="/login" style={styles.link}>
+            Hyr
+          </Link>
+        </View>
+      }>
+      <Field label="Emri dhe mbiemri" placeholder="p.sh. Arta Krasniqi" autoComplete="name" value={fullName} onChangeText={setFullName} />
+      <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} />
+      <View style={{ gap: 8 }}>
+        <Text style={styles.label}>Qyteti</Text>
+        <View style={styles.chips}>
+          {CITIES.map((c) => (
+            <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
+          ))}
+        </View>
       </View>
       <Pressable style={styles.terms} onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }}>
         <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Check size={14} color={colors.onPrimary} />}</View>
         <Text style={styles.termsText}>Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë</Text>
       </Pressable>
-      {error && <Text style={styles.error}>{error}</Text>}
-    </Screen>
+      {error && (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
+      <Button label="Regjistrohu" onPress={submit} loading={busy} />
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text, marginBottom: -8 },
+  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: 'rgba(43,47,54,0.25)', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  termsText: { flex: 1, fontFamily: font.regular, fontSize: 13, color: colors.text },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
+  termsText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
+  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
+  switch: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 4 },
+  muted: { fontSize: 15, fontFamily: font.regular, color: colors.muted },
+  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
 });

@@ -9,7 +9,7 @@ import { Pill } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
 import { listProfiles, setBlocked } from '@/lib/api';
 import { notify } from '@/lib/notify';
-import { font, colors, radius } from '@/theme';
+import { font, colors } from '@/theme';
 
 type Filter = 'all' | 'user' | 'admin' | 'blocked';
 
@@ -68,9 +68,9 @@ export default function AdminUsers() {
 }
 
 const styles = StyleSheet.create({
-  search: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.regular, fontSize: 14, color: colors.text, maxWidth: 360 },
+  search: { backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11, fontFamily: font.regular, fontSize: 15, color: colors.text, maxWidth: 360, outlineStyle: 'none' } as object,
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   info: { flex: 1, minWidth: 140 },
-  name: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  muted: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  name: { fontSize: 15, fontFamily: font.medium, color: colors.text },
+  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
 });

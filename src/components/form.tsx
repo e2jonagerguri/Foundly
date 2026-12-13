@@ -1,24 +1,50 @@
 import { Check } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type TextInputProps } from 'react-native';
 
-import { font, colors, radius } from '@/theme';
+import { colors, font, panel, radius } from '@/theme';
 
-/** Labelled text input (Figma "Field"). */
-export function Field({ label, multiline, ...props }: { label: string } & TextInputProps) {
+type HoverState = PressableStateCallbackType & { hovered?: boolean };
+
+/** Labelled text input: hairline border, accent ring on focus, optional hint under it. */
+export function Field({ label, hint, multiline, onFocus, onBlur, ...props }: { label: string; hint?: string } & TextInputProps) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.muted}
         multiline={multiline}
-        style={[styles.input, multiline && styles.multiline]}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        style={[styles.input, multiline && styles.multiline, focused && styles.inputFocus]}
         {...props}
       />
+      {hint && <Text style={styles.hint}>{hint}</Text>}
     </View>
   );
 }
 
-/** Two or three option switch (Figma "Segmented"). */
+/** A titled group of form fields on a white panel. */
+export function FormSection({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <View style={{ gap: 2 }}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {note && <Text style={styles.hint}>{note}</Text>}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/** Two or three option switch. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -29,7 +55,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View style={styles.segmented}>
+    <View style={styles.segmented} accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -38,7 +64,7 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={[styles.segment, on && styles.segmentOn]}>
+            style={(s: HoverState) => [styles.segment, on && styles.segmentOn, !on && s.hovered && styles.segmentHover]}>
             <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{o.label}</Text>
           </Pressable>
         );
@@ -50,7 +76,11 @@ export function Segmented<T extends string>({
 /** Selectable pill (e.g. "Me mua", "Te Policia"). */
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, selected && styles.chipOn]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={(s: HoverState) => [styles.chip, selected && styles.chipOn, !selected && s.hovered && styles.chipHover, s.pressed && { transform: [{ scale: 0.97 }] }]}>
       {selected && <Check size={14} color={colors.primary} />}
       <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
     </Pressable>
@@ -60,34 +90,41 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 const styles = StyleSheet.create({
   field: { gap: 8 },
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  hint: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   input: {
     backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: 'rgba(43,47,54,0.14)',
     borderRadius: radius.sm,
     paddingHorizontal: 16,
-    paddingVertical: 13,
-    fontFamily: font.regular, fontSize: 15,
+    paddingVertical: 14,
+    fontFamily: font.regular,
+    fontSize: 16,
     color: colors.text,
   },
-  multiline: { minHeight: 96, textAlignVertical: 'top' },
-  segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.md, backgroundColor: colors.border },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 9 },
-  segmentOn: { backgroundColor: colors.card },
+  inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(47,127,116,0.18)', outlineStyle: 'none' } as object,
+  multiline: { minHeight: 104, textAlignVertical: 'top' },
+  section: { ...panel, padding: 18, gap: 16 },
+  sectionTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
+  segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: '#ECECE8' },
+  segment: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: radius.pill },
+  segmentHover: { backgroundColor: 'rgba(255,255,255,0.55)' },
+  segmentOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 12px -6px rgba(43,47,54,0.25)' },
   segmentText: { fontSize: 14, fontFamily: font.medium, color: colors.muted },
-  segmentTextOn: { fontFamily: font.medium, color: colors.text },
+  segmentTextOn: { color: colors.text },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'rgba(43,47,54,0.12)',
     backgroundColor: colors.card,
   },
+  chipHover: { borderColor: 'rgba(43,47,54,0.28)' },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  chipText: { fontSize: 13, fontFamily: font.medium, color: colors.text },
-  chipTextOn: { fontFamily: font.medium, color: colors.primary },
+  chipText: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  chipTextOn: { color: colors.primary },
 });

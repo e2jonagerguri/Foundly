@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, ChevronLeft, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { CalendarDays, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { Ground } from '@/components/brand';
 import { Button } from '@/components/button';
+import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
 import { getItem, markReturned, reportItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
-import { font, colors, radius } from '@/theme';
+import { colors, font, panel, type } from '@/theme';
 
 const HOLDER_TEXT = { finder: 'Sendi është te personi që e gjeti', police: 'Sendi është dorëzuar në Polici', business: 'Sendi është te një biznes' };
 
@@ -24,8 +27,11 @@ export default function ItemScreen() {
   if (!item) {
     return (
       <SafeAreaView style={styles.safe}>
-        <Text style={styles.empty}>Postimi nuk u gjet ose nuk është më aktiv.</Text>
-        <Button label="Kthehu në ballinë" variant="secondary" onPress={() => router.replace('/home')} style={{ margin: 20 }} />
+        <View style={[styles.wrap, { padding: 20, gap: 16, justifyContent: 'center' }]}>
+          <Text style={type.title}>Postimi nuk u gjet</Text>
+          <Text style={styles.desc}>Mund të jetë fshirë, ose pret ende miratimin e adminit.</Text>
+          <Button label="Kthehu te postimet" variant="secondary" onPress={() => router.replace('/home')} />
+        </View>
       </SafeAreaView>
     );
   }
@@ -37,22 +43,30 @@ export default function ItemScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.wrap}>
-        <ScrollView>
-          <View style={[styles.hero, { backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
-            <Package size={72} color={lost ? colors.lost : colors.found} />
-            <Pressable accessibilityLabel="Kthehu" style={styles.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))}>
-              <ChevronLeft size={20} color={colors.text} />
-            </Pressable>
-          </View>
+        <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+          <Ground tone={lost ? 'lost' : 'found'} style={styles.hero}>
+            <View style={styles.heroIcon}>
+              <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
+            </View>
+            <View style={styles.back}>
+              <BackButton floating />
+            </View>
+          </Ground>
+
           <View style={styles.body}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               <KindTag kind={item.kind} />
               {mine && <StatusTag status={item.status} />}
             </View>
-            <Text style={styles.title}>{item.title}</Text>
-            <Meta icon={<MapPin size={18} color={colors.muted} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
-            <Meta icon={<CalendarDays size={18} color={colors.muted} />} text={`Postuar ${formatDate(item.created_at)}`} />
-            {item.current_holder && <Meta icon={<Package size={18} color={colors.muted} />} text={HOLDER_TEXT[item.current_holder]} />}
+            <Text style={type.title} accessibilityRole="header">
+              {item.title}
+            </Text>
+
+            <View style={styles.card}>
+              <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
+              <Meta icon={<CalendarDays size={18} color={colors.text} />} text={`Postuar ${formatDate(item.created_at)}`} />
+              {item.current_holder && <Meta icon={<Package size={18} color={colors.text} />} text={HOLDER_TEXT[item.current_holder]} />}
+            </View>
 
             {!!item.description && (
               <View style={{ gap: 6 }}>
@@ -62,30 +76,29 @@ export default function ItemScreen() {
             )}
 
             {!lost && item.verification_question && !mine && (
-              <View style={[styles.note, { backgroundColor: colors.bg }]}>
+              <View style={styles.note}>
                 <KeyRound size={20} color={colors.text} />
-                <Text style={[styles.noteText, { color: colors.text }]}>
-                  Për ta marrë sendin, do të duhet t’i përgjigjesh një pyetjeje që e di vetëm pronari.
-                </Text>
+                <Text style={styles.noteText}>Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.</Text>
               </View>
             )}
 
-            <View style={styles.owner}>
+            <View style={[styles.card, styles.owner]}>
               <Avatar name={ownerName} />
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.label}>{mine ? 'Ti' : ownerName}</Text>
                 <Text style={styles.muted}>{lost ? 'E ka humbur' : 'E ka gjetur'}</Text>
               </View>
             </View>
 
-            <View style={styles.note}>
+            <View style={[styles.note, styles.safety]}>
               <ShieldCheck size={20} color={colors.primary} />
-              <Text style={styles.noteText}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
+              <Text style={[styles.noteText, { color: colors.primary }]}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
             </View>
 
             {!mine && profile && (
               <Pressable
                 style={styles.report}
+                accessibilityRole="button"
                 onPress={() =>
                   confirm('Raporto postimin', 'Do ta raportosh këtë postim te ekipi i Foundly?', async () => {
                     try {
@@ -126,7 +139,7 @@ export default function ItemScreen() {
   );
 }
 
-function Meta({ icon, text }: { icon: React.ReactNode; text: string }) {
+function Meta({ icon, text }: { icon: ReactNode; text: string }) {
   return (
     <View style={styles.meta}>
       {icon}
@@ -138,19 +151,20 @@ function Meta({ icon, text }: { icon: React.ReactNode; text: string }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  hero: { height: 250, alignItems: 'center', justifyContent: 'center' },
-  back: { position: 'absolute', top: 12, left: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: 20, gap: 12 },
-  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  metaText: { flex: 1, fontFamily: font.regular, fontSize: 14, color: colors.text },
+  hero: { height: 240, margin: 12, marginBottom: 0, borderRadius: 24 },
+  heroIcon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', top: 12, left: 12 },
+  body: { padding: 20, gap: 14 },
+  card: { ...panel, padding: 14, gap: 10 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  metaText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
   label: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  desc: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.muted },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  owner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.primaryLight },
-  noteText: { flex: 1, fontSize: 13, fontFamily: font.medium, color: colors.primary },
-  report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8, borderRadius: radius.sm },
-  footer: { flexDirection: 'row', gap: 12, padding: 20, paddingBottom: 26, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border },
-  empty: { textAlign: 'center', marginTop: 80, color: colors.muted },
+  desc: { fontSize: 16, lineHeight: 23, fontFamily: font.regular, color: colors.text },
+  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
+  owner: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: '#EFEFEB' },
+  safety: { backgroundColor: colors.primaryLight },
+  noteText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
+  report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8 },
+  footer: { flexDirection: 'row', gap: 12, padding: 16, paddingHorizontal: 20, paddingBottom: 24, backgroundColor: 'rgba(255,255,255,0.92)', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.08)' },
 });

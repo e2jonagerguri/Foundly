@@ -1,14 +1,13 @@
 import { Link, router } from 'expo-router';
-import { MapPin } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { Field } from '@/components/form';
-import { Screen } from '@/components/screen';
 import { useAuth } from '@/lib/auth';
 import { isDemo } from '@/lib/supabase';
-import { font, colors, radius } from '@/theme';
+import { colors, font } from '@/theme';
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -27,10 +26,12 @@ export default function Login() {
   }
 
   return (
-    <Screen
-      footer={
-        <View style={styles.footerRow}>
-          <Text style={styles.muted}>Nuk ke llogari? </Text>
+    <AuthShell
+      title="Hyr në Foundly"
+      subtitle="Posto, kërko dhe ndiq sendet e tua. Adminët hyjnë nga i njëjti vend."
+      below={
+        <View style={styles.switch}>
+          <Text style={styles.muted}>Nuk ke llogari?</Text>
           <Link href="/register" style={styles.link}>
             Regjistrohu
           </Link>
@@ -38,34 +39,26 @@ export default function Login() {
       }>
       {isDemo && (
         <View style={styles.demo}>
-          <Text style={styles.demoText}>
-            Version demo: çdo email funksionon. Shkruaj një email me “admin” për të hapur panelin e adminit.
-          </Text>
+          <Text style={styles.demoText}>Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.</Text>
         </View>
       )}
-      <View style={styles.logo}>
-        <View style={styles.mark}>
-          <MapPin size={30} color={colors.primary} />
-        </View>
-        <Text style={styles.brand}>Foundly</Text>
-        <Text style={[styles.muted, { textAlign: 'center' }]}>Gjej atë që ke humbur. Kthe atë që ke gjetur.</Text>
-      </View>
-      <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label="Fjalëkalimi" placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} onSubmitEditing={submit} />
-      {error && <Text style={styles.error}>{error}</Text>}
+      <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <Field label="Fjalëkalimi" placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+      {error && (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      )}
       <Button label="Hyr" onPress={submit} loading={busy} />
-    </Screen>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  logo: { alignItems: 'center', gap: 10, paddingTop: 24, paddingBottom: 12 },
-  mark: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  brand: { fontSize: 30, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
-  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
-  link: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
-  footerRow: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
-  demo: { backgroundColor: colors.primaryLight, borderRadius: radius.md, padding: 12 },
-  demoText: { color: colors.primary, fontFamily: font.regular, fontSize: 13 },
+  switch: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 4 },
+  muted: { fontSize: 15, fontFamily: font.regular, color: colors.muted },
+  link: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
+  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
+  demo: { backgroundColor: colors.primaryLight, borderRadius: 12, padding: 12 },
+  demoText: { color: colors.primary, fontSize: 14, fontFamily: font.regular },
 });

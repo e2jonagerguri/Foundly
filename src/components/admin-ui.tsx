@@ -1,24 +1,33 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type PressableStateCallbackType } from 'react-native';
 
-import { font, colors, radius } from '@/theme';
+import { colors, font, panel, type } from '@/theme';
 
-export function AdminPage({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+type Hover = PressableStateCallbackType & { hovered?: boolean };
+
+/** Admin page: large title, optional line and control, then content (after the landing page's app frame). */
+export function AdminPage({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
+  const narrow = useWindowDimensions().width < 700;
   return (
-    <ScrollView contentContainerStyle={styles.page}>
-      <View>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+    <ScrollView contentContainerStyle={[styles.page, narrow && { padding: 16, gap: 16 }]}>
+      <View style={styles.head}>
+        <View style={{ flex: 1, gap: 4, minWidth: 220 }}>
+          <Text style={type.title} accessibilityRole="header">
+            {title}
+          </Text>
+          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        </View>
+        {right}
       </View>
       {children}
     </ScrollView>
   );
 }
 
-/** Card with a header. `grow` is only for panels placed side by side in a row. */
+/** White panel with a header. `grow` is only for panels placed side by side in a row. */
 export function Panel({ title, right, children, grow }: { title: string; right?: ReactNode; children: ReactNode; grow?: number }) {
   return (
-    <View style={[styles.panel, grow ? { flexGrow: grow, flexBasis: 360 } : null]}>
+    <View style={[styles.panel, grow ? { flexGrow: grow, flexShrink: 1, flexBasis: 320, minWidth: 0 } : null]}>
       <View style={styles.panelHead}>
         <Text style={styles.panelTitle}>{title}</Text>
         {right}
@@ -28,8 +37,26 @@ export function Panel({ title, right, children, grow }: { title: string; right?:
   );
 }
 
-export function Row({ children }: { children: ReactNode }) {
-  return <View style={styles.row}>{children}</View>;
+/** Column labels above table rows (sentence case, muted). */
+export function Cols({ labels }: { labels: { text: string; width?: number; flex?: number }[] }) {
+  return (
+    <View style={styles.cols}>
+      {labels.map((l) => (
+        <Text key={l.text} style={[styles.colText, l.width ? { width: l.width } : { flex: l.flex ?? 1 }]}>
+          {l.text}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+export function Row({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
+  if (!onPress) return <View style={styles.row}>{children}</View>;
+  return (
+    <Pressable onPress={onPress} style={(s: Hover) => [styles.row, s.hovered && styles.rowHover]}>
+      {children}
+    </Pressable>
+  );
 }
 
 export function EmptyRow({ text }: { text: string }) {
@@ -40,12 +67,31 @@ export function EmptyRow({ text }: { text: string }) {
   );
 }
 
+/** Number tile for the dashboard. */
+export function StatTile({ icon, tint, value, label }: { icon: ReactNode; tint: string; value?: number; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <View style={[styles.statIcon, { backgroundColor: tint }]}>{icon}</View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.statValue}>{value ?? '–'}</Text>
+        <Text style={styles.subtitle}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  page: { padding: 28, gap: 20 },
-  title: { fontSize: 26, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  subtitle: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
-  panel: { borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  page: { padding: 32, gap: 20 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 },
+  subtitle: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
+  panel: { ...panel, overflow: 'hidden' },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },
-  panelTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  panelTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
+  cols: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: '#FAFAF8', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  colText: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 13, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  rowHover: { backgroundColor: '#FAFAF8' },
+  stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
 });

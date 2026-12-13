@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
-import { LayoutDashboard, LogOut } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { ChevronRight, LayoutDashboard, LogOut } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { Button } from '@/components/button';
+import { Ground } from '@/components/brand';
 import { ItemCard } from '@/components/item-card';
-import { Screen } from '@/components/screen';
+import { PageHeader, Screen } from '@/components/screen';
 import { useQuery } from '@/hooks/use-query';
 import { myItems } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { font, colors, radius } from '@/theme';
+import { colors, font, panel } from '@/theme';
+
+type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 export default function ProfileScreen() {
   const { profile, signOut } = useAuth();
@@ -18,43 +20,56 @@ export default function ProfileScreen() {
 
   const items = data ?? [];
   const returned = items.filter((i) => i.status === 'returned').length;
+  const pending = items.filter((i) => i.status === 'pending').length;
   const year = new Date(profile.created_at).getFullYear();
 
   return (
     <Screen>
-      <Text style={styles.title}>Profili</Text>
-      <View style={styles.card}>
-        <Avatar name={profile.full_name} size={72} />
-        <Text style={styles.name}>{profile.full_name}</Text>
-        <Text style={styles.muted}>
-          {profile.city ?? 'Kosovë'} · Anëtar/e që nga {year}
-        </Text>
-      </View>
-      <View style={styles.stats}>
-        <Stat value={items.length} label="Postime" />
-        <Stat value={returned} label="Të kthyera" />
-        <Stat value={items.filter((i) => i.status === 'pending').length} label="Në pritje" />
-      </View>
+      <PageHeader title="Profili" />
+      <Ground style={styles.card}>
+        <View style={styles.cardInner}>
+          <Avatar name={profile.full_name} size={64} />
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={styles.name}>{profile.full_name}</Text>
+            <Text style={styles.sub}>
+              {profile.city ?? 'Kosovë'} · anëtar/e që nga {year}
+            </Text>
+            {profile.role === 'admin' && <Text style={styles.role}>Admin</Text>}
+          </View>
+        </View>
+        <View style={styles.stats}>
+          <Stat value={items.length} label="Postime" />
+          <Stat value={pending} label="Në pritje" />
+          <Stat value={returned} label="Të kthyera" />
+        </View>
+      </Ground>
 
-      {profile.role === 'admin' && (
-        <Button label="Hap panelin e adminit" icon={<LayoutDashboard size={18} color={colors.onPrimary} />} onPress={() => router.push('/admin')} />
+      <Text style={styles.section} accessibilityRole="header">
+        Postimet e mia
+      </Text>
+      {items.length === 0 && (
+        <View style={styles.emptyBox}>
+          <Text style={styles.sub}>Nuk ke postuar ende asgjë.</Text>
+        </View>
       )}
-
-      <Text style={styles.section}>Postimet e mia</Text>
-      {items.length === 0 && <Text style={styles.muted}>Nuk ke postuar ende asgjë.</Text>}
       {items.map((i) => (
         <ItemCard key={i.id} item={i} showStatus onPress={() => router.push(`/item/${i.id}`)} />
       ))}
 
-      <Button
-        label="Dil nga llogaria"
-        variant="secondary"
-        icon={<LogOut size={18} color={colors.text} />}
-        onPress={async () => {
-          await signOut();
-          router.replace('/login');
-        }}
-      />
+      <View style={styles.list}>
+        {profile.role === 'admin' && (
+          <Row icon={<LayoutDashboard size={20} color={colors.text} />} label="Paneli i adminit" onPress={() => router.push('/admin')} />
+        )}
+        <Row
+          icon={<LogOut size={20} color={colors.lost} />}
+          label="Dil nga llogaria"
+          danger
+          onPress={async () => {
+            await signOut();
+            router.replace('/login');
+          }}
+        />
+      </View>
     </Screen>
   );
 }
@@ -68,14 +83,29 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
+function Row({ icon, label, onPress, danger }: { icon: React.ReactNode; label: string; onPress: () => void; danger?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={(s: Hover) => [styles.row, s.hovered && { backgroundColor: '#F4F4F1' }]}>
+      {icon}
+      <Text style={[styles.rowText, danger && { color: colors.lost }]}>{label}</Text>
+      <ChevronRight size={18} color={colors.muted} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  title: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  card: { alignItems: 'center', gap: 6, paddingVertical: 18, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  name: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text, marginTop: 4 },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-  statValue: { fontSize: 20, fontFamily: font.medium, letterSpacing: -0.4, color: colors.primary },
-  statLabel: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
-  section: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  card: { borderRadius: 24 },
+  cardInner: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 20, paddingBottom: 14 },
+  name: { fontSize: 22, fontFamily: font.medium, letterSpacing: -0.6, color: colors.text },
+  sub: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
+  role: { alignSelf: 'flex-start', marginTop: 4, fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.card, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
+  stats: { flexDirection: 'row', gap: 8, padding: 12, paddingTop: 0 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.75)' },
+  statValue: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.6, color: colors.text },
+  statLabel: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  section: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text, marginTop: 6 },
+  emptyBox: { ...panel, padding: 18 },
+  list: { ...panel, overflow: 'hidden', marginTop: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 15 },
+  rowText: { flex: 1, fontSize: 16, fontFamily: font.medium, color: colors.text },
 });

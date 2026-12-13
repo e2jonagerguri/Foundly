@@ -10,7 +10,7 @@ import { useQuery } from '@/hooks/use-query';
 import { adminStats, openReports, pendingItems, setItemStatus } from '@/lib/api';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { font, colors } from '@/theme';
+import { colors, font, panel } from '@/theme';
 
 export default function AdminDashboard() {
   const stats = useQuery('stats', adminStats);
@@ -39,7 +39,7 @@ export default function AdminDashboard() {
 
       <View style={styles.cols}>
         <Panel title="Në pritje të miratimit" grow={2}>
-          {pending.data?.length === 0 && <EmptyRow text="Asgjë për të miratuar. 🎉" />}
+          {pending.data?.length === 0 && <EmptyRow text="Asgjë për të miratuar. Radha është bosh." />}
           {pending.data?.map((i) => (
             <Row key={i.id}>
               <View style={[styles.thumb, { backgroundColor: i.kind === 'lost' ? colors.lostBg : colors.foundBg }]}>
@@ -104,16 +104,16 @@ function Stat({ icon, bg, value, label }: { icon: ReactNode; bg: string; value?:
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  stat: { flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  statValue: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
+  statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
-  thumb: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 160, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', gap: 8 },
-  itemTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  itemTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  muted: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
   link: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
 });

@@ -1,0 +1,67 @@
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { colors, font } from '@/theme';
+
+/** Foundly's ring mark (the landing page's dealt "ring"). */
+export function Mark({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path fill={color} fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+    </Svg>
+  );
+}
+
+/** Mark + name, as in the landing page's nav. */
+export function Logo({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+  return (
+    <View style={styles.logo} accessibilityRole="header" accessibilityLabel="Foundly">
+      <Mark size={Math.round(size * 0.82)} color={color} />
+      <Text style={[styles.logoText, { fontSize: size, color }]}>Foundly</Text>
+    </View>
+  );
+}
+
+/**
+ * The landing hero's ground, as a still: soft teal light low-left, warm sand light top-right.
+ * (The landing page animates it with a WebGL grain; the app keeps it still and light.)
+ */
+export function Ground({ style, children, tone = 'teal' }: { style?: ViewStyle; children?: React.ReactNode; tone?: 'teal' | 'lost' | 'found' }) {
+  const t = TONES[tone];
+  return (
+    <View style={[styles.ground, style]}>
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <Defs>
+          <LinearGradient id={`base-${tone}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={t.top} />
+            <Stop offset="1" stopColor={t.bottom} />
+          </LinearGradient>
+          <RadialGradient id={`low-${tone}`} cx="18" cy="112" rx="75" ry="62" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={t.low} stopOpacity="1" />
+            <Stop offset="1" stopColor={t.low} stopOpacity="0" />
+          </RadialGradient>
+          <RadialGradient id={`high-${tone}`} cx="86" cy="-6" rx="70" ry="58" gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={t.high} stopOpacity="1" />
+            <Stop offset="1" stopColor={t.high} stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#base-${tone})`} />
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#low-${tone})`} />
+        <Rect x="0" y="0" width="100" height="100" fill={`url(#high-${tone})`} />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+const TONES = {
+  teal: { top: '#E7F1EE', bottom: '#F4EFE6', low: '#C9E2DB', high: '#F3E7D2' },
+  lost: { top: '#F9ECE8', bottom: '#F6EFE7', low: '#F1D3CC', high: '#F5E9D6' },
+  found: { top: '#E6F2EA', bottom: '#F2F0E6', low: '#CBE6D4', high: '#F1EAD5' },
+} as const;
+
+const styles = StyleSheet.create({
+  logo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoText: { fontFamily: font.medium, letterSpacing: -0.5 },
+  ground: { overflow: 'hidden' },
+});

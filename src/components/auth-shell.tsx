@@ -1,0 +1,135 @@
+import { MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { colors, font, panel, type } from '@/theme';
+
+import { Ground, Logo } from './brand';
+
+const SAMPLE = [
+  { kind: 'found', title: 'Çelësat e veturës (VW)', where: 'Lagjja Dardania · 5 orë' },
+  { kind: 'lost', title: 'Portofol i zi lëkure', where: 'Rr. Nëna Terezë · 2 orë' },
+  { kind: 'lost', title: 'Qen i vogël kafe, “Luna”', where: 'Prizren, Shadërvan · dje' },
+] as const;
+
+/**
+ * Login / sign-up frame, after the landing page: the form on the page ground,
+ * and the brand ground with a glimpse of the feed beside it (above it on phones).
+ */
+export function AuthShell({ title, subtitle, children, below }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode }) {
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
+
+  const form = (
+    <View style={[styles.form, wide && styles.formWide]}>
+      {wide && <Logo size={24} />}
+      <View style={{ gap: 6 }}>
+        <Text style={type.title} accessibilityRole="header">
+          {title}
+        </Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
+      </View>
+      {children}
+      {below}
+    </View>
+  );
+
+  if (wide) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={styles.row}>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.formScroll} keyboardShouldPersistTaps="handled">
+            {form}
+          </ScrollView>
+          <Ground style={styles.side}>
+            <View style={styles.sideInner}>
+              <Text style={[type.display, { maxWidth: 420 }]}>Humbur e gjetur, për gjithë Kosovën</Text>
+              <Preview />
+              <View style={styles.trust}>
+                <ShieldCheck size={18} color={colors.primary} />
+                <Text style={styles.trustText}>Çdo postim e kontrollon një admin para se të dalë publik.</Text>
+              </View>
+            </View>
+          </Ground>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+        <Ground style={styles.band}>
+          <View style={styles.bandInner}>
+            <Logo size={24} />
+            <Text style={styles.bandLine}>Humbur e gjetur, për gjithë Kosovën</Text>
+          </View>
+        </Ground>
+        <View style={styles.sheet}>{form}</View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function Preview() {
+  return (
+    <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.previewBar}>
+        <View style={styles.dots}>
+          <View style={styles.dot} />
+          <View style={styles.dot} />
+          <View style={styles.dot} />
+        </View>
+        <Text style={styles.previewBarText}>Foundly · Prishtinë</Text>
+      </View>
+      {SAMPLE.map((s) => {
+        const lost = s.kind === 'lost';
+        return (
+          <View key={s.title} style={styles.previewRow}>
+            <View style={[styles.previewIcon, { backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+              <Package size={18} color={lost ? colors.lost : colors.found} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.previewTitle}>{s.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <MapPin size={12} color={colors.muted} />
+                <Text style={styles.previewMeta}>{s.where}</Text>
+              </View>
+            </View>
+            <Text style={[styles.previewTag, { color: lost ? colors.lost : colors.found, backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+              {lost ? 'Humbur' : 'Gjetur'}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  row: { flex: 1, flexDirection: 'row' },
+  formScroll: { flexGrow: 1, justifyContent: 'center', padding: 48 },
+  form: { gap: 18, width: '100%', maxWidth: 440, alignSelf: 'center' },
+  formWide: { gap: 22 },
+  subtitle: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
+  side: { flex: 1, margin: 16, borderRadius: 24 },
+  sideInner: { flex: 1, padding: 48, justifyContent: 'center', gap: 32 },
+  trust: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 420 },
+  trustText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
+  band: { minHeight: 190 },
+  bandInner: { padding: 24, paddingTop: 28, paddingBottom: 56, gap: 14 },
+  bandLine: { fontSize: 26, lineHeight: 30, fontFamily: font.medium, letterSpacing: -0.7, color: colors.text, maxWidth: 300 },
+  sheet: { marginTop: -28, marginHorizontal: 12, padding: 20, paddingTop: 24, borderRadius: 24, backgroundColor: colors.bg },
+  preview: { ...panel, maxWidth: 440, overflow: 'hidden', padding: 0, gap: 0 },
+  previewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 38, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.08)' },
+  dots: { flexDirection: 'row', gap: 5 },
+  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#DFE1E4' },
+  previewBarText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.06)' },
+  previewIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  previewTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  previewMeta: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  previewTag: { fontSize: 12, fontFamily: font.medium, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
+});
