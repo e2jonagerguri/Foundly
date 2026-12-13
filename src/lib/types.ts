@@ -57,3 +57,36 @@ export type Report = {
 };
 
 export type AdminStats = { pending: number; openReports: number; live: number; returned: number };
+
+export type ConversationSummary = {
+  id: number;
+  item_id: number;
+  item_title: string;
+  item_kind: ItemKind | null;
+  i_am_owner: boolean;
+  other_id: string;
+  other_name: string;
+  last_body: string | null;
+  last_sender: string | null;
+  last_at: string;
+  unread: number;
+};
+
+export type Message = {
+  id: number;
+  conversation_id: number;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+/** Demo-store shape of a conversation row. */
+export type ConversationRow = {
+  id: number;
+  item_id: number;
+  user_a: string; // the post's owner
+  user_b: string; // the person who wrote
+  a_read_at: string;
+  b_read_at: string;
+  last_message_at: string;
+};

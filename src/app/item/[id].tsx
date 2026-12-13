@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { CalendarDays, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,7 +10,7 @@ import { Button } from '@/components/button';
 import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
-import { getItem, markReturned, reportItem } from '@/lib/api';
+import { getItem, markReturned, reportItem, startConversation } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -24,6 +24,7 @@ export default function ItemScreen() {
   const { profile } = useAuth();
   const { data: item, loading } = useQuery(`item|${id}`, () => getItem(Number(id)));
   const { wide, tablet, pad } = useLayout();
+  const [opening, setOpening] = useState(false);
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!item) {
@@ -86,7 +87,23 @@ export default function ItemScreen() {
                     />
                   )
                 ) : (
-                  <Button label="Dërgo mesazh" style={{ flex: 1 }} onPress={() => notify('Së shpejti', 'Mesazhet brenda aplikacionit janë hapi i radhës.')} />
+                  <Button
+                    label={profile ? 'Dërgo mesazh' : 'Hyr për të shkruar'}
+                    style={{ flex: 1 }}
+                    loading={opening}
+                    onPress={async () => {
+                      if (!profile) return router.push('/login');
+                      setOpening(true);
+                      try {
+                        const cid = await startConversation(item.id, profile.id);
+                        router.push(wide ? `/messages?c=${cid}` : `/chat/${cid}`);
+                      } catch (e) {
+                        notify('Biseda nuk u hap', (e as Error).message);
+                      } finally {
+                        setOpening(false);
+                      }
+                    }}
+                  />
                 )}
               </View>
 

@@ -24,3 +24,30 @@ export function initials(name: string): string {
     .map((w) => w[0]!.toUpperCase())
     .join('') || '?';
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** "14:05" */
+export function clock(iso: string): string {
+  const d = new Date(iso);
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+/** "Sot", "Dje" or "12 Dhjetor" — the day heading inside a chat. */
+export function dayLabel(iso: string): string {
+  const d = new Date(iso);
+  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((start(new Date()) - start(d)) / 86_400_000);
+  if (diff === 0) return 'Sot';
+  if (diff === 1) return 'Dje';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ''}`;
+}
+
+/** Short time for a chat list: "14:05" today, "Dje", or "12 Dhj". */
+export function listTime(iso: string): string {
+  const label = dayLabel(iso);
+  if (label === 'Sot') return clock(iso);
+  if (label === 'Dje') return label;
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]!.slice(0, 3)}`;
+}

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { TopNav } from '@/components/top-nav';
+import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
@@ -12,6 +13,7 @@ import { colors, font } from '@/theme';
 export default function TabsLayout() {
   const { ready, profile } = useAuth();
   const { wide } = useLayout();
+  const { unread } = useConversations();
   if (ready && !profile) return <Redirect href="/login" />;
 
   return (
@@ -25,6 +27,7 @@ export default function TabsLayout() {
                   .map((r) => ({
                     key: r.key,
                     label: String(descriptors[r.key]?.options.title ?? r.name),
+                    badge: r.name === 'messages' ? unread : 0,
                     on: state.routes[state.index]?.key === r.key,
                     onPress: () => navigateToTab(r.key),
                   }))}
@@ -73,7 +76,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="messages" options={{ title: 'Mesazhet', tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} /> }} />
+      <Tabs.Screen name="messages" options={{ title: 'Mesazhet', tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: colors.primary, fontFamily: font.medium, fontSize: 11 }, tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} /> }} />
       <Tabs.Screen name="profile" options={{ title: 'Profili', tabBarIcon: ({ color }) => <User size={22} color={color} /> }} />
     </Tabs>
   );

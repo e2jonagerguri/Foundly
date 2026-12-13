@@ -1,6 +1,6 @@
 import { demo, emit } from './demo-store';
 import { supabase } from './supabase';
-import type { AdminStats, Item, ItemKind, ItemStatus, NewItem, Profile, Report } from './types';
+import type { AdminStats, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
 
@@ -171,4 +171,134 @@ export async function adminStats(): Promise<AdminStats> {
     count('items', 'status', 'returned'),
   ]);
   return { pending, openReports: openR, live, returned };
+}
+
+// ---------- Chat ----------
+const nowIso = () => new Date().toISOString();
+
+function demoSummary(c: (typeof demo.conversations)[number], me: string): ConversationSummary {
+  const item = demo.items.find((i) => i.id === c.item_id);
+  const otherId = c.user_a === me ? c.user_b : c.user_a;
+  const other = demo.profiles.find((p) => p.id === otherId);
+  const msgs = demo.messages.filter((m) => m.conversation_id === c.id);
+  const last = msgs[msgs.length - 1];
+  const readAt = c.user_a === me ? c.a_read_at : c.b_read_at;
+  return {
+    id: c.id,
+    item_id: c.item_id,
+    item_title: item?.title ?? 'Postim i fshehur',
+    item_kind: item?.kind ?? null,
+    i_am_owner: c.user_a === me,
+    other_id: otherId,
+    other_name: other?.full_name ?? 'Përdorues',
+    last_body: last?.body ?? null,
+    last_sender: last?.sender_id ?? null,
+    last_at: c.last_message_at,
+    unread: msgs.filter((m) => m.sender_id !== me && m.created_at > readAt).length,
+  };
+}
+
+/** The signed-in user's chats, newest first. */
+export async function listConversations(me: string): Promise<ConversationSummary[]> {
+  if (!supabase) {
+    return demo.conversations
+      .filter((c) => c.user_a === me || c.user_b === me)
+      .map((c) => demoSummary(c, me))
+      .sort((a, b) => b.last_at.localeCompare(a.last_at));
+  }
+  const { data, error } = await supabase.rpc('my_conversations');
+  fail(error);
+  return (data ?? []) as ConversationSummary[];
+}
+
+/** Opens the chat about a post with its owner (reuses an existing one). Returns the chat id. */
+export async function startConversation(itemId: number, me: string): Promise<number> {
+  if (!supabase) {
+    const item = demo.items.find((i) => i.id === itemId);
+    if (!item) throw new Error('Postimi nuk u gjet.');
+    if (item.owner_id === me) throw new Error('Ky është postimi yt.');
+    const found = demo.conversations.find((c) => c.item_id === itemId && c.user_b === me);
+    if (found) return found.id;
+    const id = demo.nextConversationId++;
+    demo.conversations.push({ id, item_id: itemId, user_a: item.owner_id, user_b: me, a_read_at: nowIso(), b_read_at: nowIso(), last_message_at: nowIso() });
+    emit();
+    return id;
+  }
+  const { data, error } = await supabase.rpc('start_conversation', { p_item_id: itemId });
+  fail(error);
+  return data as number;
+}
+
+export async function getConversation(id: number, me: string): Promise<ConversationSummary | null> {
+  const all = await listConversations(me);
+  return all.find((c) => c.id === id) ?? null;
+}
+
+export async function listMessages(conversationId: number): Promise<Message[]> {
+  if (!supabase) return demo.messages.filter((m) => m.conversation_id === conversationId);
+  const { data, error } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: true })
+    .limit(500);
+  fail(error);
+  return (data ?? []) as Message[];
+}
+
+export async function sendMessage(conversationId: number, me: string, body: string): Promise<Message> {
+  const text = body.trim();
+  if (!text) throw new Error('Shkruaj një mesazh.');
+  if (text.length > 2000) throw new Error('Mesazhi është shumë i gjatë (deri në 2000 shkronja).');
+  if (!supabase) {
+    const m: Message = { id: demo.nextMessageId++, conversation_id: conversationId, sender_id: me, body: text, created_at: nowIso() };
+    demo.messages.push(m);
+    const c = demo.conversations.find((x) => x.id === conversationId);
+    if (c) {
+      c.last_message_at = m.created_at;
+      if (c.user_a === me) c.a_read_at = m.created_at;
+      else c.b_read_at = m.created_at;
+    }
+    emit();
+    return m;
+  }
+  const { data, error } = await supabase.from('messages').insert({ conversation_id: conversationId, sender_id: me, body: text }).select().single();
+  fail(error);
+  return data as Message;
+}
+
+export async function markRead(conversationId: number, me: string): Promise<void> {
+  if (!supabase) {
+    const c = demo.conversations.find((x) => x.id === conversationId);
+    if (!c) return;
+    const before = c.user_a === me ? c.a_read_at : c.b_read_at;
+    const last = demo.messages.filter((m) => m.conversation_id === conversationId).pop();
+    if (!last || last.created_at <= before) return; // nothing new: no re-render loop
+    if (c.user_a === me) c.a_read_at = nowIso();
+    else c.b_read_at = nowIso();
+    emit();
+    return;
+  }
+  const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId });
+  fail(error);
+}
+
+/**
+ * Calls `onMessage` for every new message the user may see (row-level security filters them),
+ * optionally only for one chat. Returns a function that stops listening.
+ */
+export function watchMessages(onMessage: (m: Message) => void, conversationId?: number): () => void {
+  if (!supabase) return () => {};
+  const client = supabase;
+  const channel = client
+    .channel(`messages-${conversationId ?? 'all'}-${Math.random().toString(36).slice(2)}`)
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', ...(conversationId ? { filter: `conversation_id=eq.${conversationId}` } : {}) },
+      (payload) => onMessage(payload.new as Message),
+    )
+    .subscribe();
+  return () => {
+    client.removeChannel(channel);
+  };
 }

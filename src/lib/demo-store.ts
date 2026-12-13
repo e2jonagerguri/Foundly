@@ -1,4 +1,4 @@
-import type { Item, Profile, Report } from './types';
+import type { ConversationRow, Item, Message, Profile, Report } from './types';
 
 // Sample data used only in demo mode (no Supabase keys yet). Changes live in memory.
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -42,7 +42,20 @@ const reports: Report[] = [
   { id: 2, item_id: 6, reporter_id: 'u-dren', reason: 'Kërkon para para kthimit', comment: 'I njëjti person ka bërë të njëjtën gjë edhe me një postim tjetër.', status: 'open', created_at: ago(125) },
 ];
 
-export const demo = { profiles, items, reports, nextItemId: 7 };
+// Two sample chats for Arta: she writes to Blerim about his found keys, and Dren writes about her lost wallet.
+const conversations: ConversationRow[] = [
+  { id: 1, item_id: 2, user_a: 'u-blerim', user_b: 'u-arta', a_read_at: ago(40), b_read_at: ago(60), last_message_at: ago(42) },
+  { id: 2, item_id: 1, user_a: 'u-arta', user_b: 'u-dren', a_read_at: ago(200), b_read_at: ago(15), last_message_at: ago(15) },
+];
+
+const messages: Message[] = [
+  { id: 1, conversation_id: 1, sender_id: 'u-arta', body: 'Përshëndetje! Mendoj se janë çelësat e mi të veturës, i humba dje te parku.', created_at: ago(70) },
+  { id: 2, conversation_id: 1, sender_id: 'u-arta', body: 'Kanë logon e VW dhe një varëse.', created_at: ago(69) },
+  { id: 3, conversation_id: 1, sender_id: 'u-blerim', body: 'Përshëndetje Arta. Po, kanë një varëse. Çfarë ngjyre është varësja?', created_at: ago(42) },
+  { id: 4, conversation_id: 2, sender_id: 'u-dren', body: 'Tungjatjeta, a kishte karta brenda portofoli? Pashë një të zi afër Grand Hotelit.', created_at: ago(15) },
+];
+
+export const demo = { profiles, items, reports, conversations, messages, nextItemId: 7, nextConversationId: 3, nextMessageId: 5 };
 
 const listeners = new Set<() => void>();
 export function subscribe(fn: () => void) {
