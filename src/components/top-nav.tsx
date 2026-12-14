@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { LogoLink } from '@/components/brand';
-import type { Href } from 'expo-router';
+import { router, usePathname, type Href } from 'expo-router';
+import { Button } from '@/components/button';
+import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
+import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -66,3 +69,29 @@ const styles = StyleSheet.create({
   linkTextOn: { color: colors.primary },
   right: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 },
 });
+
+/**
+ * The signed-in user's navigation on a computer, for pages outside the tabs (a post, a chat).
+ * Same links and actions as the tabs' top bar.
+ */
+export function UserTopNav() {
+  const { profile } = useAuth();
+  const { unread } = useConversations();
+  const path = usePathname();
+  const links: NavLink[] = [
+    { key: 'home', label: 'Ballina', href: '/home' as const },
+    { key: 'messages', label: 'Mesazhet', href: '/messages' as const },
+    { key: 'profile', label: 'Profili', href: '/profile' as const },
+  ].map((l) => ({ key: l.key, label: l.label, on: path.startsWith(l.href), badge: l.key === 'messages' ? unread : 0, onPress: () => router.push(l.href) }));
+  return (
+    <TopNav
+      links={links}
+      right={
+        <>
+          {profile?.role === 'admin' && <Button small variant="secondary" label="Paneli i adminit" onPress={() => router.push('/admin')} />}
+          <Button small label="Posto një send" onPress={() => router.push('/post')} />
+        </>
+      }
+    />
+  );
+}

@@ -3,6 +3,8 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import '@/lib/web-focus';
+
 import { FeedbackHost } from '@/components/feedback-host';
 import { SessionGuard } from '@/components/session-guard';
 import { AuthProvider } from '@/lib/auth';

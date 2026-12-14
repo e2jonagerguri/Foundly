@@ -9,6 +9,7 @@ import { Ground } from '@/components/brand';
 import { Button } from '@/components/button';
 import { MapPicker } from '@/components/map-picker';
 import { PhotoGallery } from '@/components/photo-gallery';
+import { UserTopNav } from '@/components/top-nav';
 import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { describeWhen } from '@/components/when-picker';
@@ -48,6 +49,7 @@ export default function ItemScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      {wide && profile && <UserTopNav />}
       <View style={styles.wrap}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: pad, paddingBottom: 32 }}>
           <View style={styles.back}>

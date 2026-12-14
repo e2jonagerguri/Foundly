@@ -30,6 +30,37 @@ export default function HomeScreen() {
   const { wide, tablet, pad, cols, inner } = useLayout();
   const cardW = Math.floor((inner - 16 * (cols - 1)) / cols);
 
+  const cityButton = (
+    <Pressable style={styles.city} onPress={() => setCityOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={`Qyteti: ${city ?? 'Gjithë Kosova'}`}>
+      <MapPin size={15} color={colors.text} />
+      <Text style={styles.cityText}>{city ?? 'Gjithë Kosova'}</Text>
+      <ChevronDown size={15} color={colors.text} />
+    </Pressable>
+  );
+  const cityChips = cityOpen && (
+    <View role="radiogroup" style={styles.chips}>
+      <Chip
+        label="Gjithë Kosova"
+        selected={!city}
+        onPress={() => {
+          setCity(null);
+          setCityOpen(false);
+        }}
+      />
+      {CITIES.map((c) => (
+        <Chip
+          key={c}
+          label={c}
+          selected={city === c}
+          onPress={() => {
+            setCity(c);
+            setCityOpen(false);
+          }}
+        />
+      ))}
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.wrap}>
@@ -43,41 +74,13 @@ export default function HomeScreen() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={styles.head}>
-              <View style={[styles.top, wide && { justifyContent: 'flex-end' }]}>
-                {!wide && <LogoLink to="/home" size={22} />}
-                <Pressable
-                  style={styles.city}
-                  onPress={() => setCityOpen((o) => !o)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Qyteti: ${city ?? 'Gjithë Kosova'}`}>
-                  <MapPin size={15} color={colors.text} />
-                  <Text style={styles.cityText}>{city ?? 'Gjithë Kosova'}</Text>
-                  <ChevronDown size={15} color={colors.text} />
-                </Pressable>
-              </View>
-              {cityOpen && (
-                <View role="radiogroup" style={styles.chips}>
-                  <Chip
-                    label="Gjithë Kosova"
-                    selected={!city}
-                    onPress={() => {
-                      setCity(null);
-                      setCityOpen(false);
-                    }}
-                  />
-                  {CITIES.map((c) => (
-                    <Chip
-                      key={c}
-                      label={c}
-                      selected={city === c}
-                      onPress={() => {
-                        setCity(c);
-                        setCityOpen(false);
-                      }}
-                    />
-                  ))}
+              {!wide && (
+                <View style={styles.top}>
+                  <LogoLink to="/home" size={22} />
+                  {cityButton}
                 </View>
               )}
+              {!wide && cityChips}
 
               <Ground style={styles.welcome}>
                 <View style={styles.welcomeInner}>
@@ -114,6 +117,7 @@ export default function HomeScreen() {
                     </View>
                   </View>
                 </View>
+                {wide && cityButton}
                 <View style={wide ? { width: 420 } : tablet ? { width: 320 } : undefined}>
                   <Segmented<Filter>
                     value={kind}
@@ -126,6 +130,7 @@ export default function HomeScreen() {
                   />
                 </View>
               </View>
+              {wide && cityChips}
               <Text style={styles.section} accessibilityRole="header">
                 Postimet e fundit
               </Text>

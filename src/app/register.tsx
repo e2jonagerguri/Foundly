@@ -50,7 +50,7 @@ export default function Register() {
       }>
       <Field label="Emri dhe mbiemri" placeholder="p.sh. Arta Krasniqi" autoComplete="name" value={fullName} onChangeText={setFullName} />
       <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} />
+      <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
       <View style={{ gap: 8 }}>
         <Text style={styles.label}>Qyteti</Text>
         <View role="radiogroup" style={styles.chips}>
