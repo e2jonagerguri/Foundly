@@ -1,16 +1,19 @@
-import { Link, router } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { Clock } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { Field } from '@/components/form';
+import { IDLE_MINUTES } from '@/components/session-guard';
 import { useAuth } from '@/lib/auth';
 import { isDemo } from '@/lib/supabase';
 import { colors, font } from '@/theme';
 
 export default function Login() {
   const { signIn } = useAuth();
+  const { expired } = useLocalSearchParams<{ expired?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +40,12 @@ export default function Login() {
           </Link>
         </View>
       }>
+      {expired && (
+        <View style={styles.expired} role="status">
+          <Clock size={18} color={colors.primary} />
+          <Text style={styles.expiredText}>U nxorre nga llogaria pas {IDLE_MINUTES} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.</Text>
+        </View>
+      )}
       {isDemo && (
         <View style={styles.demo}>
           <Text style={styles.demoText}>Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.</Text>
@@ -55,6 +64,8 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
+  expired: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.primaryLight },
+  expiredText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,

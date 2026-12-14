@@ -10,7 +10,8 @@ type AuthContextValue = {
   /** Returns an error message in Albanian, or null on success. */
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (input: { fullName: string; email: string; password: string; city: string }) => Promise<string | null>;
-  signOut: () => Promise<void>;
+  /** `local` (default) signs out this browser or phone; `global` signs out every device. */
+  signOut: (scope?: 'local' | 'global') => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -91,8 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return error ? translate(error.message) : null;
     },
-    async signOut() {
-      if (supabase) await supabase.auth.signOut();
+    async signOut(scope = 'local') {
+      if (supabase) await supabase.auth.signOut({ scope });
       setProfile(null);
     },
   };

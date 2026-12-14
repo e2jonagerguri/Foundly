@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
-import { Logo } from '@/components/brand';
+import { LogoLink } from '@/components/brand';
+import type { Href } from 'expo-router';
 import { useLayout } from '@/hooks/use-layout';
 import { colors, font } from '@/theme';
 
@@ -10,12 +11,12 @@ type Hover = PressableStateCallbackType & { hovered?: boolean };
 export type NavLink = { key: string; label: string; on: boolean; onPress: () => void; badge?: number };
 
 /** The desktop navigation, as on the landing page: logo left, links, one action right. */
-export function TopNav({ links, badge, right }: { links: NavLink[]; badge?: string; right?: ReactNode }) {
+export function TopNav({ links, badge, right, home = '/home' }: { links: NavLink[]; badge?: string; right?: ReactNode; home?: Href }) {
   const { pad } = useLayout();
   return (
     <View style={[styles.bar, { paddingHorizontal: pad }]} role="navigation">
       <View style={styles.brand}>
-        <Logo size={22} />
+        <LogoLink to={home} size={22} />
         {badge && <Text style={styles.badge}>{badge}</Text>}
       </View>
       <View style={styles.links}>

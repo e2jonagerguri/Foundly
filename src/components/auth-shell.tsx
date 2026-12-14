@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, font, panel, type } from '@/theme';
 
-import { Ground, Logo } from './brand';
+import { Ground, LogoLink } from './brand';
 
 const SAMPLE = [
   { kind: 'found', title: 'Çelësat e veturës (VW)', where: 'Lagjja Dardania · 5 orë' },
@@ -39,7 +39,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={[styles.topbar, { paddingHorizontal: pad }]}>
-          <Logo size={24} />
+          <LogoLink to="site" size={24} />
         </View>
         <View style={[styles.row, { paddingHorizontal: pad }]}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.formScroll} keyboardShouldPersistTaps="handled">
@@ -65,7 +65,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <Ground style={styles.band}>
           <View style={[styles.bandInner, tablet && styles.sheetTablet, tablet && { paddingBottom: 56, paddingTop: 28 }]}>
-            <Logo size={24} />
+            <LogoLink to="site" size={24} />
             <Text style={styles.bandLine}>Humbur e gjetur, për gjithë Kosovën</Text>
           </View>
         </Ground>

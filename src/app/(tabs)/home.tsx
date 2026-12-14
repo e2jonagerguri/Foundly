@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Ground, Logo } from '@/components/brand';
+import { Ground, LogoLink } from '@/components/brand';
 import { Button } from '@/components/button';
 import { Chip, Segmented } from '@/components/form';
 import { ItemCard } from '@/components/item-card';
@@ -44,7 +44,7 @@ export default function HomeScreen() {
           ListHeaderComponent={
             <View style={styles.head}>
               <View style={[styles.top, wide && { justifyContent: 'flex-end' }]}>
-                {!wide && <Logo size={22} />}
+                {!wide && <LogoLink to="/home" size={22} />}
                 <Pressable
                   style={styles.city}
                   onPress={() => setCityOpen((o) => !o)}

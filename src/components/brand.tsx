@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Platform, Pressable, StyleSheet, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { colors, font } from '@/theme';
@@ -28,6 +29,29 @@ export function Logo({ size = 22, color = colors.text }: { size?: number; color?
         </SvgText>
       </Svg>
     </View>
+  );
+}
+
+/**
+ * The logo as a link to the main page. `to="site"` opens the public landing page (from sign-in and sign-up);
+ * otherwise it goes to the given app page, e.g. /home or /admin.
+ */
+export function LogoLink({ to, size = 22 }: { to: Href | 'site'; size?: number }) {
+  const go = () => {
+    if (to === 'site') {
+      if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign('/');
+      return;
+    }
+    router.push(to);
+  };
+  return (
+    <Pressable
+      role="link"
+      aria-label={to === 'site' ? 'Foundly, faqja kryesore' : 'Foundly, kthehu në fillim'}
+      onPress={go}
+      style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.logoLink, s.hovered && { opacity: 0.75 }, s.pressed && { transform: [{ scale: 0.97 }] }]}>
+      <Logo size={size} />
+    </Pressable>
   );
 }
 
@@ -75,6 +99,7 @@ const TONES = {
 } as const;
 
 const styles = StyleSheet.create({
+  logoLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   logo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoText: { fontFamily: font.medium, letterSpacing: -0.5 },
   ground: { overflow: 'hidden' },

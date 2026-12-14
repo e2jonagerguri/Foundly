@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Logo } from '@/components/brand';
+import { LogoLink } from '@/components/brand';
 import { Button } from '@/components/button';
 import { TopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
@@ -50,7 +50,7 @@ export default function AdminLayout() {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
-          <Logo size={20} />
+          <LogoLink to="/admin" size={20} />
           <Text style={styles.badge}>Admin</Text>
         </View>
         <View>
@@ -69,6 +69,7 @@ export default function AdminLayout() {
   return (
     <View style={styles.safe}>
       <TopNav
+        home="/admin"
         badge="Admin"
         links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, onPress: () => router.push(n.href) }))}
         right={
