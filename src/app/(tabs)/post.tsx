@@ -5,7 +5,9 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
+import { LocationPicker, type PlaceValue } from '@/components/location-picker';
 import { PageHeader, Screen } from '@/components/screen';
+import { nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
 import { useLayout } from '@/hooks/use-layout';
 import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -25,8 +27,8 @@ export default function PostScreen() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('tjeter');
   const [city, setCity] = useState(profile?.city ?? 'Prishtinë');
-  const [place, setPlace] = useState('');
-  const [when, setWhen] = useState('');
+  const [place, setPlace] = useState<PlaceValue>({ text: '', point: null });
+  const [when, setWhen] = useState<WhenValue>(nowWhen);
   const [description, setDescription] = useState('');
   const [holder, setHolder] = useState<Holder>('finder');
   const [question, setQuestion] = useState('');
@@ -38,8 +40,8 @@ export default function PostScreen() {
 
   function reset() {
     setTitle('');
-    setPlace('');
-    setWhen('');
+    setPlace({ text: '', point: null });
+    setWhen(nowWhen());
     setDescription('');
     setQuestion('');
   }
@@ -49,7 +51,7 @@ export default function PostScreen() {
   async function submit() {
     if (!profile) return;
     if (title.trim().length < 2) return setError(found ? 'Shkruaj çfarë ke gjetur.' : 'Shkruaj çfarë ke humbur.');
-    if (!place.trim()) return setError(found ? 'Shkruaj ku e ke gjetur.' : 'Shkruaj ku e ke humbur.');
+    if (!place.text.trim() && !place.point) return setError(found ? 'Shkruaj ku e ke gjetur.' : 'Shkruaj ku e ke humbur.');
     setError(null);
     setBusy(true);
     try {
@@ -58,10 +60,11 @@ export default function PostScreen() {
         title: title.trim(),
         category,
         city,
-        location_text: place.trim(),
-        // free-text time is kept in the description for now; a date picker comes later
-        happened_at: null,
-        description: [description.trim(), when.trim() && `Kur: ${when.trim()}`].filter(Boolean).join('\n'),
+        location_text: place.text.trim() || null,
+        lat: place.point?.lat ?? null,
+        lng: place.point?.lng ?? null,
+        happened_at: whenToDate(when).toISOString(),
+        description: description.trim(),
         current_holder: found ? holder : null,
         verification_question: found && question.trim() ? question.trim() : null,
         hide_personal_details: found ? hidePersonal : false,
@@ -101,7 +104,7 @@ export default function PostScreen() {
       </View>
 
       <View style={[styles.cols, wide && styles.colsWide]}>
-        <View style={styles.col}>
+        <View style={[styles.col, wide && styles.colWide]}>
           <FormSection title="Sendi" grow={wide && !found}>
             <Field
               label={found ? 'Çfarë ke gjetur?' : 'Çfarë ke humbur?'}
@@ -120,7 +123,7 @@ export default function PostScreen() {
             <Field label="Përshkrimi" placeholder="Ngjyra, marka, shenja dalluese…" multiline value={description} onChangeText={setDescription} />
           </FormSection>
         </View>
-        <View style={styles.col}>
+        <View style={[styles.col, wide && styles.colWide]}>
           <FormSection title="Vendi dhe koha" grow={wide && !found}>
             <View style={styles.group}>
               <Text style={styles.label}>Qyteti</Text>
@@ -130,13 +133,15 @@ export default function PostScreen() {
                 ))}
               </View>
             </View>
-            <Field
+            <LocationPicker
               label={found ? 'Ku e ke gjetur?' : 'Ku e ke humbur?'}
               placeholder="p.sh. Rr. Nëna Terezë, pranë parkut"
+              city={city}
               value={place}
-              onChangeText={setPlace}
+              onChange={setPlace}
+              onCity={setCity}
             />
-            <Field label="Kur?" placeholder="p.sh. Sot rreth orës 14:00" value={when} onChangeText={setWhen} />
+            <WhenPicker label={found ? 'Kur e ke gjetur?' : 'Kur e ke humbur?'} value={when} onChange={setWhen} />
           </FormSection>
 
           {found && (
@@ -198,6 +203,7 @@ const styles = StyleSheet.create({
   },
   cols: { gap: 16 },
   colsWide: { flexDirection: 'row', alignItems: 'stretch', gap: 24 },
-  col: { flex: 1, gap: 16 },
+  col: { gap: 16 },
+  colWide: { flex: 1 },
   error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
 });

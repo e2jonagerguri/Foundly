@@ -21,6 +21,8 @@ export type Item = {
   description: string;
   city: string;
   location_text: string | null;
+  lat: number | null;
+  lng: number | null;
   happened_at: string | null;
   photos: string[];
   current_holder: Holder | null;
@@ -39,6 +41,8 @@ export type NewItem = Pick<
   | 'description'
   | 'city'
   | 'location_text'
+  | 'lat'
+  | 'lng'
   | 'happened_at'
   | 'current_holder'
   | 'verification_question'

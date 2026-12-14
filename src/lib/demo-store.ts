@@ -23,17 +23,17 @@ const base = {
 };
 
 const items: Item[] = [
-  { ...base, id: 1, owner_id: 'u-arta', kind: 'lost', title: 'Portofol i zi lëkure', category: 'portofol', city: 'Prishtinë', location_text: 'Rr. Nëna Terezë', happened_at: ago(150), status: 'approved', created_at: ago(120),
+  { ...base, id: 1, owner_id: 'u-arta', kind: 'lost', title: 'Portofol i zi lëkure', category: 'portofol', city: 'Prishtinë', location_text: 'Rr. Nëna Terezë', lat: 42.6611, lng: 21.1617, happened_at: ago(150), status: 'approved', created_at: ago(120),
     description: 'Portofol i zi prej lëkure me letërnjoftim, patentë shoferi dhe dy kartela bankare. E kam humbur rrugës nga Sheshi Skënderbeu deri te Katedralja.' },
-  { ...base, id: 2, owner_id: 'u-blerim', kind: 'found', title: 'Çelësat e veturës (VW)', category: 'celesa', city: 'Prishtinë', location_text: 'Lagjja Dardania, pranë parkut', happened_at: ago(320), status: 'approved', created_at: ago(300),
+  { ...base, id: 2, owner_id: 'u-blerim', kind: 'found', title: 'Çelësat e veturës (VW)', category: 'celesa', city: 'Prishtinë', location_text: 'Lagjja Dardania, pranë parkut', lat: 42.6527, lng: 21.1592, happened_at: ago(320), status: 'approved', created_at: ago(300),
     description: 'Tufë çelësash me logo të VW dhe një varëse. I gjeta në bankën e parkut.', current_holder: 'finder', verification_question: 'Çfarë ngjyre ka varësja?' },
-  { ...base, id: 3, owner_id: 'u-dren', kind: 'lost', title: 'Qen i vogël kafe – “Luna”', category: 'kafshe', city: 'Prizren', location_text: 'Shadërvan', happened_at: ago(60 * 26), status: 'approved', created_at: ago(60 * 25),
+  { ...base, id: 3, owner_id: 'u-dren', kind: 'lost', title: 'Qen i vogël kafe – “Luna”', category: 'kafshe', city: 'Prizren', location_text: 'Shadërvan', lat: 42.2094, lng: 20.7401, happened_at: ago(60 * 26), status: 'approved', created_at: ago(60 * 25),
     description: 'Qene e vogël, ngjyrë kafe, me qafore të kuqe. I përgjigjet emrit Luna. Ka mikroçip.' },
-  { ...base, id: 4, owner_id: 'u-liridona', kind: 'found', title: 'Letërnjoftim (ID)', category: 'dokumente', city: 'Prishtinë', location_text: 'Stacioni i autobusëve', happened_at: ago(60 * 28), status: 'approved', created_at: ago(60 * 27),
+  { ...base, id: 4, owner_id: 'u-liridona', kind: 'found', title: 'Letërnjoftim (ID)', category: 'dokumente', city: 'Prishtinë', location_text: 'Stacioni i autobusëve', lat: 42.6455, lng: 21.144, happened_at: ago(60 * 28), status: 'approved', created_at: ago(60 * 27),
     description: 'Letërnjoftim i gjetur te stacioni. E kam dorëzuar në polici.', current_holder: 'police', hide_personal_details: true },
-  { ...base, id: 5, owner_id: 'u-liridona', kind: 'lost', title: 'Telefon Samsung A54', category: 'telefon', city: 'Pejë', location_text: 'Qendra', happened_at: ago(200), status: 'pending', created_at: ago(180),
+  { ...base, id: 5, owner_id: 'u-liridona', kind: 'lost', title: 'Telefon Samsung A54', category: 'telefon', city: 'Pejë', location_text: 'Qendra', lat: 42.6593, lng: 20.2887, happened_at: ago(200), status: 'pending', created_at: ago(180),
     description: 'Samsung A54 ngjyrë vjollcë, me mbështjellës transparent.' },
-  { ...base, id: 6, owner_id: 'u-gjetes', kind: 'found', title: 'iPhone 13 i gjetur', category: 'telefon', city: 'Prishtinë', location_text: 'Qendra', happened_at: ago(60 * 50), status: 'approved', created_at: ago(60 * 48),
+  { ...base, id: 6, owner_id: 'u-gjetes', kind: 'found', title: 'iPhone 13 i gjetur', category: 'telefon', city: 'Prishtinë', location_text: 'Qendra', lat: 42.6625, lng: 21.1655, happened_at: ago(60 * 50), status: 'approved', created_at: ago(60 * 48),
     description: 'E gjeta një iPhone 13 blu. Për ta marrë mbrapsht, pronari duhet të paguajë 50€ shpërblim paraprakisht.', current_holder: 'finder' },
 ];
 

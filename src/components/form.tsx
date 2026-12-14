@@ -7,7 +7,7 @@ import { colors, font, panel, radius } from '@/theme';
 type HoverState = PressableStateCallbackType & { hovered?: boolean };
 
 /** Labelled text input: hairline border, accent ring on focus, optional hint under it. */
-export function Field({ label, hint, multiline, onFocus, onBlur, ...props }: { label: string; hint?: string } & TextInputProps) {
+export function Field({ label, hint, multiline, onFocus, onBlur, style, ...props }: { label: string; hint?: string } & TextInputProps) {
   const [focused, setFocused] = useState(false);
   const id = 'f' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
@@ -27,8 +27,8 @@ export function Field({ label, hint, multiline, onFocus, onBlur, ...props }: { l
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[styles.input, multiline && styles.multiline, focused && styles.inputFocus]}
         {...props}
+        style={[styles.input, multiline && styles.multiline, focused && styles.inputFocus, style]}
       />
       {hint && <Text style={styles.hint}>{hint}</Text>}
     </View>

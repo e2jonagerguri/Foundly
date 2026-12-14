@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { CalendarDays, Clock, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
 import { Button } from '@/components/button';
+import { MapPicker } from '@/components/map-picker';
 import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
+import { describeWhen } from '@/components/when-picker';
 import { useQuery } from '@/hooks/use-query';
 import { getItem, markReturned, reportItem, startConversation } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
@@ -68,9 +70,18 @@ export default function ItemScreen() {
 
               <View style={styles.card}>
                 <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
+                {item.happened_at && <Meta icon={<Clock size={18} color={colors.text} />} text={`${lost ? 'Humbur' : 'Gjetur'}: ${describeWhen(item.happened_at)}`} />}
                 <Meta icon={<CalendarDays size={18} color={colors.text} />} text={`Postuar ${formatDate(item.created_at)}`} />
                 {item.current_holder && <Meta icon={<Package size={18} color={colors.text} />} text={HOLDER_TEXT[item.current_holder]} />}
               </View>
+              {item.lat != null && item.lng != null && (
+                <View style={{ gap: 8 }}>
+                  <MapPicker center={{ lat: item.lat, lng: item.lng, zoom: 16 }} marker={{ lat: item.lat, lng: item.lng }} onPick={() => {}} height={wide ? 260 : 200} />
+                  <Pressable role="link" onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`)} style={styles.mapLink}>
+                    <Text style={styles.mapLinkText}>Hape në hartë të madhe</Text>
+                  </Pressable>
+                </View>
+              )}
               <View style={styles.actions}>
                 <Button
                   label="Shpërndaj"
@@ -195,5 +206,7 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: '#EFEFEB' },
   safety: { backgroundColor: colors.primaryLight },
   noteText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
+  mapLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  mapLinkText: { fontSize: 14, fontFamily: font.medium, color: colors.primary, textDecorationLine: 'underline' },
   report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8 },
 });
