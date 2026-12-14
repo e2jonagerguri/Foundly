@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { EyeOff } from 'lucide-react-native';
+import { Check, EyeOff } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
+import { Dialog } from '@/components/dialog';
 import { LocationPicker, type PlaceValue } from '@/components/location-picker';
 import { PhotoPicker } from '@/components/photo-picker';
 import { PageHeader, Screen } from '@/components/screen';
@@ -13,7 +14,6 @@ import { useLayout } from '@/hooks/use-layout';
 import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
-import { notify } from '@/lib/notify';
 import type { Holder, ItemKind } from '@/lib/types';
 import { font, CATEGORIES, CITIES, colors } from '@/theme';
 
@@ -33,6 +33,7 @@ export default function PostScreen() {
   const [when, setWhen] = useState<WhenValue>(nowWhen);
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
+  const [sent, setSent] = useState(false);
   const [holder, setHolder] = useState<Holder>('finder');
   const [question, setQuestion] = useState('');
   const [hidePersonal, setHidePersonal] = useState(true);
@@ -77,8 +78,7 @@ export default function PostScreen() {
         hide_personal_details: found ? hidePersonal : false,
       });
       reset();
-      notify('Faleminderit!', 'Postimi u dërgua dhe do të shfaqet pasi ta miratojë ekipi i Foundly.');
-      router.replace('/profile');
+      setSent(true);
     } catch (e) {
       await removePhotos(paths).catch(() => {});
       setError((e as Error).message);
@@ -201,6 +201,26 @@ export default function PostScreen() {
           {error}
         </Text>
       )}
+      {sent && (
+        <Dialog
+          visual={
+            <View style={styles.sentIcon}>
+              <Check size={34} color={colors.onPrimary} strokeWidth={2.5} />
+            </View>
+          }
+          title="Postimi u dërgua"
+          primary={{
+            label: 'Shiko postimet e mia',
+            onPress: () => {
+              setSent(false);
+              router.replace('/profile');
+            },
+          }}
+          secondary={{ label: 'Posto një tjetër', onPress: () => setSent(false) }}
+          onDismiss={() => setSent(false)}>
+          Një admin e kontrollon dhe pastaj del publik. Do ta shohësh te profili me shenjën “Në pritje” deri atëherë.
+        </Dialog>
+      )}
     </Screen>
   );
 }
@@ -218,6 +238,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.bg,
   },
+  sentIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.found, alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 8px #EAF5EE' } as object,
   cols: { gap: 16 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
   col: { gap: 16 },

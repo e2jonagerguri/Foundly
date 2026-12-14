@@ -101,7 +101,7 @@ export default function ItemScreen() {
                     <Button
                       label="U kthye te pronari"
                       style={{ flex: 1 }}
-                      onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po')}
+                      onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po, u kthye', false)}
                     />
                   )
                 ) : (

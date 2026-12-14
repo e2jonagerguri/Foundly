@@ -1,19 +1,32 @@
-import { Alert, Platform } from 'react-native';
+/**
+ * In-app messages instead of the browser's grey alert boxes.
+ * `notify` shows a small toast; `confirm` opens a yes/no dialog. Both are drawn by <FeedbackHost /> in the root layout.
+ */
 
-/** Simple message popup that also works on the website (Alert is a no-op on web). */
-export function notify(title: string, message?: string) {
-  if (Platform.OS === 'web') window.alert(message ? `${title}\n\n${message}` : title);
-  else Alert.alert(title, message);
+export type Tone = 'success' | 'error' | 'info';
+
+export type Toast = { id: number; title: string; message?: string; tone: Tone };
+export type ConfirmRequest = { title: string; message: string; yesLabel: string; danger: boolean; onYes: () => void };
+
+type Listener = { toast: (t: Toast) => void; confirm: (c: ConfirmRequest) => void };
+let host: Listener | null = null;
+let nextId = 1;
+
+export function setFeedbackHost(l: Listener | null) {
+  host = l;
 }
 
-/** Yes/no confirmation that works on phone and web. */
-export function confirm(title: string, message: string, onYes: () => void, yesLabel = 'Po') {
-  if (Platform.OS === 'web') {
-    if (window.confirm(`${title}\n\n${message}`)) onYes();
-    return;
-  }
-  Alert.alert(title, message, [
-    { text: 'Anulo', style: 'cancel' },
-    { text: yesLabel, style: 'destructive', onPress: onYes },
-  ]);
+const looksLikeError = (title: string) => /dështoi|nuk u|gabim|s’u|nuk mund/i.test(title);
+
+/** A short message that disappears by itself. */
+export function notify(title: string, message?: string, tone?: Tone) {
+  const t: Toast = { id: nextId++, title, message, tone: tone ?? (looksLikeError(title) ? 'error' : 'success') };
+  if (host) host.toast(t);
+  else if (typeof window !== 'undefined' && 'alert' in window) window.alert(message ? `${title}\n\n${message}` : title);
+}
+
+/** Asks before doing something; `danger` paints the yes button red (deleting, reporting). */
+export function confirm(title: string, message: string, onYes: () => void, yesLabel = 'Po', danger = true) {
+  if (host) host.confirm({ title, message, yesLabel, danger, onYes });
+  else if (typeof window !== 'undefined' && window.confirm(`${title}\n\n${message}`)) onYes();
 }

@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { FeedbackHost } from '@/components/feedback-host';
 import { SessionGuard } from '@/components/session-guard';
 import { AuthProvider } from '@/lib/auth';
 import { colors } from '@/theme';
@@ -18,6 +19,7 @@ export default function RootLayout() {
         <SessionGuard>
           <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+          <FeedbackHost />
         </SessionGuard>
       </AuthProvider>
     </SafeAreaProvider>

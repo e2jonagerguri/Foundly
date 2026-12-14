@@ -61,7 +61,7 @@ export function Button({
 const VARIANTS: Record<Variant, { bg: string; border: string; text: string; hover: string }> = {
   primary: { bg: colors.primary, border: colors.primary, text: colors.onPrimary, hover: '#28706A' },
   secondary: { bg: colors.border, border: colors.border, text: colors.text, hover: '#DEDED9' },
-  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary, hover: '#B04F44' },
+  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary, hover: '#9C3F35' },
   dangerOutline: { bg: colors.card, border: colors.lost, text: colors.lost, hover: colors.lostBg },
 };
 

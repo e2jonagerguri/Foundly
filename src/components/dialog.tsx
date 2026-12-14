@@ -20,7 +20,7 @@ export function Dialog({
   visual: ReactNode;
   title: string;
   children: ReactNode;
-  primary: { label: string; onPress: () => void };
+  primary: { label: string; onPress: () => void; danger?: boolean };
   secondary: { label: string; onPress: () => void };
   onDismiss: () => void;
 }) {
@@ -59,13 +59,13 @@ export function Dialog({
           <View style={[styles.actions, stacked && styles.actionsStacked]}>
             {stacked ? (
               <>
-                <Button label={primary.label} onPress={primary.onPress} />
+                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} />
                 <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} />
               </>
             ) : (
               <>
                 <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} style={{ flex: 1 }} />
-                <Button label={primary.label} onPress={primary.onPress} style={{ flex: 1 }} />
+                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} style={{ flex: 1 }} />
               </>
             )}
           </View>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   } as object,
   card: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 460,
     alignItems: 'center',
     paddingHorizontal: 28,
     paddingTop: 32,
