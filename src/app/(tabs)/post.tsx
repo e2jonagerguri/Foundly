@@ -105,7 +105,7 @@ export default function PostScreen() {
 
       <View style={[styles.cols, wide && styles.colsWide]}>
         <View style={[styles.col, wide && styles.colWide]}>
-          <FormSection title="Sendi" grow={wide && !found}>
+          <FormSection title="Sendi">
             <Field
               label={found ? 'Çfarë ke gjetur?' : 'Çfarë ke humbur?'}
               placeholder="p.sh. Portofol, çelësa, telefon"
@@ -124,7 +124,7 @@ export default function PostScreen() {
           </FormSection>
         </View>
         <View style={[styles.col, wide && styles.colWide]}>
-          <FormSection title="Vendi dhe koha" grow={wide && !found}>
+          <FormSection title="Vendi dhe koha">
             <View style={styles.group}>
               <Text style={styles.label}>Qyteti</Text>
               <View role="radiogroup" style={styles.chips}>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   cols: { gap: 16 },
-  colsWide: { flexDirection: 'row', alignItems: 'stretch', gap: 24 },
+  colsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
   col: { gap: 16 },
   colWide: { flex: 1 },
   error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
