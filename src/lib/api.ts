@@ -55,7 +55,7 @@ export async function myItems(userId: string): Promise<Item[]> {
 
 export async function createItem(userId: string, input: NewItem): Promise<void> {
   if (!supabase) {
-    demo.items.push({ ...input, id: demo.nextItemId++, owner_id: userId, photos: [], status: 'pending', created_at: new Date().toISOString() });
+    demo.items.push({ ...input, id: demo.nextItemId++, owner_id: userId, status: 'pending', created_at: new Date().toISOString() });
     emit();
     return;
   }

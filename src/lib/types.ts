@@ -44,6 +44,7 @@ export type NewItem = Pick<
   | 'lat'
   | 'lng'
   | 'happened_at'
+  | 'photos'
   | 'current_holder'
   | 'verification_question'
   | 'hide_personal_details'

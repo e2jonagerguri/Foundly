@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AdminPage, EmptyRow, Panel, Row } from '@/components/admin-ui';
 import { Button } from '@/components/button';
 import { KindTag } from '@/components/tag';
+import { PhotoThumb } from '@/components/photo-gallery';
 import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
 import { adminStats, openReports, pendingItems, setItemStatus } from '@/lib/api';
@@ -47,9 +48,14 @@ export default function AdminDashboard() {
         <Panel title="Në pritje të miratimit" grow={2}>
           {pending.data?.length === 0 && <EmptyRow text="Asgjë për të miratuar. Radha është bosh." />}
           {pending.data?.map((i) => (
-            <Row key={i.id}>
+            <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
               <View style={[styles.thumb, { backgroundColor: i.kind === 'lost' ? colors.lostBg : colors.foundBg }]}>
-                <Package size={18} color={i.kind === 'lost' ? colors.lost : colors.found} />
+                {i.photos[0] ? <PhotoThumb path={i.photos[0]} size={56} /> : <Package size={20} color={i.kind === 'lost' ? colors.lost : colors.found} />}
+                {i.photos.length > 1 && (
+                  <View style={styles.more}>
+                    <Text style={styles.moreText}>+{i.photos.length - 1}</Text>
+                  </View>
+                )}
               </View>
               <View style={styles.info}>
                 <View style={styles.titleRow}>
@@ -114,7 +120,9 @@ const styles = StyleSheet.create({
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' },
-  thumb: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 56, height: 56, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  more: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 6, borderRadius: 99, backgroundColor: 'rgba(43,47,54,0.75)' },
+  moreText: { fontSize: 11, fontFamily: font.medium, color: '#FFFFFF' },
   info: { flex: 1, minWidth: 160, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', gap: 8 },

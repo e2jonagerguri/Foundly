@@ -8,6 +8,7 @@ import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
 import { Button } from '@/components/button';
 import { MapPicker } from '@/components/map-picker';
+import { PhotoGallery } from '@/components/photo-gallery';
 import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { describeWhen } from '@/components/when-picker';
@@ -53,11 +54,17 @@ export default function ItemScreen() {
             <BackButton />
           </View>
           <View style={wide ? styles.split : undefined}>
-            <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : tablet ? { ...styles.hero, height: 300 } : styles.hero}>
-              <View style={styles.heroIcon}>
-                <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
+            {item.photos.length > 0 ? (
+              <View style={wide ? { flex: 1 } : undefined}>
+                <PhotoGallery photos={item.photos} title={item.title} style={wide ? { height: 460 } : tablet ? { height: 360 } : { height: 280 }} />
               </View>
-            </Ground>
+            ) : (
+              <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : tablet ? { ...styles.hero, height: 300 } : styles.hero}>
+                <View style={styles.heroIcon}>
+                  <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
+                </View>
+              </Ground>
+            )}
 
             <View style={[styles.body, wide && styles.bodyWide]}>
               <View style={{ flexDirection: 'row', gap: 6 }}>

@@ -38,6 +38,13 @@
         {
           "locationWhenInUsePermission": "Foundly e përdor vendndodhjen tënde vetëm kur shtyp “Përdor vendndodhjen time”, për të shënuar ku e humbe ose e gjete sendin."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Foundly i përdor fotot që zgjedh ti, për t’i shtuar te postimi i sendit.",
+          "cameraPermission": "Foundly e përdor kamerën kur shtyp “Bëj foto me kamerë”, për të fotografuar sendin."
+        }
       ]
     ],
     "experiments": {

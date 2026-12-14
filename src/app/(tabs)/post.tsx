@@ -6,11 +6,13 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
 import { LocationPicker, type PlaceValue } from '@/components/location-picker';
+import { PhotoPicker } from '@/components/photo-picker';
 import { PageHeader, Screen } from '@/components/screen';
 import { nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
 import { useLayout } from '@/hooks/use-layout';
 import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
 import { notify } from '@/lib/notify';
 import type { Holder, ItemKind } from '@/lib/types';
 import { font, CATEGORIES, CITIES, colors } from '@/theme';
@@ -30,6 +32,7 @@ export default function PostScreen() {
   const [place, setPlace] = useState<PlaceValue>({ text: '', point: null });
   const [when, setWhen] = useState<WhenValue>(nowWhen);
   const [description, setDescription] = useState('');
+  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [holder, setHolder] = useState<Holder>('finder');
   const [question, setQuestion] = useState('');
   const [hidePersonal, setHidePersonal] = useState(true);
@@ -43,6 +46,7 @@ export default function PostScreen() {
     setPlace({ text: '', point: null });
     setWhen(nowWhen());
     setDescription('');
+    setPhotos([]);
     setQuestion('');
   }
 
@@ -54,8 +58,11 @@ export default function PostScreen() {
     if (!place.text.trim() && !place.point) return setError(found ? 'Shkruaj ku e ke gjetur.' : 'Shkruaj ku e ke humbur.');
     setError(null);
     setBusy(true);
+    let paths: string[] = [];
     try {
+      paths = await uploadPhotos(profile.id, photos);
       await createItem(profile.id, {
+        photos: paths,
         kind,
         title: title.trim(),
         category,
@@ -73,6 +80,7 @@ export default function PostScreen() {
       notify('Faleminderit!', 'Postimi u dërgua dhe do të shfaqet pasi ta miratojë ekipi i Foundly.');
       router.replace('/profile');
     } catch (e) {
+      await removePhotos(paths).catch(() => {});
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -120,6 +128,15 @@ export default function PostScreen() {
                 ))}
               </View>
             </View>
+            <PhotoPicker
+              value={photos}
+              onChange={setPhotos}
+              warning={
+                found && category === 'dokumente'
+                  ? 'Para se ta fotografosh dokumentin, mbulo emrin, fotografinë e personit dhe numrat personalë.'
+                  : null
+              }
+            />
             <Field label="Përshkrimi" placeholder="Ngjyra, marka, shenja dalluese…" multiline value={description} onChangeText={setDescription} />
           </FormSection>
         </View>
