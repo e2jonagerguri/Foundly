@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { Clock, ShieldCheck } from 'lucide-react-native';
+import { ShieldCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
-import { Button } from '@/components/button';
+import { Avatar } from '@/components/avatar';
+import { Dialog } from '@/components/dialog';
 import { useAuth } from '@/lib/auth';
-import { colors, font, panel } from '@/theme';
+import { colors, font } from '@/theme';
 
 /** Signed in, but nothing touched for this long: sign out on this device. */
 export const IDLE_MINUTES = 15;
@@ -132,60 +134,83 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     bump();
   };
 
+  const first = profile?.full_name.split(' ')[0] ?? '';
+
   return (
     <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => (bump(), false)}>
       {children}
       {signedIn && returned && left === null && (
-        <Modal transparent visible animationType="none" onRequestClose={stay}>
-          <View style={styles.backdrop}>
-            <View style={styles.card} role="alertdialog" aria-labelledby="return-title">
-              <View style={styles.icon}>
-                <ShieldCheck size={24} color={colors.primary} />
-              </View>
-              <Text nativeID="return-title" style={styles.title}>
-                Mirë se u ktheve
-              </Text>
-              <Text style={styles.text}>
-                Je ende i kyçur si {profile?.full_name}. Nëse nuk je ti, ose po përdor një kompjuter të përbashkët, dil nga llogaria.
-              </Text>
-              <View style={styles.actions}>
-                <Button small variant="secondary" label="Dil nga llogaria" onPress={leave} />
-                <Button small label={`Vazhdo si ${profile?.full_name.split(' ')[0] ?? ''}`} onPress={stay} />
+        <Dialog
+          visual={
+            <View>
+              <Avatar name={profile.full_name} size={72} />
+              <View style={styles.badge}>
+                <ShieldCheck size={16} color={colors.onPrimary} />
               </View>
             </View>
-          </View>
-        </Modal>
+          }
+          title={`Mirë se u ktheve, ${first}`}
+          primary={{ label: `Vazhdo si ${first}`, onPress: stay }}
+          secondary={{ label: 'Nuk jam unë, dil', onPress: leave }}
+          onDismiss={stay}>
+          Je ende i kyçur në këtë pajisje. Nëse kompjuteri është i përbashkët, dil nga llogaria.
+        </Dialog>
       )}
       {signedIn && left !== null && (
-        <Modal transparent visible animationType="none" onRequestClose={stay}>
-          <View style={styles.backdrop}>
-            <View style={styles.card} role="alertdialog" aria-labelledby="idle-title">
-              <View style={styles.icon}>
-                <Clock size={24} color={colors.primary} />
-              </View>
-              <Text nativeID="idle-title" style={styles.title}>
-                A je ende këtu?
-              </Text>
-              <Text style={styles.text}>
-                Për sigurinë e llogarisë, del automatikisht pas {IDLE_MINUTES} minutash pa aktivitet. Do të dalësh pas {left ?? 0} sekondash.
-              </Text>
-              <View style={styles.actions}>
-                <Button small variant="secondary" label="Dil tani" onPress={expire} />
-                <Button small label="Qëndro i kyçur" onPress={stay} />
-              </View>
-            </View>
-          </View>
-        </Modal>
+        <Dialog
+          visual={<Countdown seconds={left} total={WARN_MS / 1000} />}
+          title="A je ende këtu?"
+          primary={{ label: 'Qëndro i kyçur', onPress: stay }}
+          secondary={{ label: 'Dil tani', onPress: expire }}
+          onDismiss={stay}>
+          Për sigurinë e llogarisë, dalim automatikisht pas {IDLE_MINUTES} minutash pa aktivitet.
+        </Dialog>
       )}
     </View>
   );
 }
 
+/** A ring that empties as the seconds run out, with the number in the middle. */
+function Countdown({ seconds, total }: { seconds: number; total: number }) {
+  const size = 76;
+  const r = 32;
+  const c = 2 * Math.PI * r;
+  const frac = Math.max(0, Math.min(1, seconds / total));
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} aria-label={`${seconds} sekonda`}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.primaryLight} strokeWidth={6} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={colors.primary}
+          strokeWidth={6}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${c} ${c}`}
+          strokeDashoffset={c * (1 - frac)}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <Text style={styles.count}>{seconds}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(43,47,54,0.35)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { ...panel, width: '100%', maxWidth: 420, padding: 24, gap: 10, borderRadius: 24 },
-  icon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 21, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  text: { fontSize: 15, lineHeight: 22, fontFamily: font.regular, color: colors.text },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 8 },
+  badge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 3,
+    borderColor: colors.card,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  count: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.5, color: colors.text },
 });

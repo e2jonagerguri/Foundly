@@ -5,7 +5,7 @@ import { colors, font, radius } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 // react-native-web adds `hovered` to the pressable state
-type State = PressableStateCallbackType & { hovered?: boolean };
+type State = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
 
 /** Pill button (taste-skill "pill" look): it steps up 1px on hover and presses in on click. */
 export function Button({
@@ -39,6 +39,8 @@ export function Button({
         { backgroundColor: v.bg, borderColor: v.border },
         state.hovered && !state.pressed && { transform: [{ translateY: -1 }], backgroundColor: v.hover },
         state.pressed && { transform: [{ scale: 0.97 }] },
+        // keyboard focus: the brand ring instead of the browser's black outline
+        state.focused && ({ outlineStyle: 'none', boxShadow: '0 0 0 3px #FFFFFF, 0 0 0 5px rgba(40,112,106,0.55)' } as object),
         disabled && { opacity: 0.5 },
         style,
       ]}>

@@ -37,17 +37,22 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
         <Text style={type.title} accessibilityRole="header">
           Je ende i kyçur
         </Text>
-        <Text style={styles.subtitle}>Llogaria e {profile.full_name} është e hapur në këtë pajisje. Do të vazhdosh apo të dalësh?</Text>
+        <Text style={styles.subtitle}>Llogaria jote është e hapur në këtë pajisje. Vazhdo ku e le, ose dil nëse nuk je ti.</Text>
       </View>
       <View style={styles.who}>
-        <Avatar name={profile.full_name} size={48} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <Avatar name={profile.full_name} size={56} />
+        <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.whoName}>{profile.full_name}</Text>
-          <Text style={styles.subtitle}>{profile.role === 'admin' ? 'Admin' : (profile.city ?? 'Kosovë')}</Text>
+          <View style={styles.status}>
+            <View style={styles.onlineDot} />
+            <Text style={styles.statusText}>{profile.role === 'admin' ? 'Admin · i kyçur tani' : `${profile.city ?? 'Kosovë'} · i kyçur tani`}</Text>
+          </View>
         </View>
       </View>
-      <Button label={`Vazhdo si ${first}`} onPress={() => router.replace('/')} />
-      <Button label="Dil nga llogaria" variant="secondary" onPress={() => signOut()} />
+      <View style={{ gap: 10 }}>
+        <Button label={`Vazhdo si ${first}`} onPress={() => router.replace('/')} />
+        <Button label="Nuk jam unë, dil" variant="secondary" onPress={() => signOut()} />
+      </View>
     </View>
   ) : (
     <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
@@ -138,8 +143,11 @@ function Preview() {
 }
 
 const styles = StyleSheet.create({
-  who: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  whoName: { fontSize: 17, fontFamily: font.medium, color: colors.text },
+  who: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20 },
+  whoName: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.found },
+  statusText: { fontSize: 14, fontFamily: font.regular, color: colors.text },
   safe: { flex: 1, backgroundColor: colors.bg },
   topbar: { height: 88, justifyContent: 'center' },
   row: { flex: 1, flexDirection: 'row', paddingBottom: 16, gap: 24 },
