@@ -7,7 +7,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, font, panel, type } from '@/theme';
 
+import { router } from 'expo-router';
+
+import { Avatar } from './avatar';
 import { Ground, LogoLink } from './brand';
+import { Button } from './button';
+import { useAuth } from '@/lib/auth';
 
 const SAMPLE = [
   { kind: 'found', title: 'Çelësat e veturës (VW)', where: 'Lagjja Dardania · 5 orë' },
@@ -21,8 +26,30 @@ const SAMPLE = [
  */
 export function AuthShell({ title, subtitle, children, below }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode }) {
   const { wide, tablet, pad } = useLayout();
+  const { profile, signOut } = useAuth();
+  // Came back here (browser Back) while still signed in: offer to continue or sign out instead of the form.
+  const signedIn = profile && !profile.is_blocked;
+  const first = profile?.full_name.split(' ')[0] ?? '';
 
-  const form = (
+  const form = signedIn ? (
+    <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
+      <View style={{ gap: 6 }}>
+        <Text style={type.title} accessibilityRole="header">
+          Je ende i kyçur
+        </Text>
+        <Text style={styles.subtitle}>Llogaria e {profile.full_name} është e hapur në këtë pajisje. Do të vazhdosh apo të dalësh?</Text>
+      </View>
+      <View style={styles.who}>
+        <Avatar name={profile.full_name} size={48} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.whoName}>{profile.full_name}</Text>
+          <Text style={styles.subtitle}>{profile.role === 'admin' ? 'Admin' : (profile.city ?? 'Kosovë')}</Text>
+        </View>
+      </View>
+      <Button label={`Vazhdo si ${first}`} onPress={() => router.replace('/')} />
+      <Button label="Dil nga llogaria" variant="secondary" onPress={() => signOut()} />
+    </View>
+  ) : (
     <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
       <View style={{ gap: 6 }}>
         <Text style={type.title} accessibilityRole="header">
@@ -111,6 +138,8 @@ function Preview() {
 }
 
 const styles = StyleSheet.create({
+  who: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  whoName: { fontSize: 17, fontFamily: font.medium, color: colors.text },
   safe: { flex: 1, backgroundColor: colors.bg },
   topbar: { height: 88, justifyContent: 'center' },
   row: { flex: 1, flexDirection: 'row', paddingBottom: 16, gap: 24 },

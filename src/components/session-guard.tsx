@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { Clock } from 'lucide-react-native';
+import { Clock, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -35,6 +35,12 @@ export function SessionGuard({ children }: { children: ReactNode }) {
   const last = useRef(0); // set on sign-in (see below)
   const lastWrite = useRef(0);
   const [left, setLeft] = useState<number | null>(null); // seconds left while warning
+  // Web: the page was opened with the browser's Back or Forward button (e.g. landing page -> Forward -> app)
+  const [returned, setReturned] = useState(() => {
+    if (!web || typeof performance === 'undefined') return false;
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return nav?.type === 'back_forward';
+  });
 
   const expire = useCallback(async () => {
     setLeft(null);
@@ -102,8 +108,26 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, [signedIn, expire]);
 
+  // a page restored from the browser's back/forward cache
+  useEffect(() => {
+    if (!web) return;
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setReturned(true);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
+  const leave = async () => {
+    setReturned(false);
+    await clearLast();
+    await signOut('local');
+    router.replace('/login');
+  };
+
   const stay = () => {
     setLeft(null);
+    setReturned(false);
     lastWrite.current = 0;
     bump();
   };
@@ -111,6 +135,27 @@ export function SessionGuard({ children }: { children: ReactNode }) {
   return (
     <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => (bump(), false)}>
       {children}
+      {signedIn && returned && left === null && (
+        <Modal transparent visible animationType="none" onRequestClose={stay}>
+          <View style={styles.backdrop}>
+            <View style={styles.card} role="alertdialog" aria-labelledby="return-title">
+              <View style={styles.icon}>
+                <ShieldCheck size={24} color={colors.primary} />
+              </View>
+              <Text nativeID="return-title" style={styles.title}>
+                Mirë se u ktheve
+              </Text>
+              <Text style={styles.text}>
+                Je ende i kyçur si {profile?.full_name}. Nëse nuk je ti, ose po përdor një kompjuter të përbashkët, dil nga llogaria.
+              </Text>
+              <View style={styles.actions}>
+                <Button small variant="secondary" label="Dil nga llogaria" onPress={leave} />
+                <Button small label={`Vazhdo si ${profile?.full_name.split(' ')[0] ?? ''}`} onPress={stay} />
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
       {signedIn && left !== null && (
         <Modal transparent visible animationType="none" onRequestClose={stay}>
           <View style={styles.backdrop}>
