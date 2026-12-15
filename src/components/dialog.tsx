@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Modal, Platform, StyleSheet, Text,
 
 import { Button } from '@/components/button';
 import { useLayout } from '@/hooks/use-layout';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 /**
  * A small centred dialog: a picture on top (avatar, countdown…), a title, one line or two of text,
@@ -78,7 +78,7 @@ export function Dialog({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(43,47,54,0.42)',
+    backgroundColor: ink(0.42),
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,

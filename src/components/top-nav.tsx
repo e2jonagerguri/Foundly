@@ -7,7 +7,8 @@ import { Button } from '@/components/button';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
+import { t, useT } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -33,7 +34,7 @@ export function TopNav({ links, badge, right, home = '/home' }: { links: NavLink
             <View style={styles.linkInner}>
               <Text style={[styles.linkText, l.on && styles.linkTextOn]}>{l.label}</Text>
               {!!l.badge && (
-                <View style={styles.badgeDot} aria-label={`${l.badge} të palexuara`}>
+                <View style={styles.badgeDot} aria-label={t('{n} të palexuara', { n: l.badge })}>
                   <Text style={styles.badgeDotText}>{l.badge}</Text>
                 </View>
               )}
@@ -52,9 +53,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 24,
-    backgroundColor: 'rgba(247,247,245,0.94)',
+    backgroundColor: colors.glass,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(43,47,54,0.08)',
+    borderBottomColor: ink(0.08),
   },
   brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   badge: { fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
   linkInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badgeDot: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   badgeDotText: { fontSize: 12, fontFamily: font.medium, color: colors.onPrimary },
-  linkHover: { backgroundColor: '#ECECE8' },
+  linkHover: { backgroundColor: colors.track },
   linkOn: { backgroundColor: colors.primaryLight },
   linkText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   linkTextOn: { color: colors.primary },
@@ -76,20 +77,21 @@ const styles = StyleSheet.create({
  */
 export function UserTopNav() {
   const { profile } = useAuth();
+  useT();
   const { unread } = useConversations();
   const path = usePathname();
   const links: NavLink[] = [
-    { key: 'home', label: 'Ballina', href: '/home' as const },
-    { key: 'messages', label: 'Mesazhet', href: '/messages' as const },
-    { key: 'profile', label: 'Profili', href: '/profile' as const },
+    { key: 'home', label: t('Ballina'), href: '/home' as const },
+    { key: 'messages', label: t('Mesazhet'), href: '/messages' as const },
+    { key: 'profile', label: t('Profili'), href: '/profile' as const },
   ].map((l) => ({ key: l.key, label: l.label, on: path.startsWith(l.href), badge: l.key === 'messages' ? unread : 0, onPress: () => router.push(l.href) }));
   return (
     <TopNav
       links={links}
       right={
         <>
-          {profile?.role === 'admin' && <Button small variant="secondary" label="Paneli i adminit" onPress={() => router.push('/admin')} />}
-          <Button small label="Posto një send" onPress={() => router.push('/post')} />
+          {profile?.role === 'admin' && <Button small variant="secondary" label={t('Paneli i adminit')} onPress={() => router.push('/admin')} />}
+          <Button small label={t('Posto një send')} onPress={() => router.push('/post')} />
         </>
       }
     />

@@ -2,7 +2,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react-native'
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -319,7 +319,7 @@ export function describeWhen(iso: string): string {
   return `${day} rreth orës ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
-const line = 'rgba(43,47,54,0.12)';
+const line = ink(0.12);
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
@@ -345,12 +345,12 @@ const styles = StyleSheet.create({
   dayTop: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
   dayNum: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
 
-  periods: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 14, backgroundColor: '#ECECE8' },
+  periods: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 14, backgroundColor: colors.track },
   period: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 1 },
   periodOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 10px -6px rgba(43,47,54,0.3)' } as object,
-  periodHover: { backgroundColor: 'rgba(255,255,255,0.55)' },
-  periodText: { fontSize: 14, fontFamily: font.medium, color: '#545A65' },
-  periodHours: { fontSize: 12, fontFamily: font.regular, color: '#545A65' },
+  periodHover: { backgroundColor: colors.wash },
+  periodText: { fontSize: 14, fontFamily: font.medium, color: colors.textSoft },
+  periodHours: { fontSize: 12, fontFamily: font.regular, color: colors.textSoft },
   periodTextOn: { color: colors.text },
 
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   slotText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
 
   onText: { color: colors.onPrimary },
-  hover: { backgroundColor: '#F1F1EE' },
+  hover: { backgroundColor: colors.hover },
   off: { opacity: 0.35 },
   hint: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
 });

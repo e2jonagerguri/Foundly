@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableSta
 import { Field } from '@/components/form';
 import { MapPicker } from '@/components/map-picker';
 import { CITY_CENTERS, KOSOVO, myPosition, nearestCity, placeName, searchPlace, type LatLng } from '@/lib/geo';
-import { colors, font } from '@/theme';
+import { colors, font, tint } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -163,13 +163,13 @@ const styles = StyleSheet.create({
   wrap: { gap: 10 },
   searchBtn: { position: 'absolute', right: 4, bottom: 4, width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   searchBtnHover: { backgroundColor: colors.primaryLight },
-  openBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(40,112,106,0.45)', backgroundColor: colors.primaryLight },
+  openBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
   openBtnHover: { borderColor: colors.primary },
   openText: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
   mapArea: { gap: 10 },
   tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.primaryLight },
-  toolHover: { backgroundColor: '#DDEDEA' },
+  toolHover: { backgroundColor: colors.primaryTint },
   toolText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   help: { fontSize: 14, fontFamily: font.regular, color: colors.text },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6 },

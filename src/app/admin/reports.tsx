@@ -11,7 +11,7 @@ import { closeReportsForItem, deleteItem, listReports, setBlocked, setItemStatus
 import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Report } from '@/lib/types';
-import { colors, font, panel } from '@/theme';
+import { colors, font, ink, panel } from '@/theme';
 
 type Tab = 'open' | 'closed';
 
@@ -173,10 +173,10 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   title: { fontSize: 16, fontFamily: font.medium, color: colors.text },
   muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  reasons: { gap: 14, paddingHorizontal: 20, paddingVertical: 16, backgroundColor: '#FBFBF9', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  reasons: { gap: 14, paddingHorizontal: 20, paddingVertical: 16, backgroundColor: colors.surfaceHover, borderTopWidth: 1, borderTopColor: ink(0.06) },
   reason: { flexDirection: 'row', gap: 12 },
   dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7, backgroundColor: colors.lost },
   reasonTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   comment: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 14, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 14, borderTopWidth: 1, borderTopColor: ink(0.06) },
 });

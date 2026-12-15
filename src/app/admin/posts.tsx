@@ -12,7 +12,7 @@ import { allItems, closeReportsForItem, deleteItem, openReports, setItemStatus }
 import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Item, ItemKind, ItemStatus } from '@/lib/types';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Tab = 'all' | ItemStatus;
 const PAGE = 30;
@@ -185,5 +185,5 @@ const styles = StyleSheet.create({
   reported: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.lostBg },
   reportedText: { fontSize: 12, fontFamily: font.medium, color: colors.lost },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
-  moreRow: { alignItems: 'center', paddingVertical: 16, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  moreRow: { alignItems: 'center', paddingVertical: 16, borderTopWidth: 1, borderTopColor: ink(0.06) },
 });

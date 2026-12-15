@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallb
 import { useLayout } from '@/hooks/use-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font, panel, type } from '@/theme';
+import { colors, font, ink, panel, type } from '@/theme';
 
 import { router } from 'expo-router';
 
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   backHello: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: colors.foundBg },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', marginVertical: 2 },
-  orLine: { flex: 1, height: 1, backgroundColor: 'rgba(43,47,54,0.1)' },
+  orLine: { flex: 1, height: 1, backgroundColor: ink(0.1) },
   orText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, alignSelf: 'stretch', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(176,74,63,0.35)' },
   leaveText: { fontSize: 15, fontFamily: font.medium, color: colors.lost },
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
   sheetTablet: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 32 },
   sheet: { marginTop: -28, marginHorizontal: 12, padding: 20, paddingTop: 24, borderRadius: 24, backgroundColor: colors.bg },
   preview: { ...panel, maxWidth: 440, overflow: 'hidden', padding: 0, gap: 0 },
-  previewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 38, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.08)' },
+  previewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 38, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: ink(0.08) },
   dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#DFE1E4' },
+  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.track },
   previewBarText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
-  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.06)' },
+  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: ink(0.06) },
   previewIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   previewTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   previewMeta: { fontSize: 13, fontFamily: font.regular, color: colors.muted },

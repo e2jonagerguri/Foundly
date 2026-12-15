@@ -29,7 +29,7 @@ import { useAuth } from '@/lib/auth';
 import { cleanText, hasRudeWords } from '@/lib/clean-text';
 import { clock, dayLabel } from '@/lib/format';
 import type { Message } from '@/lib/types';
-import { colors, font, panel } from '@/theme';
+import { colors, font, ink, panel, tint } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -343,10 +343,10 @@ function mergeById(a: Message[], b: Message[]): Message[] {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(43,47,54,0.08)', backgroundColor: 'rgba(255,255,255,0.7)' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: ink(0.08), backgroundColor: colors.glassCard },
   name: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
   itemLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
-  itemTitle: { flexShrink: 1, fontSize: 14, fontFamily: font.regular, color: colors.text, textDecorationLine: 'underline', textDecorationColor: 'rgba(43,47,54,0.25)' },
+  itemTitle: { flexShrink: 1, fontSize: 14, fontFamily: font.regular, color: colors.text, textDecorationLine: 'underline', textDecorationColor: ink(0.25) },
   list: { padding: 16, gap: 10, flexGrow: 1 },
   safety: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.primaryLight, marginBottom: 6 },
   safetyText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   rowMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '82%', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7, borderRadius: 18, gap: 2 },
   bubbleTheirs: { ...panel, borderRadius: 18, borderBottomLeftRadius: 6 },
-  bubbleMine: { backgroundColor: '#DCF2EA', borderBottomRightRadius: 6, borderWidth: 1, borderColor: 'rgba(40,112,106,0.12)' },
+  bubbleMine: { backgroundColor: colors.bubbleMine, borderBottomRightRadius: 6, borderWidth: 1, borderColor: tint(0.12) },
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
   bodyMine: { color: colors.text },
   bigEmoji: { fontSize: 36, lineHeight: 44 },
@@ -368,8 +368,8 @@ const styles = StyleSheet.create({
   emojiBtn: { width: 44, height: 48, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   rude: { fontSize: 13, fontFamily: font.medium, color: colors.lost },
   time: { alignSelf: 'flex-end', fontSize: 12, fontFamily: font.regular, color: colors.muted },
-  timeMine: { color: '#5B6470' },
-  composer: { padding: 12, paddingBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.08)', backgroundColor: 'rgba(255,255,255,0.85)' },
+  timeMine: { color: colors.textSoft },
+  composer: { padding: 12, paddingBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: ink(0.08), backgroundColor: colors.glassCard },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   input: {
     flex: 1,
@@ -380,20 +380,20 @@ const styles = StyleSheet.create({
     paddingBottom: 13,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.14)',
+    borderColor: ink(0.14),
     backgroundColor: colors.card,
     fontFamily: font.regular,
     fontSize: 16,
     color: colors.text,
     outlineStyle: 'none',
   } as object,
-  inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(40,112,106,0.18)' } as object,
+  inputFocus: { borderColor: colors.primary, boxShadow: `0 0 0 3px ${tint(0.18)}` } as object,
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  sendOff: { backgroundColor: '#A9BDBA' },
+  sendOff: { backgroundColor: colors.disabled },
   starters: { gap: 8, marginTop: 8 },
   startersLabel: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
   startersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  starter: { minHeight: 44, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(40,112,106,0.35)', backgroundColor: colors.primaryLight },
+  starter: { minHeight: 44, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: tint(0.35), backgroundColor: colors.primaryLight },
   starterHover: { borderColor: colors.primary },
   starterText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },

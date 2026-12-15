@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { CityPicker } from '@/components/city-picker';
 import { Field } from '@/components/form';
 import type { AdminUser, AdminUserInput, Role } from '@/lib/types';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 export type UserFormResult = AdminUserInput & { email?: string; password?: string };
@@ -157,7 +157,7 @@ export function UserForm({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(43,47,54,0.42)', alignItems: 'center', justifyContent: 'center', padding: 16, backdropFilter: 'blur(6px)' } as object,
+  backdrop: { flex: 1, backgroundColor: ink(0.42), alignItems: 'center', justifyContent: 'center', padding: 16, backdropFilter: 'blur(6px)' } as object,
   card: {
     width: '100%',
     maxWidth: 520,
@@ -185,5 +185,5 @@ const styles = StyleSheet.create({
   lockedText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.primary },
   errorBox: { padding: 12, borderRadius: 12, backgroundColor: colors.lostBg },
   errorText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.lost },
-  actions: { flexDirection: 'row', gap: 10, padding: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  actions: { flexDirection: 'row', gap: 10, padding: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: ink(0.06) },
 });

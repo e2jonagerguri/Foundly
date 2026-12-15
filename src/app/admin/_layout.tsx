@@ -9,7 +9,7 @@ import { Button } from '@/components/button';
 import { TopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -103,12 +103,12 @@ function NavItem({ label, icon, onPress, on, compact }: { label: string; icon: R
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   row: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
-  sidebar: { width: 252, padding: 16, paddingTop: 24, gap: 4, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: 'rgba(43,47,54,0.08)' },
+  sidebar: { width: 252, padding: 16, paddingTop: 24, gap: 4, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: ink(0.08) },
   logo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8, paddingBottom: 24 },
   badge: { fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
   navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 44, borderRadius: 12 },
-  navCompact: { borderWidth: 1, borderColor: 'rgba(43,47,54,0.10)', backgroundColor: colors.card, borderRadius: 99, paddingVertical: 0, paddingHorizontal: 16, minHeight: 44 },
-  navHover: { backgroundColor: '#F4F4F1' },
+  navCompact: { borderWidth: 1, borderColor: ink(0.10), backgroundColor: colors.card, borderRadius: 99, paddingVertical: 0, paddingHorizontal: 16, minHeight: 44 },
+  navHover: { backgroundColor: colors.hover },
   navOn: { backgroundColor: colors.primaryLight, borderColor: colors.primaryLight },
   navText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   navTextOn: { color: colors.primary },

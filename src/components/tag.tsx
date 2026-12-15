@@ -1,11 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { t, useT } from '@/lib/i18n';
 import type { ItemKind, ItemStatus } from '@/lib/types';
 import { font, colors, radius } from '@/theme';
 
 export function KindTag({ kind }: { kind: ItemKind }) {
   const lost = kind === 'lost';
-  return <Pill label={lost ? 'Humbur' : 'Gjetur'} bg={lost ? colors.lostBg : colors.foundBg} color={lost ? colors.lost : colors.found} />;
+  useT();
+  return <Pill label={lost ? t('Humbur') : t('Gjetur')} bg={lost ? colors.lostBg : colors.foundBg} color={lost ? colors.lost : colors.found} />;
 }
 
 const STATUS: Record<ItemStatus, { label: string; bg: string; color: string }> = {
@@ -16,8 +18,9 @@ const STATUS: Record<ItemStatus, { label: string; bg: string; color: string }> =
 };
 
 export function StatusTag({ status }: { status: ItemStatus }) {
+  useT();
   const s = STATUS[status];
-  return <Pill label={s.label} bg={s.bg} color={s.color} />;
+  return <Pill label={t(s.label)} bg={s.bg} color={s.color} />;
 }
 
 export function Pill({ label, bg, color}: { label: string; bg: string; color: string }) {

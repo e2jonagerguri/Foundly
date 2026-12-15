@@ -8,8 +8,10 @@ import { timeAgo } from '@/lib/format';
 import { colors, font, panel } from '@/theme';
 
 import { KindTag, StatusTag } from './tag';
+import { useT } from '@/lib/i18n';
 
 export function ItemCard({ item, onPress, showStatus }: { item: Item; onPress?: () => void; showStatus?: boolean }) {
+  useT();
   const lost = item.kind === 'lost';
   return (
     <Pressable

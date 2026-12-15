@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { AdminUser } from '@/lib/types';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Filter = 'all' | 'user' | 'admin' | 'blocked';
 
@@ -84,7 +84,7 @@ export default function AdminUsers() {
     <AdminPage
       title="Përdoruesit"
       subtitle={`${all.length} llogari gjithsej.`}
-      right={<Button icon={<UserPlus size={18} color="#FFFFFF" />} label="Shto përdorues" onPress={() => setForm({})} />}>
+      right={<Button icon={<UserPlus size={18} color={colors.onPrimary} />} label="Shto përdorues" onPress={() => setForm({})} />}>
       <View style={[styles.controls, wide && { flexDirection: 'row', alignItems: 'center' }]}>
         <View style={wide ? { flex: 1, maxWidth: 420 } : undefined}>
           <SearchBox value={q} onChange={setQ} placeholder="Kërko emër, email ose qytet" />
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
   postsText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   btn: { minWidth: 112 },
   email: { fontSize: 14, fontFamily: font.regular, color: colors.text },
-  iconBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  iconBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: ink(0.12), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   iconBtnHover: { backgroundColor: colors.bg },
 });

@@ -93,10 +93,10 @@ export function Ground({ style, children, tone = 'teal' }: { style?: ViewStyle; 
 }
 
 const TONES = {
-  teal: { top: '#E7F1EE', bottom: '#F4EFE6', low: '#C9E2DB', high: '#F3E7D2' },
-  lost: { top: '#F9ECE8', bottom: '#F6EFE7', low: '#F1D3CC', high: '#F5E9D6' },
-  found: { top: '#E6F2EA', bottom: '#F2F0E6', low: '#CBE6D4', high: '#F1EAD5' },
-} as const;
+  teal: { top: colors.gTealTop, bottom: colors.gTealBottom, low: colors.gTealLow, high: colors.gTealHigh },
+  lost: { top: colors.gLostTop, bottom: colors.gLostBottom, low: colors.gLostLow, high: colors.gLostHigh },
+  found: { top: colors.gFoundTop, bottom: colors.gFoundBottom, low: colors.gFoundLow, high: colors.gFoundHigh },
+};
 
 const styles = StyleSheet.create({
   logoLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },

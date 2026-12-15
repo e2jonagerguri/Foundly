@@ -2,7 +2,7 @@ import { Check, ChevronDown, MapPin, Search, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
-import { ALL_CITIES, CITIES, colors, font } from '@/theme';
+import { ALL_CITIES, CITIES, colors, font, ink, tint } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -108,7 +108,7 @@ function CityChip({ label, on, onPress }: { label: string; on: boolean; onPress:
   );
 }
 
-const line = 'rgba(43,47,54,0.12)';
+const line = ink(0.12);
 
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: colors.card },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipHover: { backgroundColor: '#F1F1EE' },
+  chipHover: { backgroundColor: colors.hover },
   chipText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   chipTextOn: { color: colors.onPrimary },
-  more: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(40,112,106,0.45)', backgroundColor: colors.primaryLight },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
   moreOpen: { borderStyle: 'solid', borderColor: colors.primary },
   moreText: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
   panel: { gap: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.card, boxShadow: '0 12px 28px -18px rgba(43,47,54,0.35)' } as object,

@@ -2,7 +2,7 @@ import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -49,7 +49,7 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 6, padding: 8, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(43,47,54,0.1)', backgroundColor: colors.card, marginBottom: 4 },
+  panel: { gap: 6, padding: 8, borderRadius: 18, borderWidth: 1, borderColor: ink(0.1), backgroundColor: colors.card, marginBottom: 4 },
   tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tabRow: { flexDirection: 'row', gap: 2 },
   tab: { width: 44, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   emoji: { fontSize: 26, fontFamily: font.regular },
-  hover: { backgroundColor: '#F1F1EE' },
+  hover: { backgroundColor: colors.hover },
 });

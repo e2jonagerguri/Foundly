@@ -10,7 +10,7 @@ import { Field } from '@/components/form';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { isDemo, supabase } from '@/lib/supabase';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 export default function Register() {
   const { signUp } = useAuth();
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: 'rgba(43,47,54,0.25)', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   termsText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
   error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },

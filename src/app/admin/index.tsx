@@ -12,7 +12,7 @@ import { allItems, openReports, setItemStatus } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { colors, font, panel } from '@/theme';
+import { colors, font, ink, panel } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -181,7 +181,7 @@ function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
 
 function FooterLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable role="link" onPress={onPress} style={(s: Hover) => [styles.footer, s.hovered && { backgroundColor: '#FAFAF8' }]}>
+    <Pressable role="link" onPress={onPress} style={(s: Hover) => [styles.footer, s.hovered && { backgroundColor: colors.surfaceHover }]}>
       <Text style={styles.link}>{label}</Text>
       <ChevronRight size={16} color={colors.primary} />
     </Pressable>
@@ -192,9 +192,9 @@ const styles = StyleSheet.create({
   strip: { ...panel, flexDirection: 'row', overflow: 'hidden' },
   stripCompact: { flexWrap: 'wrap' },
   stat: { flexGrow: 1, flexBasis: 0, gap: 14, paddingHorizontal: 20, paddingVertical: 18 },
-  statDivider: { borderLeftWidth: 1, borderLeftColor: 'rgba(43,47,54,0.07)' },
-  statCompact: { flexBasis: '50%', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.07)', marginTop: -1 },
-  statHover: { backgroundColor: '#FAFAF8' },
+  statDivider: { borderLeftWidth: 1, borderLeftColor: ink(0.07) },
+  statCompact: { flexBasis: '50%', borderTopWidth: 1, borderTopColor: ink(0.07), marginTop: -1 },
+  statHover: { backgroundColor: colors.surfaceHover },
   statTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   statLabel: { fontSize: 14, fontFamily: font.medium, color: colors.text },
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   flag: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
   linkBox: { paddingHorizontal: 10, paddingVertical: 6, marginVertical: -6, marginRight: -10, borderRadius: 99 },
   link: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderTopWidth: 1, borderTopColor: ink(0.06) },
   bars: { gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 20 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   barCity: { width: 92, fontSize: 14, fontFamily: font.regular, color: colors.text },

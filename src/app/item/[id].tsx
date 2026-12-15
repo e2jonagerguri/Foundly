@@ -93,7 +93,7 @@ export default function ItemScreen() {
                   <Text style={styles.adminLabel}>Admin</Text>
                   {item.status === 'pending' && (
                     <>
-                      <Button small icon={<Check size={15} color="#FFFFFF" />} label="Mirato" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
+                      <Button small icon={<Check size={15} color={colors.onPrimary} />} label="Mirato" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
                       <Button small variant="secondary" label="Refuzo" onPress={() => adminDo(() => setItemStatus(item.id, 'rejected'), 'Postimi u refuzua')} />
                     </>
                   )}
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   desc: { fontSize: 16, lineHeight: 23, fontFamily: font.regular, color: colors.text },
   muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
   owner: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: '#EFEFEB' },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.sunken },
   safety: { backgroundColor: colors.primaryLight },
   noteText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
   mapLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },

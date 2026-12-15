@@ -188,6 +188,61 @@ export async function setBlocked(userId: string, blocked: boolean): Promise<void
   fail(error);
 }
 
+// ---------- My account (Settings) ----------
+export async function updateMyProfile(id: string, input: { full_name: string; city: string | null }): Promise<void> {
+  const full_name = input.full_name.trim();
+  if (full_name.length < 2 || full_name.length > 80) throw new Error('Emri duhet të ketë 2 deri në 80 shkronja');
+  if (!supabase) {
+    const p = demo.profiles.find((x) => x.id === id);
+    if (p) Object.assign(p, { full_name, city: input.city });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('profiles').update({ full_name, city: input.city }).eq('id', id);
+  fail(error);
+}
+
+export async function myEmail(): Promise<string | null> {
+  if (!supabase) return 'arta.krasniqi@shembull.com';
+  const { data } = await supabase.auth.getUser();
+  return data.user?.email ?? null;
+}
+
+/** Checks the current password first, so an open laptop is not enough to take over the account. */
+export async function changePassword(current: string, next: string): Promise<void> {
+  if (next.length < 8) throw new Error('Fjalëkalimi i ri duhet të ketë të paktën 8 shenja');
+  if (!supabase) return;
+  const email = await myEmail();
+  if (!email) throw new Error('Hyr përsëri');
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
+  if (check.error) throw new Error('Fjalëkalimi i tanishëm është i gabuar');
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) throw new Error(/same|different/i.test(error.message) ? 'Fjalëkalimi i ri duhet të ndryshojë nga i vjetri' : error.message);
+}
+
+/** Supabase sends a confirmation link to the new address; the email changes once it is opened. */
+export async function changeEmail(next: string): Promise<void> {
+  const email = next.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email-i nuk duket i saktë');
+  if (!supabase) return;
+  const { error } = await supabase.auth.updateUser({ email });
+  if (error) throw new Error(/already|registered|exists/i.test(error.message) ? 'Ky email ka tashmë një llogari' : error.message);
+}
+
+export async function deleteMyAccount(id: string): Promise<void> {
+  if (!supabase) {
+    demo.profiles.splice(demo.profiles.findIndex((p) => p.id === id), 1);
+    demo.items.splice(0, demo.items.length, ...demo.items.filter((i) => i.owner_id !== id));
+    emit();
+    return;
+  }
+  const { data, error } = await supabase.rpc('delete_my_account');
+  if (error && /delete_my_account/.test(error.message)) throw new Error('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.');
+  fail(error);
+  const paths = (data ?? []) as string[];
+  if (paths.length) await removePhotos(paths).catch(() => undefined);
+}
+
 // ---------- Admin: accounts ----------
 const demoEmail = (name: string) =>
   `${name.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, '.') || 'perdorues'}@shembull.com`;

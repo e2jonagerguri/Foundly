@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 
-import { colors, font, radius } from '@/theme';
+import { colors, font, radius, tint } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'dangerOutline';
 // react-native-web adds `hovered` to the pressable state
@@ -40,7 +40,7 @@ export function Button({
         state.hovered && !state.pressed && { transform: [{ translateY: -1 }], backgroundColor: v.hover },
         state.pressed && { transform: [{ scale: 0.97 }] },
         // keyboard focus: the brand ring instead of the browser's black outline
-        state.focused && ({ outlineStyle: 'none', boxShadow: '0 0 0 3px #FFFFFF, 0 0 0 5px rgba(40,112,106,0.55)' } as object),
+        state.focused && ({ outlineStyle: 'none', boxShadow: `0 0 0 3px #FFFFFF, 0 0 0 5px ${tint(0.55)}` } as object),
         disabled && { opacity: 0.5 },
         style,
       ]}>
@@ -59,9 +59,9 @@ export function Button({
 }
 
 const VARIANTS: Record<Variant, { bg: string; border: string; text: string; hover: string }> = {
-  primary: { bg: colors.primary, border: colors.primary, text: colors.onPrimary, hover: '#28706A' },
-  secondary: { bg: colors.border, border: colors.border, text: colors.text, hover: '#DEDED9' },
-  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary, hover: '#9C3F35' },
+  primary: { bg: colors.primary, border: colors.primary, text: colors.onPrimary, hover: colors.primaryHover },
+  secondary: { bg: colors.border, border: colors.border, text: colors.text, hover: colors.borderHover },
+  danger: { bg: colors.lost, border: colors.lost, text: colors.onPrimary, hover: colors.lostHover },
   dangerOutline: { bg: colors.card, border: colors.lost, text: colors.lost, hover: colors.lostBg },
 };
 

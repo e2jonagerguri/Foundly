@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import MapView, { Marker, type MapPressEvent } from 'react-native-maps';
 
 import type { LatLng } from '@/lib/geo';
-import { colors } from '@/theme';
+import { colors, ink } from '@/theme';
 
 export type MapPickerProps = {
   /** where the map looks */
@@ -42,5 +42,5 @@ export function MapPicker({ center, marker, onPick, height = 240 }: MapPickerPro
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)' },
+  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: ink(0.12) },
 });

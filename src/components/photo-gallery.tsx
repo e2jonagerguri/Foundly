@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 
 import { photoUrl } from '@/lib/photos';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -78,12 +78,12 @@ export function PhotoThumb({ path, size, radius = 12 }: { path?: string; size: n
 }
 
 const styles = StyleSheet.create({
-  main: { height: 300, borderRadius: 24, overflow: 'hidden', backgroundColor: '#EFEFEB' },
+  main: { height: 300, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.sunken },
   expand: { position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', bottom: 12, right: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: 'rgba(43,47,54,0.7)' },
+  counter: { position: 'absolute', bottom: 12, right: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: ink(0.7) },
   counterText: { fontSize: 13, fontFamily: font.medium, color: '#FFFFFF' },
   thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { width: 64, height: 64, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: '#EFEFEB' },
+  thumb: { width: 64, height: 64, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: colors.sunken },
   thumbOn: { borderColor: colors.primary },
   viewer: { flex: 1, backgroundColor: 'rgba(20,22,26,0.94)', alignItems: 'center', justifyContent: 'center' },
   viewerImg: { width: '100%', height: '86%' },

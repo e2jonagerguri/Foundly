@@ -186,7 +186,7 @@ export default function PostScreen() {
                 <Switch
                   value={hidePersonal}
                   onValueChange={setHidePersonal}
-                  trackColor={{ true: colors.primary, false: '#D9D9D4' }}
+                  trackColor={{ true: colors.primary, false: colors.track }}
                   thumbColor={colors.card}
                   accessibilityLabel="Fshih detajet personale"
                 />

@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { LatLng } from '@/lib/geo';
-import { colors } from '@/theme';
+import { colors, ink } from '@/theme';
 
 export type MapPickerProps = {
   center: LatLng & { zoom: number };
@@ -83,5 +83,5 @@ export function MapPicker({ center, marker, onPick, height = 240 }: MapPickerPro
 }
 
 const styles = StyleSheet.create({
-  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)', zIndex: 0 },
+  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: ink(0.12), zIndex: 0 },
 });

@@ -12,6 +12,8 @@ type AuthContextValue = {
   signUp: (input: { fullName: string; email: string; password: string; city: string }) => Promise<string | null>;
   /** `local` (default) signs out this browser or phone; `global` signs out every device. */
   signOut: (scope?: 'local' | 'global') => Promise<void>;
+  /** Reads the profile again after it was changed (Settings). */
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -91,6 +93,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         options: { data: { full_name: fullName.trim(), city } },
       });
       return error ? translate(error.message) : null;
+    },
+    async refreshProfile() {
+      if (!profile) return;
+      if (!supabase) {
+        setProfile({ ...(demo.profiles.find((p) => p.id === profile.id) ?? profile) });
+        return;
+      }
+      setProfile(await loadProfile(profile.id));
     },
     async signOut(scope = 'local') {
       if (supabase) await supabase.auth.signOut({ scope });

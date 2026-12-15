@@ -7,7 +7,7 @@ import { PhotoThumb } from '@/components/photo-gallery';
 import { useLayout } from '@/hooks/use-layout';
 import type { ItemKind } from '@/lib/types';
 
-import { colors, font, panel, type } from '@/theme';
+import { colors, font, ink, panel, type } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -195,14 +195,14 @@ const styles = StyleSheet.create({
   panel: { ...panel, overflow: 'hidden' },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },
   panelTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  cols: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: '#FAFAF8', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  cols: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.surfaceHover, borderTopWidth: 1, borderTopColor: ink(0.06) },
   colText: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
-  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 13, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
-  rowHover: { backgroundColor: '#FAFAF8' },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 13, borderTopWidth: 1, borderTopColor: ink(0.06) },
+  rowHover: { backgroundColor: colors.surfaceHover },
   stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  empty: { alignItems: 'center', gap: 6, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 32, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
-  emptyInline: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  empty: { alignItems: 'center', gap: 6, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 32, borderTopWidth: 1, borderTopColor: ink(0.06) },
+  emptyInline: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: ink(0.06) },
   emptyInlineIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   emptyInlineTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   emptyInlineText: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
@@ -210,22 +210,22 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
   emptyText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.muted, textAlign: 'center', maxWidth: 360 },
   thumb: { borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  more: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 6, borderRadius: 99, backgroundColor: 'rgba(43,47,54,0.75)' },
+  more: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 6, borderRadius: 99, backgroundColor: ink(0.75) },
   moreText: { fontSize: 11, fontFamily: font.medium, color: '#FFFFFF' },
-  tabs: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 99, backgroundColor: '#ECECE8' },
+  tabs: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 99, backgroundColor: colors.track },
   tab: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 16, borderRadius: 99 },
   tabOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.10), 0 4px 12px rgba(43,47,54,0.06)' } as object,
-  tabHover: { backgroundColor: 'rgba(255,255,255,0.55)' },
+  tabHover: { backgroundColor: colors.wash },
   tabText: { fontSize: 14, fontFamily: font.medium, color: colors.muted },
   tabTextOn: { color: colors.text },
-  count: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: 'rgba(43,47,54,0.08)', alignItems: 'center', justifyContent: 'center' },
+  count: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: ink(0.08), alignItems: 'center', justifyContent: 'center' },
   countOn: { backgroundColor: colors.primaryLight },
   countText: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
   countTextOn: { color: colors.primary },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 99, backgroundColor: colors.card, borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 99, backgroundColor: colors.card, borderWidth: 1, borderColor: ink(0.12) },
   searchInput: { flex: 1, minWidth: 0, fontSize: 15, fontFamily: font.regular, color: colors.text, paddingVertical: 12 },
   clear: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  trash: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(43,47,54,0.12)', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  trash: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: ink(0.12), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   trashHover: { backgroundColor: colors.lostBg, borderColor: colors.lostBg },
   statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
 });

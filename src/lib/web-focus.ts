@@ -10,13 +10,13 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   style.textContent = `
     [tabindex]:focus { outline: none; }
     [tabindex]:focus-visible, a:focus-visible, button:focus-visible {
-      outline: 2px solid #28706A;
+      outline: 2px solid var(--fx-primary, #28706A);
       outline-offset: 2px;
     }
     input:focus-visible, textarea:focus-visible { outline: none; }
-    ::selection { background: rgba(40, 112, 106, 0.2); }
+    ::selection { background: var(--fx-tint-20, rgba(40, 112, 106, 0.2)); }
     /* slimmer scrollbars on Windows */
-    * { scrollbar-width: thin; scrollbar-color: rgba(43, 47, 54, 0.25) transparent; }
+    * { scrollbar-width: thin; scrollbar-color: var(--fx-ink-25, rgba(43, 47, 54, 0.25)) transparent; }
   `;
   document.head.appendChild(style);
 }

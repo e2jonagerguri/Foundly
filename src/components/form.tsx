@@ -2,7 +2,7 @@ import { Check } from 'lucide-react-native';
 import { useId, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type TextInputProps } from 'react-native';
 
-import { colors, font, panel, radius } from '@/theme';
+import { colors, font, ink, panel, radius, tint } from '@/theme';
 
 type HoverState = PressableStateCallbackType & { hovered?: boolean };
 
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.14)',
+    borderColor: ink(0.14),
     borderRadius: radius.sm,
     paddingHorizontal: 16,
     paddingVertical: 14,
@@ -106,15 +106,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.text,
   },
-  inputFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(40,112,106,0.18)', outlineStyle: 'none' } as object,
+  inputFocus: { borderColor: colors.primary, boxShadow: `0 0 0 3px ${tint(0.18)}`, outlineStyle: 'none' } as object,
   multiline: { minHeight: 104, textAlignVertical: 'top' },
   section: { ...panel, padding: 18, gap: 16 },
   sectionTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: '#ECECE8' },
+  segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.track },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.pill },
-  segmentHover: { backgroundColor: 'rgba(255,255,255,0.55)' },
+  segmentHover: { backgroundColor: colors.wash },
   segmentOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 12px -6px rgba(43,47,54,0.25)' },
-  segmentText: { fontSize: 14, fontFamily: font.medium, color: '#545A65' },
+  segmentText: { fontSize: 14, fontFamily: font.medium, color: colors.textSoft },
   segmentTextOn: { color: colors.text },
   chip: {
     flexDirection: 'row',
@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.12)',
+    borderColor: ink(0.12),
     backgroundColor: colors.card,
   },
-  chipHover: { borderColor: 'rgba(43,47,54,0.28)' },
+  chipHover: { borderColor: ink(0.28) },
   chipOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   chipText: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chipTextOn: { color: colors.primary },

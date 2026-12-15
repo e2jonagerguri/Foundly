@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { MAX_PHOTOS, pickPhotos, type LocalPhoto } from '@/lib/photos';
-import { colors, font } from '@/theme';
+import { colors, font, ink, tint } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -58,7 +58,7 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
                 <Text style={styles.makeMainText}>Bëje kryesore</Text>
               </Pressable>
             )}
-            <Pressable role="button" aria-label={`Hiq foton ${i + 1}`} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: 'rgba(43,47,54,0.85)' }]}>
+            <Pressable role="button" aria-label={`Hiq foton ${i + 1}`} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: ink(0.85) }]}>
               <X size={16} color="#FFFFFF" />
             </Pressable>
           </View>
@@ -103,17 +103,17 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   count: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   grid: { flexDirection: 'row', gap: 10 },
-  tile: { flex: 1, aspectRatio: 1, maxWidth: 160, borderRadius: 16, overflow: 'hidden', backgroundColor: '#EFEFEB' },
-  add: { alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(40,112,106,0.45)', backgroundColor: colors.primaryLight },
-  addHover: { borderColor: colors.primary, backgroundColor: '#E3F0ED' },
+  tile: { flex: 1, aspectRatio: 1, maxWidth: 160, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.sunken },
+  add: { alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
+  addHover: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
   addText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   mainTag: { position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 99, backgroundColor: colors.primary },
   mainTagText: { fontSize: 12, fontFamily: font.medium, color: colors.onPrimary },
-  makeMain: { position: 'absolute', left: 6, right: 6, bottom: 6, minHeight: 32, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
+  makeMain: { position: 'absolute', left: 6, right: 6, bottom: 6, minHeight: 32, borderRadius: 99, backgroundColor: colors.glassCard, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
   makeMainText: { fontSize: 12, fontFamily: font.medium, color: colors.text },
-  remove: { position: 'absolute', top: 6, right: 6, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(43,47,54,0.6)', alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 6, right: 6, width: 36, height: 36, borderRadius: 18, backgroundColor: ink(0.6), alignItems: 'center', justifyContent: 'center' },
   camera: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.primaryLight },
   hint: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  warning: { fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text, padding: 12, borderRadius: 12, backgroundColor: '#FBF3E4' },
+  warning: { fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text, padding: 12, borderRadius: 12, backgroundColor: colors.sunken },
   error: { fontSize: 14, fontFamily: font.regular, color: colors.lost },
 });

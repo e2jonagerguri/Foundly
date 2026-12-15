@@ -20,7 +20,7 @@ import {
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { useLayout } from '@/hooks/use-layout';
-import { CATEGORIES, colors, font } from '@/theme';
+import { CATEGORIES, colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -94,14 +94,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.12)',
+    borderColor: ink(0.12),
     backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   tileOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight, boxShadow: `0 0 0 1px ${colors.primary}` } as object,
-  tileHover: { backgroundColor: '#F7F7F4', borderColor: 'rgba(43,47,54,0.2)' },
+  tileHover: { backgroundColor: colors.surfaceHover, borderColor: ink(0.2) },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
   iconOn: { backgroundColor: colors.primary },
   text: { fontSize: 13, lineHeight: 16, fontFamily: font.medium, color: colors.text, textAlign: 'center' },

@@ -14,12 +14,14 @@ import { listItems } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import type { ItemKind } from '@/lib/types';
-import { colors, font, panel } from '@/theme';
+import { colors, font, ink, panel, tint } from '@/theme';
+import { t, useT } from '@/lib/i18n';
 
 type Filter = 'all' | ItemKind;
 
 export default function HomeScreen() {
   const { profile } = useAuth();
+  useT();
   const [kind, setKind] = useState<Filter>('all');
   const [city, setCity] = useState<string | null>(null);
   const [cityOpen, setCityOpen] = useState(false);
@@ -32,16 +34,16 @@ export default function HomeScreen() {
   const cardW = Math.floor((inner - 16 * (cols - 1)) / cols);
 
   const cityButton = (
-    <Pressable style={styles.city} onPress={() => setCityOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={`Qyteti: ${city ?? 'Gjithë Kosova'}`}>
+    <Pressable style={styles.city} onPress={() => setCityOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={t('Qyteti: {city}', { city: city ?? t('Gjithë Kosova') })}>
       <MapPin size={15} color={colors.text} />
-      <Text style={styles.cityText}>{city ?? 'Gjithë Kosova'}</Text>
+      <Text style={styles.cityText}>{city ?? t('Gjithë Kosova')}</Text>
       <ChevronDown size={15} color={colors.text} />
     </Pressable>
   );
   const cityChips = cityOpen && (
     <View style={styles.cityPanel}>
       <CityPicker
-        label="Shfaq postimet nga"
+        label={t('Shfaq postimet nga')}
         allowAll
         value={city}
         onChange={(c) => {
@@ -75,11 +77,11 @@ export default function HomeScreen() {
 
               <Ground style={styles.welcome}>
                 <View style={styles.welcomeInner}>
-                  <Text style={styles.welcomeTitle}>{firstName ? `Përshëndetje, ${firstName}` : 'Përshëndetje'}</Text>
-                  <Text style={styles.welcomeText}>Ke humbur apo ke gjetur diçka? Postimi del pasi ta kontrollojë një admin.</Text>
+                  <Text style={styles.welcomeTitle}>{firstName ? t('Përshëndetje, {name}', { name: firstName }) : t('Përshëndetje')}</Text>
+                  <Text style={styles.welcomeText}>{t('Ke humbur apo ke gjetur diçka? Postimi del pasi ta kontrollojë një admin.')}</Text>
                   <Button
                     small
-                    label="Posto një send"
+                    label={t('Posto një send')}
                     icon={<Plus size={16} color={colors.onPrimary} />}
                     onPress={() => router.push('/post')}
                     style={{ alignSelf: 'flex-start' }}
@@ -90,7 +92,7 @@ export default function HomeScreen() {
               <View style={wide || tablet ? styles.filterRow : styles.filterCol}>
                 <View style={[styles.searchField, (wide || tablet) && { flex: 1 }]}>
                   <Text nativeID="home-search-label" style={styles.searchLabel}>
-                    Kërko postimet
+                    {t('Kërko postimet')}
                   </Text>
                   <View>
                     <TextInput
@@ -98,7 +100,7 @@ export default function HomeScreen() {
                       onChangeText={setQ}
                       onFocus={() => setFocused(true)}
                       onBlur={() => setFocused(false)}
-                      placeholder="Sende, kafshë, dokumente…"
+                      placeholder={t('Sende, kafshë, dokumente…')}
                       placeholderTextColor={colors.muted}
                       aria-labelledby="home-search-label"
                       style={[styles.searchInput, focused && styles.searchFocus]}
@@ -114,19 +116,19 @@ export default function HomeScreen() {
                     value={kind}
                     onChange={setKind}
                     options={[
-                      { value: 'all', label: 'Të gjitha' },
-                      { value: 'lost', label: 'Të humbura' },
-                      { value: 'found', label: 'Të gjetura' },
+                      { value: 'all', label: t('Të gjitha') },
+                      { value: 'lost', label: t('Të humbura') },
+                      { value: 'found', label: t('Të gjetura') },
                     ]}
                   />
                 </View>
               </View>
               {wide && cityChips}
               <Text style={styles.section} accessibilityRole="header">
-                Postimet e fundit
+                {t('Postimet e fundit')}
               </Text>
               {loading && <ActivityIndicator color={colors.primary} />}
-              {error && <Text style={styles.error}>Nuk u ngarkuan postimet: {error}</Text>}
+              {error && <Text style={styles.error}>{t('Nuk u ngarkuan postimet: {error}', { error })}</Text>}
             </View>
           }
           ItemSeparatorComponent={() => <View style={{ height: cols > 1 ? 16 : 12 }} />}
@@ -138,8 +140,8 @@ export default function HomeScreen() {
           ListEmptyComponent={
             !loading && !error ? (
               <View style={styles.empty}>
-                <Text style={styles.emptyTitle}>Asnjë postim këtu</Text>
-                <Text style={styles.emptyText}>Provo një fjalë tjetër, një qytet tjetër, ose posto vetë sendin.</Text>
+                <Text style={styles.emptyTitle}>{t('Asnjë postim këtu')}</Text>
+                <Text style={styles.emptyText}>{t('Provo një fjalë tjetër, një qytet tjetër, ose posto vetë sendin.')}</Text>
               </View>
             ) : undefined
           }
@@ -165,7 +167,7 @@ const styles = StyleSheet.create({
     borderRadius: 99,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.10)',
+    borderColor: ink(0.10),
   },
   cityText: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
   searchLabel: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   searchIcon: { position: 'absolute', left: 18, top: 0, bottom: 0, justifyContent: 'center' },
-  searchFocus: { borderColor: colors.primary, boxShadow: '0 0 0 3px rgba(40,112,106,0.18)' } as object,
+  searchFocus: { borderColor: colors.primary, boxShadow: `0 0 0 3px ${tint(0.18)}` } as object,
   searchInput: {
     ...panel,
     borderRadius: 999,

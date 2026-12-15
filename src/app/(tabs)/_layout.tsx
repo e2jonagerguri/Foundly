@@ -8,12 +8,14 @@ import { TopNav } from '@/components/top-nav';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
-import { colors, font } from '@/theme';
+import { colors, font, ink, tint } from '@/theme';
+import { t, useT } from '@/lib/i18n';
 
 export default function TabsLayout() {
   const { ready, profile } = useAuth();
   const { wide } = useLayout();
   const { unread } = useConversations();
+  useT();
   if (ready && !profile) return <Redirect href="/login" />;
 
   return (
@@ -33,8 +35,8 @@ export default function TabsLayout() {
                   }))}
                 right={
                   <>
-                    {profile?.role === 'admin' && <Button small variant="secondary" label="Paneli i adminit" onPress={() => router.push('/admin')} />}
-                    <Button small label="Posto një send" onPress={() => router.push('/post')} />
+                    {profile?.role === 'admin' && <Button small variant="secondary" label={t('Paneli i adminit')} onPress={() => router.push('/admin')} />}
+                    <Button small label={t('Posto një send')} onPress={() => router.push('/post')} />
                   </>
                 }
               />
@@ -47,19 +49,19 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          backgroundColor: 'rgba(255,255,255,0.94)',
-          borderTopColor: 'rgba(43,47,54,0.08)',
+          backgroundColor: colors.bar,
+          borderTopColor: ink(0.08),
           height: 74,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 12, fontFamily: font.medium },
         sceneStyle: { backgroundColor: colors.bg },
       }}>
-      <Tabs.Screen name="home" options={{ title: 'Ballina', tabBarIcon: ({ color }) => <Home size={22} color={color} /> }} />
+      <Tabs.Screen name="home" options={{ title: t('Ballina'), tabBarIcon: ({ color }) => <Home size={22} color={color} /> }} />
       <Tabs.Screen
         name="post"
         options={{
-          title: 'Posto',
+          title: t('Posto'),
           tabBarIcon: ({ focused }) => (
             <View
               style={{
@@ -69,15 +71,15 @@ export default function TabsLayout() {
                 backgroundColor: colors.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: focused ? '0 0 0 3px rgba(40,112,106,0.18)' : '0 4px 10px -4px rgba(40,112,106,0.6)',
+                boxShadow: focused ? `0 0 0 3px ${tint(0.18)}` : `0 4px 10px -4px ${tint(0.6)}`,
               }}>
               <Plus size={18} color={colors.onPrimary} />
             </View>
           ),
         }}
       />
-      <Tabs.Screen name="messages" options={{ title: 'Mesazhet', tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: colors.primary, fontFamily: font.medium, fontSize: 11 }, tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profili', tabBarIcon: ({ color }) => <User size={22} color={color} /> }} />
+      <Tabs.Screen name="messages" options={{ title: t('Mesazhet'), tabBarBadge: unread || undefined, tabBarBadgeStyle: { backgroundColor: colors.primary, fontFamily: font.medium, fontSize: 11 }, tabBarIcon: ({ color }) => <MessageSquare size={22} color={color} /> }} />
+      <Tabs.Screen name="profile" options={{ title: t('Profili'), tabBarIcon: ({ color }) => <User size={22} color={color} /> }} />
     </Tabs>
   );
 }

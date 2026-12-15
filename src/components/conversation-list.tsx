@@ -6,7 +6,7 @@ import { tickState } from '@/lib/api';
 import { cleanText } from '@/lib/clean-text';
 import { listTime } from '@/lib/format';
 import type { ConversationSummary } from '@/lib/types';
-import { colors, font } from '@/theme';
+import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -69,8 +69,8 @@ export function ConversationList({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
-  divider: { borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
-  rowHover: { backgroundColor: '#FAFAF8' },
+  divider: { borderTopWidth: 1, borderTopColor: ink(0.06) },
+  rowHover: { backgroundColor: colors.surfaceHover },
   rowOn: { backgroundColor: colors.primaryLight },
   main: { flex: 1, minWidth: 0, gap: 2 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 6 },

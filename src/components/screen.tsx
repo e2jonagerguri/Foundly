@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallb
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useLayout } from '@/hooks/use-layout';
-import { colors, font, type } from '@/theme';
+import { colors, font, ink, type } from '@/theme';
 
 /** Page wrapper: safe area, background, the page grid (one container), optional closing actions in the flow. */
 export function Screen({
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: 'rgba(43,47,54,0.10)',
+    borderColor: ink(0.10),
     alignItems: 'center',
     justifyContent: 'center',
   },
