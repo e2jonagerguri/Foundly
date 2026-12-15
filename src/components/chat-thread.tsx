@@ -47,6 +47,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
   const [emojis, setEmojis] = useState(false);
+  const [myReadAt, setMyReadAt] = useState<string | null>(null); // when I last read this chat here
   const [otherTyping, setOtherTyping] = useState(false);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingRef = useRef<{ typing: () => void; stop: () => void } | null>(null);
@@ -89,7 +90,9 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
     if (!me || !count) return;
     const read = () => {
       if (Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-      markRead(conversationId, me).catch(() => {});
+      markRead(conversationId, me)
+        .then(() => setMyReadAt(new Date().toISOString()))
+        .catch(() => {});
     };
     read();
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -192,6 +195,9 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                   </View>
                 </View>
               </View>
+              {!mine && m.id === lastFromOther && myReadAt && myReadAt >= m.created_at && (
+                <Text style={[styles.status, styles.statusTheirs, { color: TICK_COLORS.read }]}>Lexuar nga ti {clock(myReadAt)}</Text>
+              )}
               {mine && m.id === lastMineId && (
                 <Text style={[styles.status, { color: TICK_COLORS[tickState(m.created_at, c)] }]}>
                   {tickState(m.created_at, c) === 'read' ? `Lexuar ${clock(c.other_read_at)}` : tickLabel(tickState(m.created_at, c))}
@@ -355,6 +361,7 @@ const styles = StyleSheet.create({
   bodyMine: { color: colors.text },
   bigEmoji: { fontSize: 36, lineHeight: 44 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+  statusTheirs: { alignSelf: 'flex-start', marginLeft: 4, marginRight: 0 },
   status: { alignSelf: 'flex-end', marginTop: 4, marginRight: 4, fontSize: 12, fontFamily: font.medium, color: colors.muted },
   typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   typingText: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
