@@ -187,7 +187,8 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                   <Text style={[styles.body, mine && styles.bodyMine, onlyEmoji(m.body) && styles.bigEmoji]}>{cleanText(m.body)}</Text>
                   <View style={styles.meta}>
                     <Text style={[styles.time, mine && styles.timeMine]}>{clock(m.created_at)}</Text>
-                    {mine && <Ticks state={tickState(m.created_at, c)} />}
+                    {/* both sides: mine show where they are for the other person; theirs were received and read by me here */}
+                    <Ticks state={mine ? tickState(m.created_at, c) : 'read'} size={mine ? 16 : 15} />
                   </View>
                 </View>
               </View>
