@@ -11,7 +11,7 @@
     teal: ['#28706a', '#5fbfb2', '#edf5f3', '#1b2e2c', '#0d1f1d'],
     blue: ['#3b6390', '#8faad0', '#eef2f7', '#1c2430', '#0f1722'],
     violet: ['#6a5a8e', '#a99bc9', '#f2f0f6', '#221f2b', '#17131f'],
-    graphite: ['#4a5361', '#aeb6c2', '#f0f1f3', '#1f2228', '#14171b'],
+    olive: ['#5b6a2e', '#b3c07d', '#f3f4ec', '#22251b', '#14170b'],
     rose: ['#9a5468', '#d39aab', '#f7eff2', '#2a2024', '#24121a'],
   };
 
@@ -228,7 +228,7 @@
     'Gjelbër deti': 'Sea green',
     Blu: 'Blue',
     'Vjollcë': 'Violet',
-    Grafit: 'Graphite',
+    Ulli: 'Olive',
     'Rozë': 'Rose',
   };
 

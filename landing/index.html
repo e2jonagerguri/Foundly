@@ -150,7 +150,7 @@
 <style>
   /* the hero window: Foundly's feed, light, on the grain ground (fallback when WebGL is off: the brand's soft teal light) */
   .hero__window { background: radial-gradient(90% 70% at 20% 110%, #cfe5df 0 40%, transparent 41%), radial-gradient(80% 60% at 85% 0%, #f3e9d6 0 45%, transparent 46%), linear-gradient(#e7f1ee, #f4efe6); }
-  .mark[data-mark="lens"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' rx='7' fill='white'/%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.6' cy='10.6' r='5.1' stroke-width='2.2'/%3E%3Cpath d='M14.4 14.4 18.3 18.3' stroke-width='2.8'/%3E%3Cpath d='M8.4 10.8l1.6 1.6 2.9-3.1' stroke-width='1.8'/%3E%3C/g%3E%3C/mask%3E%3Crect width='24' height='24' rx='7' fill='black' mask='url%28%23m%29'/%3E%3C/svg%3E"); }
+  .mark[data-mark="pin"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' rx='7' fill='white'/%3E%3Cpath d='M12 4.2c-3.3 0-5.9 2.5-5.9 5.8 0 4 4.6 8.4 5.3 9.1.3.3.8.3 1.1 0 .7-.7 5.4-5.1 5.4-9.1 0-3.3-2.6-5.8-5.9-5.8z' fill='black'/%3E%3Cpath d='M9.6 10.1l1.6 1.6 3.2-3.3' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' rx='7' fill='black' mask='url%28%23m%29'/%3E%3C/svg%3E"); }
   .hero--centred h1 .mark { width: .8em; height: .8em; vertical-align: -.06em; }
   .d-win { background: #fff; color: #2b2f36; border-radius: 16px; overflow: hidden; font: 400 14px/1.4 var(--font-text); box-shadow: 0 0 0 1px rgb(43 47 54 / .08), 0 30px 60px -30px rgb(43 47 54 / .35); }
   .d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(43 47 54 / .08); font-size: 13px; color: #5d6370; }
@@ -217,7 +217,7 @@
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Kalo te përmbajtja</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="lens" aria-hidden="true"></span>Foundly</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="pin" aria-hidden="true"></span>Foundly</a>
     <nav class="nav__links" aria-label="Kryesore">
       <div class="nav__item"><a class="nav__link" href="#kontrolli">Kontrolli</a></div>
       <div class="nav__item"><a class="nav__link" href="#siguria">Siguria</a></div>
@@ -242,7 +242,7 @@
             <button type="button" role="radio" data-accent="teal" aria-label="Gjelbër deti" style="--c:#28706a"></button>
             <button type="button" role="radio" data-accent="blue" aria-label="Blu" style="--c:#3b6390"></button>
             <button type="button" role="radio" data-accent="violet" aria-label="Vjollcë" style="--c:#6a5a8e"></button>
-            <button type="button" role="radio" data-accent="graphite" aria-label="Grafit" style="--c:#4a5361"></button>
+            <button type="button" role="radio" data-accent="olive" aria-label="Ulli" style="--c:#5b6a2e"></button>
             <button type="button" role="radio" data-accent="rose" aria-label="Rozë" style="--c:#9a5468"></button>
           </div>
           <p class="prefs__label">Gjuha</p>
@@ -266,7 +266,7 @@
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
         <a class="pill" href="#pyetjet"><span>Falas në 7 qytete</span><span class="muted">Shiko pyetjet</span></a>
-        <h1 id="hero-h" aria-label="Humbur e gjetur, për gjithë Kosovën"><span class="mark" data-mark="lens" aria-hidden="true"></span> Humbur e gjetur, për gjithë Kosovën</h1>
+        <h1 id="hero-h" aria-label="Humbur e gjetur, për gjithë Kosovën"><span class="mark" data-mark="pin" aria-hidden="true"></span> Humbur e gjetur, për gjithë Kosovën</h1>
         <p class="hero__lead">Posto atë që ke humbur ose atë që ke gjetur, me qytetin dhe vendin. Çdo postim e kontrollon një admin para se të dalë publik.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/post">Posto një send<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="/home">Shiko postimet</a></div>
       </div>
@@ -308,7 +308,7 @@
           <div class="ui ui-panel ui-win" data-ui="window" data-open="Në pritje" data-work="Po shqyrtohet" data-done="Aprovuar">
             <div class="ui-win__bar">
               <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><span class="mark" data-mark="lens" aria-hidden="true"></span>Foundly · Admin</span>
+              <span class="ui-win__crumb"><span class="mark" data-mark="pin" aria-hidden="true"></span>Foundly · Admin</span>
               <span class="ui-spacer"></span>
               <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Kërko</span><span class="ui-kbd">/</span></span>
             </div>
@@ -539,7 +539,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="lens" aria-hidden="true"></span>Foundly</a>
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="pin" aria-hidden="true"></span>Foundly</a>
           <p class="footer__lede">Sende të humbura dhe të gjetura në Kosovë, në një vend.</p>
         </div>
         <div class="span-2 footer__col"><h3>Aplikacioni</h3><ul><li><a href="/home">Postimet</a></li><li><a href="/post">Posto</a></li></ul></div>

@@ -1,11 +1,11 @@
 import { router, type Href } from 'expo-router';
 import { Platform, Pressable, StyleSheet, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { colors, font } from '@/theme';
 import { t } from '@/lib/i18n';
 
-/** Foundly's mark: a magnifying glass with a check in the lens ("found it") on a tile in the accent colour. */
+/** Foundly's mark: a map pin with a check in it ("found, right here") on a tile in the accent colour. */
 export function Mark({ size = 22, color }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -15,14 +15,12 @@ export function Mark({ size = 22, color }: { size?: number; color?: string }) {
 }
 
 function MarkShape({ color }: { color?: string }) {
+  const tile = color ?? colors.primary;
   return (
     <>
-      <Rect x="0" y="0" width="24" height="24" rx="7" fill={color ?? colors.primary} />
-      <G fill="none" stroke={colors.onPrimary} strokeLinecap="round" strokeLinejoin="round">
-        <Circle cx="10.6" cy="10.6" r="5.1" strokeWidth={2.2} />
-        <Path d="M14.4 14.4 18.3 18.3" strokeWidth={2.8} />
-        <Path d="M8.4 10.8l1.6 1.6 2.9-3.1" strokeWidth={1.8} />
-      </G>
+      <Rect x="0" y="0" width="24" height="24" rx="7" fill={tile} />
+      <Path d="M12 4.2c-3.3 0-5.9 2.5-5.9 5.8 0 4 4.6 8.4 5.3 9.1.3.3.8.3 1.1 0 .7-.7 5.4-5.1 5.4-9.1 0-3.3-2.6-5.8-5.9-5.8z" fill={colors.onPrimary} />
+      <Path d="M9.6 10.1l1.6 1.6 3.2-3.3" fill="none" stroke={tile} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
     </>
   );
 }

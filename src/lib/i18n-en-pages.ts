@@ -331,7 +331,7 @@ export const EN_MORE: Record<string, string> = {
   'Gjelbër deti': 'Sea green',
   Blu: 'Blue',
   Vjollcë: 'Violet',
-  Grafit: 'Graphite',
+  Ulli: 'Olive',
   Rozë: 'Rose',
 
   // categories
@@ -666,4 +666,8 @@ export const EN_CLAIM: Record<string, string> = {
   "{name} mund t’i ndreqë dhe t’i dërgojë sërish. I kanë mbetur {n} prova.": "{name} can fix them and send again. They have {n} tries left.",
   "{name} tha që nuk përputhen: {parts}": "{name} said these don't match: {parts}",
   "Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql, 20261215070000_claim_steps.sql, 20261215080000_claim_lost.sql dhe 20261215090000_claim_inbox.sql në Supabase.": "Verification changes are missing. Run the migrations 20261215060000_claims.sql, 20261215070000_claim_steps.sql, 20261215080000_claim_lost.sql and 20261215090000_claim_inbox.sql in Supabase.",
+  "Veprime që nuk kthehen mbrapsht": "Actions that can't be undone",
+  "Llogaritë e adminëve nuk fshihen. Një admin tjetër duhet të të heqë më parë rolin e adminit.": "Admin accounts can't be deleted. Another admin first has to remove your admin role.",
+  "Fshihen llogaria, postimet, fotot dhe bisedat e tua.": "Your account, posts, photos and chats are deleted.",
+  "E mbyllur për adminët": "Locked for admins",
 };

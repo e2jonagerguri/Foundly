@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { Check, Eye, EyeOff, Globe, KeyRound, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Check, Eye, EyeOff, Globe, KeyRound, Lock, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -64,7 +64,7 @@ export default function SettingsScreen() {
     { key: 'security', label: t('Siguria'), icon: KeyRound },
     { key: 'appearance', label: t('Pamja'), icon: Palette },
     { key: 'language', label: t('Gjuha'), icon: Globe },
-    { key: 'danger', label: t('Zona e rrezikut'), icon: Trash2 },
+    { key: 'danger', label: t('Zona e rrezikut'), icon: TriangleAlert },
   ];
   const at = (key: SectionKey) => ({ onLayout: (e: { nativeEvent: { layout: { y: number } } }) => setOffsets((o) => ({ ...o, [key]: e.nativeEvent.layout.y })) });
 
@@ -430,16 +430,23 @@ function DangerSection({ admin, onDelete }: { admin: boolean; onDelete: () => Pr
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <Card icon={Trash2} title={t('Zona e rrezikut')} danger>
-      <View style={styles.line}>
-        <View style={[styles.lineIcon, { backgroundColor: colors.lostBg }]}>
-          <Trash2 size={18} color={colors.lost} />
-        </View>
-        <View style={{ flex: 1 }}>
+    <Card icon={TriangleAlert} title={t('Zona e rrezikut')} note={t('Veprime që nuk kthehen mbrapsht')}>
+      <View style={styles.dangerRow}>
+        <View style={styles.dangerEdge} />
+        <View style={{ flex: 1, gap: 3, minWidth: 200 }}>
           <Text style={styles.lineTitle}>{t('Fshi llogarinë')}</Text>
-          <Text style={styles.muted}>{admin ? t('Adminët nuk mund ta fshijnë llogarinë nga këtu.') : t('Fshihen llogaria, postimet, fotot dhe bisedat e tua. Nuk kthehet mbrapsht.')}</Text>
+          <Text style={styles.muted}>
+            {admin ? t('Llogaritë e adminëve nuk fshihen. Një admin tjetër duhet të të heqë më parë rolin e adminit.') : t('Fshihen llogaria, postimet, fotot dhe bisedat e tua.')}
+          </Text>
         </View>
-        {!admin && !open && <Button small variant="dangerOutline" label={t('Fshi llogarinë')} onPress={() => setOpen(true)} />}
+        {admin ? (
+          <View style={styles.lockPill}>
+            <Lock size={13} color={colors.muted} />
+            <Text style={styles.lockPillText}>{t('E mbyllur për adminët')}</Text>
+          </View>
+        ) : (
+          !open && <Button small variant="dangerOutline" icon={<Trash2 size={15} color={colors.lost} />} label={t('Fshi llogarinë')} onPress={() => setOpen(true)} />
+        )}
       </View>
       {open && (
         <View style={[styles.inset, { backgroundColor: colors.lostBg }]}>
@@ -520,6 +527,23 @@ function Preview({ kind, accent }: { kind: 'light' | 'dark' | 'split'; accent: A
 }
 
 const styles = StyleSheet.create({
+  dangerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 14,
+    paddingVertical: 14,
+    paddingLeft: 18,
+    paddingRight: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: ink(0.08),
+    backgroundColor: colors.bg,
+    overflow: 'hidden',
+  },
+  dangerEdge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.lost },
+  lockPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 30, borderRadius: 999, backgroundColor: ink(0.06) },
+  lockPillText: { fontSize: 12.5, fontFamily: font.medium, color: colors.muted },
   safe: { flex: 1, backgroundColor: colors.bg },
   page: { paddingTop: 16, paddingBottom: 48, gap: 20 },
   pageWide: { paddingTop: 32, paddingBottom: 72, gap: 28 },
