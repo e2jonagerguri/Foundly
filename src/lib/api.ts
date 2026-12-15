@@ -2,7 +2,7 @@ import { demo, emit } from './demo-store';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
 import { supabase } from './supabase';
-import type { AdminStats, AdminUser, AdminUserInput, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
+import type { AdminStats, AdminUser, AdminUserInput, Claim, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 import { t } from './i18n';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
@@ -242,6 +242,84 @@ export async function deleteMyAccount(id: string): Promise<void> {
   fail(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
+}
+
+// ---------- Claim with verification ----------
+export const MAX_CLAIM_TRIES = 3;
+const missingClaims = (msg: string) => /claims|submit_claim|decide_claim/.test(msg);
+const CLAIMS_SQL = 'Mungon tabela claims. Ekzekuto migrimin 20261215060000_claims.sql në Supabase.';
+
+/** All answers sent in one chat, newest first (only the two people and admins can read them). */
+export async function chatClaims(conversationId: number): Promise<Claim[]> {
+  if (!supabase) return demo.claims.filter((c) => c.conversation_id === conversationId).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const { data, error } = await supabase.from('claims').select('*').eq('conversation_id', conversationId).order('created_at', { ascending: false });
+  if (error && missingClaims(error.message)) return [];
+  fail(error);
+  return (data ?? []) as Claim[];
+}
+
+export async function submitClaim(conversationId: number, me: string, answer: string): Promise<void> {
+  const clean = answer.trim();
+  if (clean.length < 2) throw new Error(t('Shkruaj përgjigjen.'));
+  if (!supabase) {
+    const conv = demo.conversations.find((c) => c.id === conversationId);
+    if (!conv) throw new Error(t('Biseda nuk u gjet'));
+    demo.claims.push({ id: demo.nextClaimId++, item_id: conv.item_id, conversation_id: conversationId, claimant_id: me, answer: clean, status: 'pending', decided_at: null, created_at: new Date().toISOString() });
+    emit();
+    // demo: the finder answers after a moment, so the whole flow can be seen
+    const id = demo.nextClaimId - 1;
+    setTimeout(() => {
+      const c = demo.claims.find((x) => x.id === id);
+      if (c?.status === 'pending') {
+        c.status = /e kuqe|red/i.test(c.answer) ? 'accepted' : 'rejected';
+        c.decided_at = new Date().toISOString();
+        emit();
+      }
+    }, 4000);
+    return;
+  }
+  const { error } = await supabase.rpc('submit_claim', { conv: conversationId, answer_text: clean });
+  if (error && missingClaims(error.message) && /function|relation/i.test(error.message)) throw new Error(t(CLAIMS_SQL));
+  fail(error);
+}
+
+export async function decideClaim(claimId: number, accept: boolean): Promise<void> {
+  if (!supabase) {
+    const c = demo.claims.find((x) => x.id === claimId);
+    if (c) {
+      c.status = accept ? 'accepted' : 'rejected';
+      c.decided_at = new Date().toISOString();
+      if (accept) demo.claims.forEach((o) => o.item_id === c.item_id && o.status === 'pending' && o.id !== c.id && (o.status = 'rejected'));
+    }
+    emit();
+    return;
+  }
+  const { error } = await supabase.rpc('decide_claim', { claim: claimId, accept });
+  fail(error);
+}
+
+export async function withdrawClaim(claimId: number): Promise<void> {
+  if (!supabase) {
+    const c = demo.claims.find((x) => x.id === claimId);
+    if (c) c.status = 'withdrawn';
+    emit();
+    return;
+  }
+  const { error } = await supabase.rpc('withdraw_claim', { claim: claimId });
+  fail(error);
+}
+
+/** Live: an answer arrives or is decided in this chat. */
+export function watchClaims(conversationId: number, onChange: () => void): () => void {
+  if (!supabase) return () => {};
+  const client = supabase;
+  const channel = client
+    .channel(`claims-${conversationId}-${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'claims', filter: `conversation_id=eq.${conversationId}` }, () => onChange())
+    .subscribe();
+  return () => {
+    client.removeChannel(channel);
+  };
 }
 
 // ---------- Forgot password ----------

@@ -1,4 +1,4 @@
-import type { ConversationRow, Item, Message, Profile, Report, SupportRequest } from './types';
+import type { Claim, ConversationRow, Item, Message, Profile, Report, SupportRequest } from './types';
 
 // Sample data used only in demo mode (no Supabase keys yet). Changes live in memory.
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -35,6 +35,8 @@ const items: Item[] = [
     description: 'Samsung A54 ngjyrë vjollcë, me mbështjellës transparent.' },
   { ...base, id: 6, owner_id: 'u-gjetes', kind: 'found', title: 'iPhone 13 i gjetur', category: 'telefon', city: 'Prishtinë', location_text: 'Qendra', lat: 42.6625, lng: 21.1655, happened_at: ago(60 * 50), status: 'approved', created_at: ago(60 * 48),
     description: 'E gjeta një iPhone 13 blu. Për ta marrë mbrapsht, pronari duhet të paguajë 50€ shpërblim paraprakisht.', current_holder: 'finder' },
+  { ...base, id: 7, owner_id: 'u-arta', kind: 'found', title: 'Syze dielli në kuti', category: 'syze', city: 'Prishtinë', location_text: 'Sheshi Skënderbeu', lat: 42.6608, lng: 21.1625, happened_at: ago(60 * 7), status: 'approved', created_at: ago(60 * 6),
+    description: 'Syze dielli në një kuti të vogël. I gjeta në një stol te sheshi.', current_holder: 'finder', verification_question: 'Çfarë shkruan brenda kutisë?' },
 ];
 
 const reports: Report[] = [
@@ -45,6 +47,7 @@ const reports: Report[] = [
 // Two sample chats for Arta: she writes to Blerim about his found keys, and Dren writes about her lost wallet.
 const conversations: ConversationRow[] = [
   { id: 1, item_id: 2, user_a: 'u-blerim', user_b: 'u-arta', a_read_at: ago(40), b_read_at: ago(60), a_delivered_at: ago(40), b_delivered_at: ago(41), last_message_at: ago(42) },
+  { id: 3, item_id: 7, user_a: 'u-arta', user_b: 'u-liridona', a_read_at: ago(10), b_read_at: ago(9), a_delivered_at: ago(10), b_delivered_at: ago(9), last_message_at: ago(9) },
   { id: 2, item_id: 1, user_a: 'u-arta', user_b: 'u-dren', a_read_at: ago(200), b_read_at: ago(15), a_delivered_at: ago(200), b_delivered_at: ago(15), last_message_at: ago(15) },
 ];
 
@@ -52,6 +55,7 @@ const messages: Message[] = [
   { id: 1, conversation_id: 1, sender_id: 'u-arta', body: 'Përshëndetje! Mendoj se janë çelësat e mi të veturës, i humba dje te parku.', created_at: ago(70) },
   { id: 2, conversation_id: 1, sender_id: 'u-arta', body: 'Kanë logon e VW dhe një varëse.', created_at: ago(69) },
   { id: 3, conversation_id: 1, sender_id: 'u-blerim', body: 'Përshëndetje Arta. Po, kanë një varëse. Çfarë ngjyre është varësja?', created_at: ago(42) },
+  { id: 5, conversation_id: 3, sender_id: 'u-liridona', body: 'Përshëndetje! Mendoj se janë syzet e mia, i humba dje te sheshi.', created_at: ago(9) },
   { id: 4, conversation_id: 2, sender_id: 'u-dren', body: 'Tungjatjeta, a kishte karta brenda portofoli? Pashë një të zi afër Grand Hotelit.', created_at: ago(15) },
 ];
 
@@ -68,7 +72,9 @@ const supportRequests: SupportRequest[] = [
   },
 ];
 
-export const demo = { profiles, items, reports, conversations, messages, supportRequests, nextItemId: 7, nextConversationId: 3, nextMessageId: 5, nextSupportId: 2 };
+const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: 'u-liridona', answer: 'Brenda kutisë shkruan “Optika Vision, Pejë”.', status: 'pending', decided_at: null, created_at: ago(8) }];
+
+export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 2 };
 
 const listeners = new Set<() => void>();
 export function subscribe(fn: () => void) {

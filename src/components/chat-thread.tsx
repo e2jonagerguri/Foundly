@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { ClaimPanel } from '@/components/claim-panel';
 import { EmojiPanel } from '@/components/emoji-panel';
 import { TICK_COLORS, Ticks, tickLabel } from '@/components/ticks';
 import { TypingDots } from '@/components/typing-dots';
@@ -162,6 +163,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           </Pressable>
         </View>
       </View>
+      <ClaimPanel c={c} me={me} />
 
       <ScrollView
         ref={scroll}
@@ -172,9 +174,11 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
         <View style={styles.safety}>
           <ShieldCheck size={18} color={colors.primary} />
           <Text style={styles.safetyText}>
-            {c.i_am_owner
-              ? t('Pyete gjetësin për një detaj që e di vetëm ti. Mos paguaj para paraprakisht.')
-              : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
+            {c.i_am_owner && c.item_kind === 'found'
+              ? t('Mos kërko shpërblim. Jepe sendin vetëm pasi ta konfirmosh pronarin, në një vend publik.')
+              : c.i_am_owner
+                ? t('Pyete gjetësin për një detaj që e di vetëm ti. Mos paguaj para paraprakisht.')
+                : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>
         {all.length === 0 && <Text style={styles.empty}>Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}

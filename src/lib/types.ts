@@ -119,3 +119,14 @@ export type SupportRequest = {
   created_at: string;
   user?: { full_name: string } | null;
 };
+
+export type Claim = {
+  id: number;
+  item_id: number;
+  conversation_id: number;
+  claimant_id: string;
+  answer: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
+  decided_at: string | null;
+  created_at: string;
+};

@@ -167,7 +167,7 @@ export default function ItemScreen() {
                   )
                 ) : (
                   <Button
-                    label={profile ? t('Dërgo mesazh') : t('Hyr për të shkruar')}
+                    label={!profile ? t('Hyr për të shkruar') : lost ? t('Dërgo mesazh') : t('Është i imi, kërko sendin')}
                     style={{ flex: 1 }}
                     loading={opening}
                     onPress={async () => {
