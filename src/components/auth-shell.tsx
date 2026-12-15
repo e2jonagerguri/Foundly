@@ -25,11 +25,12 @@ const SAMPLE = [
  * Login / sign-up frame, after the landing page: the form on the page ground,
  * and the brand ground with a glimpse of the feed beside it (above it on phones).
  */
-export function AuthShell({ title, subtitle, children, below }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode }) {
+export function AuthShell({ title, subtitle, children, below, keepForm }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode; keepForm?: boolean }) {
   const { wide, tablet, pad } = useLayout();
   const { profile, signOut } = useAuth();
   // Came back here (browser Back) while still signed in: offer to continue or sign out instead of the form.
-  const signedIn = profile && !profile.is_blocked;
+  // keepForm: pages that work while signed in (setting a new password from the reset link)
+  const signedIn = !keepForm && profile && !profile.is_blocked;
   const first = profile?.full_name.split(' ')[0] ?? '';
 
   const form = signedIn ? (

@@ -1,4 +1,4 @@
-import { EN_HELP, EN_MORE, EN_PAGES } from './i18n-en-pages';
+import { EN_HELP, EN_MORE, EN_PAGES, EN_RESET } from './i18n-en-pages';
 import { getPrefs, usePrefs } from './prefs';
 
 /**
@@ -125,7 +125,7 @@ const EN_BASE: Record<string, string> = {
   Kthehu: 'Back',
 };
 
-const EN: Record<string, string> = { ...EN_BASE, ...EN_PAGES, ...EN_MORE, ...EN_HELP };
+const EN: Record<string, string> = { ...EN_BASE, ...EN_PAGES, ...EN_MORE, ...EN_HELP, ...EN_RESET };
 
 export type Lang = 'sq' | 'en';
 

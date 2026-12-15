@@ -55,7 +55,12 @@ export default function Login() {
         </View>
       )}
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label={t('Fjalëkalimi')} placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+      <View style={{ gap: 4 }}>
+        <Field label={t('Fjalëkalimi')} placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+        <Link href={email.trim() ? { pathname: '/forgot-password', params: { email: email.trim() } } : '/forgot-password'} style={[styles.link, styles.forgot]}>
+          {t('Harrove fjalëkalimin?')}
+        </Link>
+      </View>
       {error && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -73,6 +78,7 @@ const styles = StyleSheet.create({
   muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
   error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
+  forgot: { alignSelf: 'flex-end', fontSize: 14 },
   demo: { borderLeftWidth: 0 },
   demoText: { color: colors.text, fontSize: 14, fontFamily: font.regular },
 });

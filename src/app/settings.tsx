@@ -11,7 +11,7 @@ import { Field } from '@/components/form';
 import { BackButton } from '@/components/screen';
 import { UserTopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
-import { changeEmail, changePassword, deleteMyAccount, myEmail, updateMyProfile } from '@/lib/api';
+import { changeEmail, changePassword, deleteMyAccount, myEmail, requestPasswordReset, updateMyProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { monthYear } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -268,7 +268,24 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
       </View>
       {open && (
         <View style={styles.inset}>
-          <Field label={t('Fjalëkalimi i tanishëm')} value={current} onChangeText={setCurrent} secureTextEntry={!show} autoCapitalize="none" autoComplete="current-password" />
+          <View style={{ gap: 4 }}>
+            <Field label={t('Fjalëkalimi i tanishëm')} value={current} onChangeText={setCurrent} secureTextEntry={!show} autoCapitalize="none" autoComplete="current-password" />
+            <Pressable
+              onPress={async () => {
+                try {
+                  const email = await myEmail();
+                  if (!email) return;
+                  await requestPasswordReset(email);
+                  notify(t('Të dërguam një lidhje në email'), t('Hape lidhjen për të zgjedhur një fjalëkalim të ri.'), 'success');
+                  setOpen(false);
+                } catch (e) {
+                  notify(t('Veprimi dështoi'), (e as Error).message, 'error');
+                }
+              }}
+              style={(s: Hover) => [styles.forgot, s.hovered && { opacity: 0.75 }]}>
+              <Text style={styles.toolText}>{t('Nuk e mban mend? Dërgo lidhje në email')}</Text>
+            </Pressable>
+          </View>
           <View style={{ gap: 6 }}>
             <Field label={t('Fjalëkalimi i ri')} value={next} onChangeText={setNext} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" />
             {tried && errNext && <Text style={styles.err}>{errNext}</Text>}
@@ -536,6 +553,7 @@ const styles = StyleSheet.create({
   inset: { gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.surfaceHover, borderWidth: 1, borderColor: ink(0.06) },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 99 },
   toolText: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
+  forgot: { alignSelf: 'flex-end', minHeight: 32, justifyContent: 'center' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   choice: { flexGrow: 1, flexBasis: 160, borderRadius: 16, borderWidth: 1.5, borderColor: ink(0.1), backgroundColor: colors.card, overflow: 'hidden' },
   choiceOn: { borderColor: colors.primary, boxShadow: `0 0 0 3px var(--fx-tint-15, rgba(40,112,106,0.15))` } as object,

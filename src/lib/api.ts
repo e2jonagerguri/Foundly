@@ -244,6 +244,47 @@ export async function deleteMyAccount(id: string): Promise<void> {
   if (paths.length) await removePhotos(paths).catch(() => undefined);
 }
 
+// ---------- Forgot password ----------
+/** Where the reset email's link opens: this site's /reset-password page. */
+function resetUrl(): string | undefined {
+  if (typeof window !== 'undefined' && window.location?.origin) return `${window.location.origin}/reset-password`;
+  return undefined;
+}
+
+/**
+ * Sends the reset email. It never says whether an account exists for the address,
+ * so nobody can use this form to find out who has an account.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const clean = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error(t('Shkruaj një email të saktë.'));
+  if (!supabase) return;
+  const { error } = await supabase.auth.resetPasswordForEmail(clean, { redirectTo: resetUrl() });
+  if (error) {
+    if (/rate|seconds|too many/i.test(error.message)) throw new Error(t('Prit pak para se ta kërkosh sërish lidhjen.'));
+    if (/not found|no user/i.test(error.message)) return; // same answer as for a real account
+    throw new Error(error.message);
+  }
+}
+
+/** On the reset page: is there a recovery session from the email link? */
+export async function hasRecoverySession(): Promise<boolean> {
+  if (!supabase) return true;
+  const { data } = await supabase.auth.getSession();
+  return !!data.session;
+}
+
+export async function setNewPassword(password: string): Promise<void> {
+  if (password.length < 8) throw new Error(t('Fjalëkalimi duhet të ketë të paktën 8 shkronja.'));
+  if (!supabase) return;
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (/same|different/i.test(error.message)) throw new Error(t('Fjalëkalimi i ri duhet të ndryshojë nga i vjetri'));
+    if (/session|jwt|expired/i.test(error.message)) throw new Error(t('Lidhja ka skaduar. Kërko një lidhje të re.'));
+    throw new Error(error.message);
+  }
+}
+
 // ---------- Help requests (Siguria dhe ndihma) ----------
 export async function mySupportRequests(userId: string): Promise<SupportRequest[]> {
   if (!supabase) return demo.supportRequests.filter((r) => r.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at));

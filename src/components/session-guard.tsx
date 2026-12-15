@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { ShieldCheck } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
@@ -60,6 +60,7 @@ const awayFor = async (): Promise<number | null> => {
  */
 export function SessionGuard({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
+  const fresh = usePathname().startsWith('/reset-password');
   const signedIn = !!profile;
   const last = useRef(0); // set on sign-in (see below)
   const lastWrite = useRef(0);
@@ -93,6 +94,12 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     let cancelled = false;
     Promise.all([readLast(), awayFor()]).then(([t, away]) => {
       if (cancelled) return;
+      // Opened from a password-reset email: a brand-new session, so the old activity times don't count.
+      if (fresh) {
+        clearLeft();
+        lastWrite.current = 0;
+        return bump();
+      }
       if (away !== null && away > AWAY_MS) return expire('away');
       if (t && Date.now() - t > IDLE_MS) return expire('idle');
       clearLeft();
@@ -101,7 +108,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [signedIn, expire, bump]);
+  }, [signedIn, expire, bump, fresh]);
 
   // Listen for activity (web) and for the app coming back to the front (phones).
   useEffect(() => {
