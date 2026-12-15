@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { Check, Eye, EyeOff, Globe, KeyRound, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -22,6 +22,8 @@ import { ACCENTS, colors, font, ink, panel, type AccentKey } from '@/theme';
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 type SectionKey = 'account' | 'security' | 'appearance' | 'language' | 'danger';
 const WEB = Platform.OS === 'web';
+const ORDER: SectionKey[] = ['account', 'security', 'appearance', 'language', 'danger'];
+const STEP = 46; // side link height 44 + gap 2
 
 export default function SettingsScreen() {
   const t = useT();
@@ -30,6 +32,23 @@ export default function SettingsScreen() {
   const { wide, pad } = useLayout();
   const scroll = useRef<ScrollViewInstance>(null);
   const [offsets, setOffsets] = useState<Partial<Record<SectionKey, number>>>({});
+  const [colY, setColY] = useState(0);
+  const [active, setActive] = useState<SectionKey>('account');
+  const [bar] = useState(() => new Animated.Value(0));
+
+  // The highlight in the side list glides to the section being read.
+  useEffect(() => {
+    Animated.spring(bar, { toValue: ORDER.indexOf(active) * STEP, useNativeDriver: !WEB, speed: 16, bounciness: 5 }).start();
+  }, [active, bar]);
+
+  const onScroll = (e: { nativeEvent: { contentOffset: { y: number }; layoutMeasurement: { height: number }; contentSize: { height: number } } }) => {
+    const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+    const y = contentOffset.y;
+    let cur: SectionKey = 'account';
+    for (const k of ORDER) if (offsets[k] !== undefined && colY + offsets[k]! - 160 <= y) cur = k;
+    if (y + layoutMeasurement.height >= contentSize.height - 8) cur = 'danger'; // the last card can't reach the top
+    if (cur !== active) setActive(cur);
+  };
 
   if (ready && !profile) return <Redirect href="/login" />;
   if (!profile) return null;
@@ -46,7 +65,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       {wide && <UserTopNav />}
-      <ScrollView ref={scroll} contentContainerStyle={[styles.page, { paddingHorizontal: pad }, wide && styles.pageWide]} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.page, { paddingHorizontal: pad }, wide && styles.pageWide]} keyboardShouldPersistTaps="handled">
         <View style={styles.head}>
           <BackButton />
           <Text style={styles.title} accessibilityRole="header">
@@ -54,18 +73,27 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
-        <View style={wide ? styles.columns : undefined}>
+        <View style={wide ? styles.columns : undefined} onLayout={(e) => setColY(e.nativeEvent.layout.y)}>
           {wide && (
             <View style={styles.side} role="navigation" aria-label={t('Cilësimet')}>
+              <Animated.View pointerEvents="none" style={[styles.pill, active === 'danger' && { backgroundColor: colors.lostBg }, { transform: [{ translateY: bar }] }]}>
+                <View style={[styles.pillLine, active === 'danger' && { backgroundColor: colors.lost }]} />
+              </Animated.View>
               {sections.map((s) => {
                 const Icon = s.icon;
+                const on = active === s.key;
+                const tone = s.key === 'danger' ? colors.lost : on ? colors.primary : colors.text;
                 return (
                   <Pressable
                     key={s.key}
-                    onPress={() => scroll.current?.scrollTo({ y: Math.max(0, (offsets[s.key] ?? 0) + 60), animated: true })}
-                    style={(st: Hover) => [styles.sideLink, st.hovered && { backgroundColor: colors.hover }]}>
-                    <Icon size={18} color={s.key === 'danger' ? colors.lost : colors.text} />
-                    <Text style={[styles.sideText, s.key === 'danger' && { color: colors.lost }]}>{s.label}</Text>
+                    aria-current={on ? 'location' : undefined}
+                    onPress={() => {
+                      setActive(s.key);
+                      scroll.current?.scrollTo({ y: Math.max(0, colY + (offsets[s.key] ?? 0) - 16), animated: true });
+                    }}
+                    style={(st: Hover) => [styles.sideLink, !on && st.hovered && { backgroundColor: colors.hover }]}>
+                    <Icon size={18} color={tone} />
+                    <Text style={[styles.sideText, { color: tone }]}>{s.label}</Text>
                   </Pressable>
                 );
               })}
@@ -471,6 +499,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32 },
   side: { width: 220, gap: 2, position: 'sticky' as 'relative', top: 96 },
+  pill: { position: 'absolute', left: 0, right: 0, top: 0, height: 44, borderRadius: 12, backgroundColor: colors.primaryLight, overflow: 'hidden' },
+  pillLine: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2, backgroundColor: colors.primary },
   sideLink: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 12 },
   sideText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   main: { flex: 1, gap: 20, maxWidth: 760, minWidth: 0 },

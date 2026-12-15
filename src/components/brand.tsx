@@ -4,27 +4,37 @@ import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as
 
 import { colors, font } from '@/theme';
 
-/** Foundly's ring mark (the landing page's dealt "ring"). */
-export function Mark({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+/** Foundly's ring mark on a tile in the accent colour, like an app icon; reads well on light and dark. */
+export function Mark({ size = 22, color }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Path fill={color} fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+      <MarkShape color={color} />
     </Svg>
+  );
+}
+
+function MarkShape({ color }: { color?: string }) {
+  return (
+    <>
+      <Rect x="0" y="0" width="24" height="24" rx="7.5" fill={color ?? colors.primary} />
+      <Path fill={colors.onPrimary} fillRule="evenodd" d="M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 3.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" />
+      <Rect x="15.4" y="4.2" width="4.4" height="4.4" rx="2.2" fill={colors.onPrimary} opacity={0.55} />
+    </>
   );
 }
 
 /** Mark + name, as in the landing page's nav, drawn as one picture so the name never drifts off the page's left line. */
 export function Logo({ size = 22, color = colors.text }: { size?: number; color?: string }) {
   const h = Math.round(size * 1.3);
-  const w = Math.round(size * 4.9);
-  const m = size * 0.82;
+  const w = Math.round(size * 5.1);
+  const m = size * 1.05;
   return (
     <View role="img" aria-label="Foundly" style={{ width: w, height: h }}>
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <G transform={`translate(0 ${(h - m) / 2}) scale(${m / 24})`}>
-          <Path fill={color} fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" />
+          <MarkShape />
         </G>
-        <SvgText x={m + size * 0.36} y={h / 2 + size * 0.36} fontSize={size} fontFamily={font.medium} letterSpacing={-0.5} fill={color}>
+        <SvgText x={m + size * 0.4} y={h / 2 + size * 0.36} fontSize={size} fontFamily={font.medium} letterSpacing={-0.5} fill={color}>
           Foundly
         </SvgText>
       </Svg>

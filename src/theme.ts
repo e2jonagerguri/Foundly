@@ -55,8 +55,8 @@ const DARK: typeof LIGHT = {
   glassCard: 'rgba(28,31,36,0.9)',
   disabled: '#3B4746',
   gTealTop: '#18302C', gTealBottom: '#1E1D1A', gTealLow: '#1F4640', gTealHigh: '#2E2818',
-  gLostTop: '#33201D', gLostBottom: '#201D1A', gLostLow: '#4A2A25', gLostHigh: '#2E2818',
-  gFoundTop: '#192E22', gFoundBottom: '#1E1D1A', gFoundLow: '#21422F', gFoundHigh: '#2E2A18',
+  gLostTop: '#2E1F1E', gLostBottom: '#17191D', gLostLow: 'rgba(232,144,127,0.26)', gLostHigh: 'rgba(232,144,127,0.10)',
+  gFoundTop: '#1A2B22', gFoundBottom: '#17191D', gFoundLow: 'rgba(115,201,154,0.26)', gFoundHigh: 'rgba(115,201,154,0.10)',
 };
 
 type AccentSet = { primary: string; primaryHover: string; primaryLight: string; primaryTint: string; bubbleMine: string; onPrimary: string; rgb: string };
@@ -111,7 +111,12 @@ export function themeVars(mode: 'light' | 'dark', accent: AccentKey): string {
   const a = (ACCENTS[accent] ?? ACCENTS.teal)[mode];
   const inkRgb = mode === 'dark' ? '233,235,238' : '43,47,54';
   const lines: string[] = [];
-  for (const [k, v] of Object.entries({ ...base, ...a })) if (k !== 'rgb') lines.push(`${cssName(k)}:${v}`);
+  // The "teal" ground (welcome cards, profile header) follows the accent colour.
+  const ground =
+    mode === 'dark'
+      ? { gTealTop: a.primaryLight, gTealBottom: '#17191D', gTealLow: `rgba(${a.rgb},0.34)`, gTealHigh: `rgba(${a.rgb},0.14)` }
+      : { gTealTop: a.primaryLight, gTealBottom: '#F4F1EA', gTealLow: `rgba(${a.rgb},0.22)`, gTealHigh: '#F3E7D2' };
+  for (const [k, v] of Object.entries({ ...base, ...a, ...ground })) if (k !== 'rgb') lines.push(`${cssName(k)}:${v}`);
   for (let i = 1; i <= 95; i++) {
     lines.push(`--fx-ink-${i}:rgba(${inkRgb},${i / 100})`, `--fx-tint-${i}:rgba(${a.rgb},${i / 100})`);
   }
