@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
-import type { AccentKey } from '@/theme';
+import { ACCENTS, type AccentKey } from '@/theme';
 
 /** Personal settings kept on this device (Settings → Pamja / Gjuha). */
 export type Prefs = {
@@ -17,7 +17,9 @@ const web = Platform.OS === 'web' && typeof window !== 'undefined';
 
 function parse(raw: string | null): Prefs {
   try {
-    return { ...DEFAULTS, ...(raw ? (JSON.parse(raw) as Partial<Prefs>) : {}) };
+    const p = { ...DEFAULTS, ...(raw ? (JSON.parse(raw) as Partial<Prefs>) : {}) };
+    if (!(p.accent in ACCENTS)) p.accent = 'teal'; // a colour that was removed (e.g. the old terracotta)
+    return p;
   } catch {
     return DEFAULTS;
   }

@@ -331,7 +331,7 @@ export const EN_MORE: Record<string, string> = {
   'Gjelbër deti': 'Sea green',
   Blu: 'Blue',
   Vjollcë: 'Violet',
-  Terrakotë: 'Terracotta',
+  Grafit: 'Graphite',
   Rozë: 'Rose',
 
   // categories

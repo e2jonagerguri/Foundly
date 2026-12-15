@@ -78,10 +78,10 @@ export const ACCENTS: Record<string, { label: string; light: AccentSet; dark: Ac
     light: { primary: '#6A5A8E', primaryHover: '#5B4D7B', primaryLight: '#F2F0F6', primaryTint: '#E8E4F0', bubbleMine: '#E6E1EF', onPrimary: '#FFFFFF', rgb: '106,90,142' },
     dark: { primary: '#A99BC9', primaryHover: '#B8ACD3', primaryLight: '#221F2B', primaryTint: '#2C283A', bubbleMine: '#2A2637', onPrimary: '#17131F', rgb: '169,155,201' },
   },
-  amber: {
-    label: 'Terrakotë',
-    light: { primary: '#86604A', primaryHover: '#75533F', primaryLight: '#F6F1EE', primaryTint: '#EEE6E0', bubbleMine: '#EDE3DC', onPrimary: '#FFFFFF', rgb: '134,96,74' },
-    dark: { primary: '#B99B88', primaryHover: '#C6AB9A', primaryLight: '#27221F', primaryTint: '#322A25', bubbleMine: '#302823', onPrimary: '#231710', rgb: '185,155,136' },
+  graphite: {
+    label: 'Grafit',
+    light: { primary: '#4A5361', primaryHover: '#3E4652', primaryLight: '#F0F1F3', primaryTint: '#E6E8EB', bubbleMine: '#E4E7EB', onPrimary: '#FFFFFF', rgb: '74,83,97' },
+    dark: { primary: '#AEB6C2', primaryHover: '#BEC5CF', primaryLight: '#1F2228', primaryTint: '#2A2E35', bubbleMine: '#272B31', onPrimary: '#14171B', rgb: '174,182,194' },
   },
   rose: {
     label: 'Rozë',
