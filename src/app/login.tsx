@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
 import { Field } from '@/components/form';
-import { IDLE_MINUTES } from '@/components/session-guard';
+import { AWAY_MINUTES, IDLE_MINUTES } from '@/components/session-guard';
 import { useAuth } from '@/lib/auth';
 import { isDemo } from '@/lib/supabase';
 import { colors, font } from '@/theme';
@@ -43,7 +43,9 @@ export default function Login() {
       {expired && (
         <View style={styles.expired} role="status">
           <Clock size={18} color={colors.primary} />
-          <Text style={styles.expiredText}>U nxorre nga llogaria pas {IDLE_MINUTES} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.</Text>
+          <Text style={styles.expiredText}>{expired === 'away'
+              ? `U nxorre nga llogaria sepse ishe larg faqes më shumë se ${AWAY_MINUTES} minuta, për sigurinë tënde. Hyr përsëri.`
+              : `U nxorre nga llogaria pas ${IDLE_MINUTES} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.`}</Text>
         </View>
       )}
       {isDemo && (

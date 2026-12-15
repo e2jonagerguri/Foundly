@@ -15,7 +15,11 @@ export const IDLE_MINUTES = 15;
 const IDLE_MS = IDLE_MINUTES * 60_000;
 /** Ask "are you still there?" this long before signing out. */
 const WARN_MS = 60_000;
+/** Away from the site (other tab, other website, tab closed, app in background) longer than this signs you out. */
+export const AWAY_MINUTES = 5;
+const AWAY_MS = AWAY_MINUTES * 60_000;
 const KEY = 'foundly.lastActive';
+const LEFT_KEY = 'foundly.leftAt';
 
 // Web: localStorage is shared by every open tab, so activity in one tab keeps the others signed in.
 const web = Platform.OS === 'web' && typeof window !== 'undefined';
@@ -24,12 +28,34 @@ const readLast = async (): Promise<number | null> => {
   return v ? Number(v) : null;
 };
 const writeLast = (t: number) => (web ? window.localStorage.setItem(KEY, String(t)) : AsyncStorage.setItem(KEY, String(t)));
-const clearLast = () => (web ? window.localStorage.removeItem(KEY) : AsyncStorage.removeItem(KEY));
+const clearLast = async () => {
+  if (web) [KEY, LEFT_KEY].forEach((k) => window.localStorage.removeItem(k));
+  else await AsyncStorage.multiRemove([KEY, LEFT_KEY]);
+};
+const readLeft = async (): Promise<number | null> => {
+  const v = web ? window.localStorage.getItem(LEFT_KEY) : await AsyncStorage.getItem(LEFT_KEY);
+  return v ? Number(v) : null;
+};
+const writeLeft = (t: number) => (web ? window.localStorage.setItem(LEFT_KEY, String(t)) : AsyncStorage.setItem(LEFT_KEY, String(t)));
+const clearLeft = () => (web ? window.localStorage.removeItem(LEFT_KEY) : AsyncStorage.removeItem(LEFT_KEY));
 
 /**
- * Signs the user out after IDLE_MINUTES without any click, key, scroll or touch,
- * also when the tab or app was closed and opened again later. A minute before,
- * it asks whether to stay signed in. Supabase itself keeps renewing the access token while active.
+ * How long the user was away from the site. Activity in another open Foundly tab counts as
+ * being here, so the time runs from whichever is later: leaving, or the last activity anywhere.
+ * null = we never saw them leave (no away rule applies).
+ */
+const awayFor = async (): Promise<number | null> => {
+  const left = await readLeft();
+  if (!left) return null;
+  const active = (await readLast()) ?? 0;
+  return Date.now() - Math.max(left, active);
+};
+
+/**
+ * On the site: after IDLE_MINUTES without any click, key, scroll or touch it asks
+ * "are you still there?" and signs out a minute later if nobody answers.
+ * Away from the site (other tab or website, tab closed, app in background): coming back
+ * after more than AWAY_MINUTES signs out straight away. Supabase itself keeps renewing the access token while active.
  */
 export function SessionGuard({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
@@ -44,11 +70,11 @@ export function SessionGuard({ children }: { children: ReactNode }) {
     return nav?.type === 'back_forward';
   });
 
-  const expire = useCallback(async () => {
+  const expire = useCallback(async (reason: 'idle' | 'away' = 'idle') => {
     setLeft(null);
     await clearLast();
     await signOut('local');
-    router.replace('/login?expired=1');
+    router.replace(`/login?expired=${reason}`);
   }, [signOut]);
 
   const bump = useCallback(() => {
@@ -64,10 +90,12 @@ export function SessionGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!signedIn) return;
     let cancelled = false;
-    readLast().then((t) => {
+    Promise.all([readLast(), awayFor()]).then(([t, away]) => {
       if (cancelled) return;
-      if (t && Date.now() - t > IDLE_MS) expire();
-      else bump();
+      if (away !== null && away > AWAY_MS) return expire('away');
+      if (t && Date.now() - t > IDLE_MS) return expire('idle');
+      clearLeft();
+      bump();
     });
     return () => {
       cancelled = true;
@@ -86,12 +114,30 @@ export function SessionGuard({ children }: { children: ReactNode }) {
       events.forEach((e) => window.addEventListener(e, on, { passive: true }));
       offs.push(() => events.forEach((e) => window.removeEventListener(e, on)));
     }
-    const sub = AppState.addEventListener('change', async (state) => {
-      if (state !== 'active') return writeLast(last.current);
+    // Leaving: tab hidden / app to background (AppState follows the page visibility on web).
+    const markLeft = () => {
+      writeLast(last.current);
+      writeLeft(Date.now());
+    };
+    const comeBack = async () => {
+      const away = await awayFor();
+      if (away !== null && away > AWAY_MS) return expire('away');
       const t = (await readLast()) ?? last.current;
-      if (Date.now() - t > IDLE_MS) expire();
-    });
+      if (Date.now() - t > IDLE_MS) return expire('idle');
+      clearLeft();
+    };
+    const sub = AppState.addEventListener('change', (state) => (state === 'active' ? comeBack() : markLeft()));
     offs.push(() => sub.remove());
+    if (web) {
+      // Going to another website or closing the tab (the page may not get a visibility change first).
+      window.addEventListener('pagehide', markLeft);
+      offs.push(() => window.removeEventListener('pagehide', markLeft));
+      const onShow = (e: PageTransitionEvent) => {
+        if (e.persisted) comeBack(); // restored by Back/Forward without reloading
+      };
+      window.addEventListener('pageshow', onShow);
+      offs.push(() => window.removeEventListener('pageshow', onShow));
+    }
     return () => offs.forEach((f) => f());
   }, [signedIn, bump, expire, left]);
 
@@ -103,7 +149,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
       const stored = (await readLast()) ?? 0;
       const t = Math.max(last.current, stored);
       const idle = Date.now() - t;
-      if (idle >= IDLE_MS) return expire();
+      if (idle >= IDLE_MS) return expire('idle');
       if (idle >= IDLE_MS - WARN_MS) setLeft(Math.ceil((IDLE_MS - idle) / 1000));
       else setLeft(null);
     }, 1_000);
