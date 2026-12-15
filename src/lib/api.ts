@@ -1,4 +1,5 @@
 import { demo, emit } from './demo-store';
+import { cleanText } from './clean-text';
 import { supabase } from './supabase';
 import type { AdminStats, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 
@@ -206,6 +207,7 @@ function demoSummary(c: (typeof demo.conversations)[number], me: string): Conver
     last_sender: last?.sender_id ?? null,
     last_at: c.last_message_at,
     unread: msgs.filter((m) => m.sender_id !== me && m.created_at > readAt).length,
+    other_read_at: c.user_a === me ? c.b_read_at : c.a_read_at,
   };
 }
 
@@ -259,7 +261,7 @@ export async function listMessages(conversationId: number): Promise<Message[]> {
 }
 
 export async function sendMessage(conversationId: number, me: string, body: string): Promise<Message> {
-  const text = body.trim();
+  const text = cleanText(body.trim());
   if (!text) throw new Error('Shkruaj një mesazh.');
   if (text.length > 2000) throw new Error('Mesazhi është shumë i gjatë (deri në 2000 shkronja).');
   if (!supabase) {
@@ -270,6 +272,7 @@ export async function sendMessage(conversationId: number, me: string, body: stri
       c.last_message_at = m.created_at;
       if (c.user_a === me) c.a_read_at = m.created_at;
       else c.b_read_at = m.created_at;
+      demoReply(c, me);
     }
     emit();
     return m;
@@ -311,6 +314,82 @@ export function watchMessages(onMessage: (m: Message) => void, conversationId?: 
       { event: 'INSERT', schema: 'public', table: 'messages', ...(conversationId ? { filter: `conversation_id=eq.${conversationId}` } : {}) },
       (payload) => onMessage(payload.new as Message),
     )
+    .subscribe();
+  return () => {
+    client.removeChannel(channel);
+  };
+}
+
+// ---------- Chat: typing and read receipts ----------
+type TypingListener = (userId: string) => void;
+const demoTyping = new Map<number, Set<TypingListener>>();
+
+const DEMO_REPLIES = [
+  'Faleminderit! Po e shoh tani 🙂',
+  'Në rregull. Kur të përshtatet të takohemi?',
+  'Mund të ma përshkruash edhe pak? 👍',
+  'Po, mund të takohemi sot pasdite te qendra.',
+];
+
+/** Demo only: the other person reads your message, types for a moment and answers. */
+function demoReply(c: (typeof demo.conversations)[number], me: string) {
+  const other = c.user_a === me ? c.user_b : c.user_a;
+  setTimeout(() => {
+    if (c.user_a === other) c.a_read_at = nowIso();
+    else c.b_read_at = nowIso();
+    emit();
+  }, 900);
+  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 1400);
+  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 2900);
+  setTimeout(() => {
+    const reply = DEMO_REPLIES[demo.nextMessageId % DEMO_REPLIES.length]!;
+    demo.messages.push({ id: demo.nextMessageId++, conversation_id: c.id, sender_id: other, body: reply, created_at: nowIso() });
+    c.last_message_at = nowIso();
+    if (c.user_a === other) c.a_read_at = nowIso();
+    else c.b_read_at = nowIso();
+    emit();
+  }, 4200);
+}
+
+/**
+ * "Po shkruan…": tells the other person you are typing (call `typing()` on each key, it sends at most every 2 s)
+ * and calls `onTyping` when they are. Uses Supabase Realtime broadcast; nothing is stored.
+ */
+export function typingChannel(conversationId: number, me: string, onTyping: TypingListener) {
+  if (!supabase) {
+    const set = demoTyping.get(conversationId) ?? new Set<TypingListener>();
+    set.add(onTyping);
+    demoTyping.set(conversationId, set);
+    return { typing: () => {}, stop: () => set.delete(onTyping) };
+  }
+  const client = supabase;
+  const channel = client.channel(`typing:${conversationId}`, { config: { broadcast: { self: false } } });
+  channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
+    const id = (payload as { user_id?: string })?.user_id;
+    if (id && id !== me) onTyping(id);
+  });
+  channel.subscribe();
+  let last = 0;
+  return {
+    typing() {
+      const t = Date.now();
+      if (t - last < 2000) return;
+      last = t;
+      channel.send({ type: 'broadcast', event: 'typing', payload: { user_id: me } });
+    },
+    stop() {
+      client.removeChannel(channel);
+    },
+  };
+}
+
+/** Calls `onChange` when the chat row changes (e.g. the other person read it). */
+export function watchConversation(conversationId: number, onChange: () => void): () => void {
+  if (!supabase) return () => {};
+  const client = supabase;
+  const channel = client
+    .channel(`conversation-${conversationId}-${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversations', filter: `id=eq.${conversationId}` }, () => onChange())
     .subscribe();
   return () => {
     client.removeChannel(channel);

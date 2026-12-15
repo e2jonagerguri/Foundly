@@ -75,6 +75,8 @@ export type ConversationSummary = {
   last_sender: string | null;
   last_at: string;
   unread: number;
+  /** when the other person last read this chat (for "Lexuar") */
+  other_read_at: string;
 };
 
 export type Message = {

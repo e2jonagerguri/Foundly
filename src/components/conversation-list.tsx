@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { cleanText } from '@/lib/clean-text';
 import { listTime } from '@/lib/format';
 import type { ConversationSummary } from '@/lib/types';
 import { colors, font } from '@/theme';
@@ -24,7 +25,7 @@ export function ConversationList({
       {items.map((c, i) => {
         const on = selected === c.id;
         const unread = c.unread > 0;
-        const preview = c.last_body ? `${c.last_sender === me ? 'Ti: ' : ''}${c.last_body}` : 'Ende pa mesazhe';
+        const preview = c.last_body ? `${c.last_sender === me ? 'Ti: ' : ''}${cleanText(c.last_body)}` : 'Ende pa mesazhe';
         return (
           <Pressable
             key={c.id}

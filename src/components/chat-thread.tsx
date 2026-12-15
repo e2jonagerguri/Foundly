@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowUp, ShieldCheck } from 'lucide-react-native';
+import { ArrowUp, Check, CheckCheck, ShieldCheck, Smile } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,11 +18,14 @@ import {
 } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { EmojiPanel } from '@/components/emoji-panel';
+import { TypingDots } from '@/components/typing-dots';
 import { BackButton } from '@/components/screen';
 import { KindTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
-import { getConversation, listMessages, markRead, sendMessage, watchMessages } from '@/lib/api';
+import { getConversation, listMessages, markRead, sendMessage, typingChannel, watchConversation, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { cleanText, hasRudeWords } from '@/lib/clean-text';
 import { clock, dayLabel } from '@/lib/format';
 import type { Message } from '@/lib/types';
 import { colors, font, panel } from '@/theme';
@@ -42,18 +45,63 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   const [focused, setFocused] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
+  const [emojis, setEmojis] = useState(false);
+  const [otherTyping, setOtherTyping] = useState(false);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typingRef = useRef<{ typing: () => void; stop: () => void } | null>(null);
+  const reloadConvo = useRef(convo.reload);
+  useEffect(() => {
+    reloadConvo.current = convo.reload;
+  });
+
+  // "po shkruan…": show for 4 s after each signal from the other person
+  useEffect(() => {
+    const ch = typingChannel(conversationId, me, () => {
+      setOtherTyping(true);
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+      typingTimer.current = setTimeout(() => setOtherTyping(false), 4000);
+    });
+    typingRef.current = ch;
+    return () => {
+      ch.stop();
+      if (typingTimer.current) clearTimeout(typingTimer.current);
+    };
+  }, [conversationId, me]);
+
+  // the other person read the chat -> refresh "Lexuar"
+  useEffect(() => watchConversation(conversationId, () => reloadConvo.current()), [conversationId]);
 
   // Messages that arrive while the chat is open (Supabase realtime); the demo store re-renders by itself.
   useEffect(() => {
-    return watchMessages((m) => setLive((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m])), conversationId);
-  }, [conversationId]);
+    return watchMessages((m) => {
+      setLive((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+      if (m.sender_id !== me) setOtherTyping(false);
+    }, conversationId);
+  }, [conversationId, me]);
 
   const all = mergeById(msgs.data ?? [], live.filter((m) => m.conversation_id === conversationId));
   const count = all.length;
 
+  const lastFromOther = [...all].reverse().find((m) => m.sender_id !== me)?.id;
+  // Read only when the chat is actually on screen (not in a background tab).
   useEffect(() => {
-    if (me && count) markRead(conversationId, me).catch(() => {});
+    if (!me || !count) return;
+    const read = () => {
+      if (Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      markRead(conversationId, me).catch(() => {});
+    };
+    read();
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', read);
+    return () => document.removeEventListener('visibilitychange', read);
   }, [conversationId, me, count]);
+
+  // a new message from them ends "po shkruan…" (adjusting state while rendering, React's pattern for this)
+  const [seenLast, setSeenLast] = useState(lastFromOther);
+  if (lastFromOther !== seenLast) {
+    setSeenLast(lastFromOther);
+    if (otherTyping) setOtherTyping(false);
+  }
 
   async function send() {
     if (!text.trim() || sending) return;
@@ -63,6 +111,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
       const m = await sendMessage(conversationId, me, text);
       setLive((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
       setText('');
+      setEmojis(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -80,6 +129,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   }
 
   const c = convo.data;
+  const lastMineId = [...all].reverse().find((m) => m.sender_id === me)?.id;
   if (convo.loading || msgs.loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!c) {
     return (
@@ -133,13 +183,34 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
               {newDay && <Text style={styles.day}>{dayLabel(m.created_at)}</Text>}
               <View style={[styles.row, mine && styles.rowMine, grouped && { marginTop: -6 }]}>
                 <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-                  <Text style={[styles.body, mine && styles.bodyMine]}>{m.body}</Text>
-                  <Text style={[styles.time, mine && styles.timeMine]}>{clock(m.created_at)}</Text>
+                  <Text style={[styles.body, mine && styles.bodyMine]}>{cleanText(m.body)}</Text>
+                  <View style={styles.meta}>
+                    <Text style={[styles.time, mine && styles.timeMine]}>{clock(m.created_at)}</Text>
+                    {mine &&
+                      (c.other_read_at >= m.created_at ? (
+                        <CheckCheck size={15} color="#BFE6DE" aria-label="Lexuar" />
+                      ) : (
+                        <Check size={15} color="rgba(255,255,255,0.8)" aria-label="Dërguar" />
+                      ))}
+                  </View>
                 </View>
               </View>
+              {mine && m.id === lastMineId && (
+                <Text style={[styles.status, c.other_read_at >= m.created_at && styles.statusRead]}>
+                  {c.other_read_at >= m.created_at ? `Lexuar ${clock(c.other_read_at)}` : 'Dërguar'}
+                </Text>
+              )}
             </View>
           );
         })}
+        {otherTyping && (
+          <View style={styles.row} aria-live="polite">
+            <View style={[styles.bubble, styles.bubbleTheirs, styles.typingBubble]}>
+              <TypingDots />
+              <Text style={styles.typingText}>{c.other_name.split(' ')[0]} po shkruan…</Text>
+            </View>
+          </View>
+        )}
         {!all.some((m) => m.sender_id === me) && (
           <View style={styles.starters}>
             <Text style={styles.startersLabel}>Fillo me një pyetje</Text>
@@ -162,15 +233,39 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
       </ScrollView>
 
       <View style={styles.composer}>
+        {emojis && (
+          <EmojiPanel
+            onPick={(e) => {
+              setText((t) => t + e);
+              typingRef.current?.typing();
+            }}
+            onClose={() => {
+              setEmojis(false);
+              input.current?.focus();
+            }}
+          />
+        )}
+        {hasRudeWords(text) && <Text style={styles.rude}>Disa fjalë do të fshihen me yje. Le ta mbajmë bisedën me respekt 🙏</Text>}
         {error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.inputRow}>
+          <Pressable
+            role="button"
+            aria-label={emojis ? 'Mbyll emoji-t' : 'Shto emoji'}
+            aria-expanded={emojis}
+            onPress={() => setEmojis((v) => !v)}
+            style={(s: Hover) => [styles.emojiBtn, (emojis || s.hovered) && { backgroundColor: colors.primaryLight }]}>
+            <Smile size={22} color={emojis ? colors.primary : colors.muted} />
+          </Pressable>
           <Text nativeID={`chat-label-${conversationId}`} style={styles.srOnly}>
             Mesazhi për {c.other_name}
           </Text>
           <TextInput
             ref={input}
             value={text}
-            onChangeText={setText}
+            onChangeText={(t) => {
+              setText(t);
+              if (t) typingRef.current?.typing();
+            }}
             onKeyPress={onKeyPress}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -250,6 +345,13 @@ const styles = StyleSheet.create({
   bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
   bodyMine: { color: colors.onPrimary },
+  meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+  status: { alignSelf: 'flex-end', marginTop: 4, marginRight: 4, fontSize: 12, fontFamily: font.medium, color: colors.muted },
+  statusRead: { color: colors.primary },
+  typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
+  typingText: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
+  emojiBtn: { width: 44, height: 48, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  rude: { fontSize: 13, fontFamily: font.medium, color: colors.lost },
   time: { alignSelf: 'flex-end', fontSize: 12, fontFamily: font.regular, color: colors.muted },
   timeMine: { color: 'rgba(255,255,255,0.85)' },
   composer: { padding: 12, paddingBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.08)', backgroundColor: 'rgba(255,255,255,0.85)' },
