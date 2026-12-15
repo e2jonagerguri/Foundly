@@ -35,6 +35,8 @@ export default function SettingsScreen() {
   const [colY, setColY] = useState(0);
   const [active, setActive] = useState<SectionKey>('account');
   const [bar] = useState(() => new Animated.Value(0));
+  // after a click in the side list, the scroll animation must not move the highlight through other sections
+  const lockUntil = useRef(0);
 
   // The highlight in the side list glides to the section being read.
   useEffect(() => {
@@ -43,10 +45,14 @@ export default function SettingsScreen() {
 
   const onScroll = (e: { nativeEvent: { contentOffset: { y: number }; layoutMeasurement: { height: number }; contentSize: { height: number } } }) => {
     const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
+    if (Date.now() < lockUntil.current) return;
     const y = contentOffset.y;
     let cur: SectionKey = 'account';
     for (const k of ORDER) if (offsets[k] !== undefined && colY + offsets[k]! - 160 <= y) cur = k;
-    if (y + layoutMeasurement.height >= contentSize.height - 8) cur = 'danger'; // the last card can't reach the top
+    // at the very bottom the last cards can't reach the top: count a section as read once its top is in the upper part of the screen
+    if (y + layoutMeasurement.height >= contentSize.height - 8) {
+      for (const k of ORDER) if (offsets[k] !== undefined && colY + offsets[k]! <= y + layoutMeasurement.height * 0.45) cur = k;
+    }
     if (cur !== active) setActive(cur);
   };
 
@@ -89,6 +95,7 @@ export default function SettingsScreen() {
                     aria-current={on ? 'location' : undefined}
                     onPress={() => {
                       setActive(s.key);
+                      lockUntil.current = Date.now() + 900;
                       scroll.current?.scrollTo({ y: Math.max(0, colY + (offsets[s.key] ?? 0) - 16), animated: true });
                     }}
                     style={(st: Hover) => [styles.sideLink, !on && st.hovered && { backgroundColor: colors.hover }]}>

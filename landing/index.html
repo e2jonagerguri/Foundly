@@ -78,39 +78,44 @@
 @media (max-width: 899px) { .close-split { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .choice, .choice__arrow { transition: none; } .choice:hover { transform: none; } }
 
-/* Theme and language switch in the bar (shared with the app through localStorage) */
-.nav__prefs { display: flex; align-items: center; gap: 6px; }
-.pref-theme { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong, rgba(43,47,54,.16)); background: transparent; color: var(--p-ink); cursor: pointer; display: grid; place-items: center; overflow: hidden; transition: background .18s ease, border-color .18s ease; }
-.pref-theme:hover { background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
-.pref-theme svg { position: absolute; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
-.pref-theme__moon { transform: translateY(140%) rotate(-40deg); opacity: 0; }
-:root[data-theme="dark"] .pref-theme__sun { transform: translateY(-140%) rotate(60deg); opacity: 0; }
-:root[data-theme="dark"] .pref-theme__moon { transform: none; opacity: 1; }
-.pref-lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: color-mix(in oklab, var(--p-ink) 7%, transparent); }
-.pref-lang button { position: relative; z-index: 1; min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--p-muted); font: 500 13px/1 var(--font-text); letter-spacing: .04em; cursor: pointer; transition: color .18s ease, background .18s ease; }
-.pref-lang button[aria-pressed="true"] { background: var(--p-bg); color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 10px -4px rgba(0,0,0,.18); }
-.pref-lang button:hover:not([aria-pressed="true"]) { color: var(--p-ink); }
-.pref-theme:focus-visible, .pref-lang button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+/* One small button in the bar opens theme, colour and language (shared with the app through localStorage) */
+.nav__prefs { position: relative; display: flex; align-items: center; }
+.prefs__btn { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong, rgba(43,47,54,.16)); background: transparent; color: var(--p-ink); cursor: pointer; display: grid; place-items: center; overflow: hidden; transition: background .18s ease; }
+.prefs__btn:hover, .prefs__btn[aria-expanded="true"] { background: color-mix(in oklab, var(--p-ink) 7%, transparent); }
+.prefs__btn svg { position: absolute; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+.prefs__moon { transform: translateY(140%) rotate(-40deg); opacity: 0; }
+:root[data-theme="dark"] .prefs__sun { transform: translateY(-140%) rotate(60deg); opacity: 0; }
+:root[data-theme="dark"] .prefs__moon { transform: none; opacity: 1; }
+.prefs__dot { position: absolute; right: 7px; bottom: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 0 2px var(--p-bg); }
+.prefs__pop { position: absolute; top: calc(100% + 10px); right: 0; width: 248px; padding: 14px; border-radius: 18px; background: var(--p-bg); color: var(--p-ink);
+  border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); box-shadow: 0 22px 48px -20px rgba(0,0,0,.35); z-index: 60; display: grid; gap: 8px; animation: prefs-pop .18s ease; }
+.prefs__pop[hidden] { display: none; }
+.prefs__label { margin: 4px 0 0; font: 500 12px/1 var(--font-text); color: var(--p-muted); }
+.prefs__seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: color-mix(in oklab, var(--p-ink) 7%, transparent); }
+.prefs__seg button { height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--p-muted); font: 500 14px/1 var(--font-text); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.prefs__seg button[aria-checked="true"] { background: var(--p-bg); color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 10px -4px rgba(0,0,0,.18); }
+.prefs__seg button:hover:not([aria-checked="true"]) { color: var(--p-ink); }
+.prefs__swatches { display: flex; justify-content: space-between; padding: 2px 4px; }
+.prefs__swatches button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s ease; }
+.prefs__swatches button:hover { transform: scale(1.1); }
+.prefs__swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--p-bg), 0 0 0 4px var(--c); }
+.prefs__btn:focus-visible, .prefs__pop button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+@keyframes prefs-pop { from { opacity: 0; transform: translateY(-4px); } }
 @media (max-width: 1023px) {
   .nav:not(.is-open) .nav__actions > .nav__prefs { display: flex; }
-  .nav.is-open .nav__prefs { order: 3; justify-content: center; padding-top: 4px; }
+  .nav.is-open .nav__prefs { order: 3; justify-content: center; }
+  .nav.is-open .prefs__pop { top: auto; bottom: calc(100% + 10px); right: 50%; transform: translateX(50%); animation: none; }
 }
-@media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .nav__prefs .pref-lang { display: none; } .pref-theme { width: 44px; height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .pref-theme svg { transition: none; } }
-/* accent colour: a dot in the current colour opens five soft swatches */
-.pref-accent { position: relative; }
-.pref-accent__btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong, rgba(43,47,54,.16)); background: transparent; cursor: pointer; display: grid; place-items: center; transition: background .18s ease; }
-.pref-accent__btn:hover { background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
-.pref-accent__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-accent) 22%, transparent); transition: background .3s ease, box-shadow .3s ease; }
-.pref-accent__pop { position: absolute; top: calc(100% + 10px); right: 50%; transform: translateX(50%); display: flex; gap: 8px; padding: 10px; border-radius: 999px; background: var(--p-bg); border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); box-shadow: 0 18px 40px -18px rgba(0,0,0,.35); z-index: 60; animation: pref-pop .18s ease; }
-.pref-accent__pop[hidden] { display: none; }
-.pref-accent__pop button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s ease; }
-.pref-accent__pop button:hover { transform: scale(1.12); }
-.pref-accent__pop button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--p-bg), 0 0 0 4px var(--c); }
-.pref-accent__btn:focus-visible, .pref-accent__pop button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
-@keyframes pref-pop { from { opacity: 0; transform: translateX(50%) translateY(-4px); } }
-@media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .nav__prefs .pref-accent { display: none; } .nav.is-open .pref-accent__pop { top: auto; bottom: calc(100% + 10px); } }
-@media (prefers-reduced-motion: reduce) { .pref-accent__pop { animation: none; } }
+@media (max-width: 639px) { .prefs__btn { width: 44px; height: 44px; } }
+/* small laptops: tighten the bar so the centred words never touch the buttons */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nav__links { gap: 0; }
+  .nav__links .nav__link { padding-inline: 10px; }
+  .nav__actions { gap: 8px; }
+  .nav__actions .btn { padding-inline: 16px; }
+}
+@media (min-width: 1024px) and (max-width: 1099px) { .nav__links .nav__link { padding-inline: 7px; font-size: 14px; } .nav__actions .btn { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .prefs__btn svg, .prefs__pop { transition: none; animation: none; } }
 /* a short colour fade when the theme changes (only then, so scrolling and hovers stay instant) */
 :root.theme-anim, :root.theme-anim body, :root.theme-anim .nav, :root.theme-anim section, :root.theme-anim .panel, :root.theme-anim .choice, :root.theme-anim .safety__point { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }
 
@@ -220,23 +225,30 @@
     </nav>
     <div class="nav__actions">
       <div class="nav__prefs">
-        <button class="pref-theme" type="button" data-pref="theme" aria-pressed="false" aria-label="Tema e errët" title="Tema e errët">
-          <svg class="pref-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="pref-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
+        <button class="prefs__btn" type="button" aria-expanded="false" aria-controls="prefs-pop" aria-label="Pamja dhe gjuha" title="Pamja dhe gjuha">
+          <svg class="prefs__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="prefs__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
+          <span class="prefs__dot" aria-hidden="true"></span>
         </button>
-        <div class="pref-accent">
-          <button class="pref-accent__btn" type="button" aria-expanded="false" aria-controls="pref-accent-pop" aria-label="Ngjyra kryesore" title="Ngjyra kryesore"><span class="pref-accent__dot"></span></button>
-          <div class="pref-accent__pop" id="pref-accent-pop" role="radiogroup" aria-label="Ngjyra kryesore" hidden>
+        <div class="prefs__pop" id="prefs-pop" role="dialog" aria-label="Pamja dhe gjuha" hidden>
+          <p class="prefs__label">Tema</p>
+          <div class="prefs__seg" role="radiogroup" aria-label="Tema">
+            <button type="button" role="radio" data-theme-set="light">E çelët</button>
+            <button type="button" role="radio" data-theme-set="dark">E errët</button>
+          </div>
+          <p class="prefs__label">Ngjyra kryesore</p>
+          <div class="prefs__swatches" role="radiogroup" aria-label="Ngjyra kryesore">
             <button type="button" role="radio" data-accent="teal" aria-label="Gjelbër deti" style="--c:#28706a"></button>
             <button type="button" role="radio" data-accent="blue" aria-label="Blu" style="--c:#3b6390"></button>
             <button type="button" role="radio" data-accent="violet" aria-label="Vjollcë" style="--c:#6a5a8e"></button>
-            <button type="button" role="radio" data-accent="amber" aria-label="Terrakotë" style="--c:#9a6236"></button>
+            <button type="button" role="radio" data-accent="amber" aria-label="Terrakotë" style="--c:#86604a"></button>
             <button type="button" role="radio" data-accent="rose" aria-label="Rozë" style="--c:#9a5468"></button>
           </div>
-        </div>
-        <div class="pref-lang" role="group" aria-label="Gjuha">
-          <button type="button" data-pref="lang" data-value="sq" aria-pressed="true" lang="sq">SQ</button>
-          <button type="button" data-pref="lang" data-value="en" aria-pressed="false" lang="en">EN</button>
+          <p class="prefs__label">Gjuha</p>
+          <div class="prefs__seg" role="radiogroup" aria-label="Gjuha">
+            <button type="button" role="radio" data-lang-set="sq" lang="sq">Shqip</button>
+            <button type="button" role="radio" data-lang-set="en" lang="en">English</button>
+          </div>
         </div>
       </div>
       <a class="nav__link" href="/login">Hyr</a>

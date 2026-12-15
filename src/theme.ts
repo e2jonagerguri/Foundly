@@ -80,8 +80,8 @@ export const ACCENTS: Record<string, { label: string; light: AccentSet; dark: Ac
   },
   amber: {
     label: 'Terrakotë',
-    light: { primary: '#9A6236', primaryHover: '#85542E', primaryLight: '#F7F1EC', primaryTint: '#F0E6DD', bubbleMine: '#EFE3D8', onPrimary: '#FFFFFF', rgb: '154,98,54' },
-    dark: { primary: '#D3A27C', primaryHover: '#DCB08F', primaryLight: '#2A231D', primaryTint: '#352B22', bubbleMine: '#332920', onPrimary: '#231710', rgb: '211,162,124' },
+    light: { primary: '#86604A', primaryHover: '#75533F', primaryLight: '#F6F1EE', primaryTint: '#EEE6E0', bubbleMine: '#EDE3DC', onPrimary: '#FFFFFF', rgb: '134,96,74' },
+    dark: { primary: '#B99B88', primaryHover: '#C6AB9A', primaryLight: '#27221F', primaryTint: '#322A25', bubbleMine: '#302823', onPrimary: '#231710', rgb: '185,155,136' },
   },
   rose: {
     label: 'Rozë',
