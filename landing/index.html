@@ -27,7 +27,7 @@
 <style>
 :root {
   --p-bg: #f7f7f5; --p-surface: #edf5f3; --p-ink: #2b2f36; --p-muted: #686e7a;
-  --p-accent: #2f7f74; --p-accent-ink: #ffffff; --p-action: #2f7f74; --p-action-ink: #ffffff;
+  --p-accent: #28706a; --p-accent-ink: #ffffff; --p-action: #28706a; --p-action-ink: #ffffff;
   --p-inv-bg: #2b2f36; --p-inv-surface: #373b42; --p-inv-ink: #f7f7f5; --p-inv-muted: #a9abad;
   --p-inv-accent: #f7f7f5; --p-inv-accent-ink: #2b2f36; --p-inv-action: #f7f7f5; --p-inv-action-ink: #2b2f36;
   --font-display: "Instrument Sans", system-ui, sans-serif;
@@ -39,6 +39,43 @@
   --display-stretch: 96%;
   --ly-scale: 1.04;
 }
+
+/* Siguria: the statement with three plain promises under it, centred in its screen */
+.safety { display: flex; flex-direction: column; justify-content: center; gap: clamp(32px, 6vh, 64px); }
+.safety__lead { max-width: 980px; }
+.safety__points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.safety__point { background: #fff; border: 1px solid rgba(43,47,54,.08); border-radius: 20px; padding: 24px; display: grid; gap: 8px;
+  box-shadow: 0 1px 2px rgba(43,47,54,.04), 0 18px 36px -26px rgba(43,47,54,.35); }
+.safety__point h3 { font: 500 19px/1.25 var(--font-text); letter-spacing: -0.01em; color: var(--p-ink); margin: 4px 0 0; }
+.safety__point p { font: 400 15px/1.5 var(--font-text); color: var(--p-ink); margin: 0; }
+.safety__ico { width: 44px; height: 44px; border-radius: 50%; background: #e3f0ed; display: grid; place-items: center; }
+.safety__ico svg { width: 22px; height: 22px; fill: none; stroke: var(--p-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 899px) { .safety__points { grid-template-columns: 1fr; } .safety__point { grid-template-columns: 44px 1fr; column-gap: 14px; } .safety__ico { grid-row: span 2; } }
+
+/* Closing: heading on the left, the two ways in (lost / found) on the right */
+.close-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.close-split__login { margin-top: 18px; font: 400 15px/1.5 var(--font-text); color: var(--p-ink); }
+.close-split__login a { color: var(--p-accent); text-decoration: underline; text-underline-offset: 3px; }
+.close-choices { display: grid; gap: 12px; }
+.choice { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 22px; text-decoration: none; color: var(--p-ink);
+  background: #fff; border: 1px solid rgba(43,47,54,.1); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.choice:hover { transform: translateY(-2px); border-color: rgba(40,112,106,.35); box-shadow: 0 18px 36px -24px rgba(43,47,54,.4); }
+.choice:active { transform: scale(.99); }
+.choice:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+.choice__ico { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+.choice__ico svg { width: 22px; height: 22px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.choice--lost .choice__ico { background: #fbeeec; } .choice--lost .choice__ico svg { stroke: #b04a3f; }
+.choice--found .choice__ico { background: #eaf5ee; } .choice--found .choice__ico svg { stroke: #2f6f4d; }
+.choice--lost, .choice--found { background: var(--p-accent); border-color: transparent; color: #fff; }
+.choice--lost .choice__sub, .choice--found .choice__sub { color: rgba(255,255,255,.85); }
+.choice--browse { padding-left: 26px; }
+.choice__text { flex: 1; display: grid; gap: 2px; }
+.choice__title { font: 500 20px/1.2 var(--font-text); letter-spacing: -0.01em; }
+.choice__sub { font: 400 15px/1.4 var(--font-text); color: var(--p-ink); }
+.choice__arrow { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; transition: transform .18s ease; }
+.choice:hover .choice__arrow { transform: translateX(3px); }
+@media (max-width: 899px) { .close-split { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .choice, .choice__arrow { transition: none; } .choice:hover { transform: none; } }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
@@ -240,9 +277,28 @@
   </section>
 
   <section class="section statement ground-surface" id="siguria" data-moment="word-highlight" aria-label="Siguria">
-    <div class="wrap">
-      <p class="t-label">Siguria</p>
-      <p class="mo-wh__text">Askush nuk paguan për ta marrë mbrapsht sendin e vet. Kush kërkon para raportohet dhe bllokohet, ndërsa pronari dëshmon me <strong>pyetjen e verifikimit</strong> që sendi është i tij.</p>
+    <div class="wrap safety">
+      <div class="safety__lead">
+        <p class="t-label">Siguria</p>
+        <p class="mo-wh__text">Askush nuk paguan për ta marrë mbrapsht sendin e vet. Kush kërkon para raportohet dhe bllokohet, ndërsa pronari dëshmon me <strong>pyetjen e verifikimit</strong> që sendi është i tij.</p>
+      </div>
+      <ul class="safety__points">
+        <li class="safety__point">
+          <span class="safety__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/><path d="M14.5 9.5c-.6-.6-1.5-1-2.5-1-1.4 0-2.5.8-2.5 1.9 0 2.6 5 1.3 5 4 0 1.1-1.1 2-2.5 2-1 0-1.9-.4-2.5-1M12 7v1.5M12 15.5V17"/></svg></span>
+          <h3>Pa asnjë pagesë</h3>
+          <p>Sendi kthehet falas. Askush nuk ka të drejtë të kërkojë shpërblim.</p>
+        </li>
+        <li class="safety__point">
+          <span class="safety__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg></span>
+          <h3>Pyetja e verifikimit</h3>
+          <p>Gjetësi bën një pyetje që e di vetëm pronari, para se ta japë sendin.</p>
+        </li>
+        <li class="safety__point">
+          <span class="safety__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
+          <h3>Raporto dhe blloko</h3>
+          <p>Kush kërkon para raportohet me një klik dhe admini e bllokon llogarinë.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -371,11 +427,29 @@
 <footer class="footer closing" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Posto sendin që ke humbur ose gjetur</h2>
-        <p>Falas. Postimi del pasi ta kontrollojë një admin.</p>
+      <div class="close-split">
+        <div class="section-head close-split__head">
+          <h2 id="close-h">Posto sendin që ke humbur ose gjetur</h2>
+          <p>Falas. Postimi del pasi ta kontrollojë një admin, zakonisht brenda pak orësh.</p>
+          <p class="close-split__login">Ke llogari? <a href="/login">Hyr</a> · E re? <a href="/register">Regjistrohu</a></p>
+        </div>
+        <div class="close-choices">
+          <a class="choice choice--lost" href="/post?kind=lost">
+            <span class="choice__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+            <span class="choice__text"><span class="choice__title">E kam humbur</span><span class="choice__sub">Trego çfarë, ku dhe kur e humbe</span></span>
+            <svg class="choice__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8"/><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+          <a class="choice choice--found" href="/post?kind=found">
+            <span class="choice__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>
+            <span class="choice__text"><span class="choice__title">E kam gjetur</span><span class="choice__sub">Ndihmo pronarin ta gjejë sendin</span></span>
+            <svg class="choice__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8"/><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+          <a class="choice choice--browse" href="/home">
+            <span class="choice__text"><span class="choice__title">Shiko postimet</span><span class="choice__sub">Ndoshta dikush e ka postuar tashmë</span></span>
+            <svg class="choice__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8"/><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+          </a>
+        </div>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="/post">Posto një send<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">

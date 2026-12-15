@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Check, EyeOff } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
@@ -27,7 +27,9 @@ const HOLDERS: { value: Holder; label: string }[] = [
 
 export default function PostScreen() {
   const { profile } = useAuth();
-  const [kind, setKind] = useState<ItemKind>('lost');
+  // /post?kind=found (from the website's "E kam gjetur") opens the form ready for a found item
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const [kind, setKind] = useState<ItemKind>(params.kind === 'found' ? 'found' : 'lost');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('tjeter');
   const [city, setCity] = useState(profile?.city ?? 'Prishtinë');
