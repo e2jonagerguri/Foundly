@@ -97,6 +97,20 @@
 }
 @media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .nav__prefs .pref-lang { display: none; } .pref-theme { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .pref-theme svg { transition: none; } }
+/* accent colour: a dot in the current colour opens five soft swatches */
+.pref-accent { position: relative; }
+.pref-accent__btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong, rgba(43,47,54,.16)); background: transparent; cursor: pointer; display: grid; place-items: center; transition: background .18s ease; }
+.pref-accent__btn:hover { background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
+.pref-accent__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--p-accent) 22%, transparent); transition: background .3s ease, box-shadow .3s ease; }
+.pref-accent__pop { position: absolute; top: calc(100% + 10px); right: 50%; transform: translateX(50%); display: flex; gap: 8px; padding: 10px; border-radius: 999px; background: var(--p-bg); border: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent); box-shadow: 0 18px 40px -18px rgba(0,0,0,.35); z-index: 60; animation: pref-pop .18s ease; }
+.pref-accent__pop[hidden] { display: none; }
+.pref-accent__pop button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s ease; }
+.pref-accent__pop button:hover { transform: scale(1.12); }
+.pref-accent__pop button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--p-bg), 0 0 0 4px var(--c); }
+.pref-accent__btn:focus-visible, .pref-accent__pop button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+@keyframes pref-pop { from { opacity: 0; transform: translateX(50%) translateY(-4px); } }
+@media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .nav__prefs .pref-accent { display: none; } .nav.is-open .pref-accent__pop { top: auto; bottom: calc(100% + 10px); } }
+@media (prefers-reduced-motion: reduce) { .pref-accent__pop { animation: none; } }
 /* a short colour fade when the theme changes (only then, so scrolling and hovers stay instant) */
 :root.theme-anim, :root.theme-anim body, :root.theme-anim .nav, :root.theme-anim section, :root.theme-anim .panel, :root.theme-anim .choice, :root.theme-anim .safety__point { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }
 
@@ -210,6 +224,16 @@
           <svg class="pref-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="pref-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
         </button>
+        <div class="pref-accent">
+          <button class="pref-accent__btn" type="button" aria-expanded="false" aria-controls="pref-accent-pop" aria-label="Ngjyra kryesore" title="Ngjyra kryesore"><span class="pref-accent__dot"></span></button>
+          <div class="pref-accent__pop" id="pref-accent-pop" role="radiogroup" aria-label="Ngjyra kryesore" hidden>
+            <button type="button" role="radio" data-accent="teal" aria-label="Gjelbër deti" style="--c:#28706a"></button>
+            <button type="button" role="radio" data-accent="blue" aria-label="Blu" style="--c:#3b6390"></button>
+            <button type="button" role="radio" data-accent="violet" aria-label="Vjollcë" style="--c:#6a5a8e"></button>
+            <button type="button" role="radio" data-accent="amber" aria-label="Terrakotë" style="--c:#9a6236"></button>
+            <button type="button" role="radio" data-accent="rose" aria-label="Rozë" style="--c:#9a5468"></button>
+          </div>
+        </div>
         <div class="pref-lang" role="group" aria-label="Gjuha">
           <button type="button" data-pref="lang" data-value="sq" aria-pressed="true" lang="sq">SQ</button>
           <button type="button" data-pref="lang" data-value="en" aria-pressed="false" lang="en">EN</button>

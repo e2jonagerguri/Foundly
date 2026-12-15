@@ -220,6 +220,12 @@
     'Tema e errët': 'Dark theme',
     'Tema e çelët': 'Light theme',
     Gjuha: 'Language',
+    'Ngjyra kryesore': 'Accent colour',
+    'Gjelbër deti': 'Sea green',
+    Blu: 'Blue',
+    'Vjollcë': 'Violet',
+    'Terrakotë': 'Terracotta',
+    'Rozë': 'Rose',
   };
 
   function translate(lang) {
@@ -283,6 +289,44 @@
       });
     });
     syncTheme();
+
+    // accent colour
+    var accBtn = document.querySelector('.pref-accent__btn');
+    var pop = document.getElementById('pref-accent-pop');
+    function syncAccent() {
+      if (!pop) return;
+      pop.querySelectorAll('[data-accent]').forEach(function (b) {
+        b.setAttribute('aria-checked', b.dataset.accent === p.accent ? 'true' : 'false');
+      });
+    }
+    function close() {
+      if (!pop || pop.hidden) return;
+      pop.hidden = true;
+      accBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (accBtn && pop) {
+      accBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        pop.hidden = !pop.hidden;
+        accBtn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+        if (!pop.hidden) (pop.querySelector('[aria-checked="true"]') || pop.querySelector('button')).focus();
+      });
+      pop.querySelectorAll('[data-accent]').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          p = write({ accent: b.dataset.accent });
+          applyTheme(p);
+          syncAccent();
+          close();
+          accBtn.focus();
+        });
+      });
+      document.addEventListener('click', close);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+      });
+      syncAccent();
+    }
   }
 
   var prefs = read();
