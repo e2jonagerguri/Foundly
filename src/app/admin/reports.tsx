@@ -25,12 +25,12 @@ export default function AdminReports() {
   open.data?.forEach((r) => groups.set(r.item_id, [...(groups.get(r.item_id) ?? []), r]));
   const posts = [...groups.values()].sort((a, b) => b.length - a.length || b[0].created_at.localeCompare(a[0].created_at));
 
-  async function run(action: () => Promise<void>, done: string) {
+  async function run(action: () => Promise<void>, done: string, undo?: () => Promise<void>) {
     try {
       await action();
       open.reload();
       closed.reload();
-      notify(done, undefined, 'success');
+      notify(done, undefined, 'success', undo ? { label: 'Zhbëj', onPress: () => run(undo, 'U zhbë') } : undefined);
     } catch (e) {
       notify('Veprimi dështoi', (e as Error).message, 'error');
     }
@@ -113,7 +113,7 @@ export default function AdminReports() {
                           run(async () => {
                             await setItemStatus(itemId, 'rejected');
                             await closeReportsForItem(itemId);
-                          }, 'Postimi u hoq nga publiku'), 'Hiq nga publiku')
+                          }, 'Postimi u hoq nga publiku', () => setItemStatus(itemId, 'approved')), 'Hiq nga publiku')
                       }
                     />
                   )}
@@ -129,7 +129,7 @@ export default function AdminReports() {
                             await setBlocked(ownerId, true);
                             if (it?.status === 'approved' || it?.status === 'pending') await setItemStatus(itemId, 'rejected');
                             await closeReportsForItem(itemId);
-                          }, 'Postuesi u bllokua'), 'Blloko')
+                          }, 'Postuesi u bllokua', () => setBlocked(ownerId, false)), 'Blloko')
                       }
                     />
                   )}

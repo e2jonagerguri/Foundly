@@ -2,7 +2,7 @@ import { demo, emit } from './demo-store';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
 import { supabase } from './supabase';
-import type { AdminStats, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
+import type { AdminStats, AdminUser, AdminUserInput, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
 
@@ -186,6 +186,84 @@ export async function setBlocked(userId: string, blocked: boolean): Promise<void
   }
   const { error } = await supabase.from('profiles').update({ is_blocked: blocked }).eq('id', userId);
   fail(error);
+}
+
+// ---------- Admin: accounts ----------
+const demoEmail = (name: string) =>
+  `${name.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, '.') || 'perdorues'}@shembull.com`;
+
+export async function adminUsers(): Promise<AdminUser[]> {
+  if (!supabase) {
+    return [...demo.profiles]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((p) => ({ ...p, email: (p as AdminUser).email ?? demoEmail(p.full_name), last_sign_in_at: (p as AdminUser).last_sign_in_at ?? null }));
+  }
+  const { data, error } = await supabase.rpc('admin_users');
+  if (error && /admin_users/.test(error.message)) throw new Error('Mungon funksioni admin_users. Ekzekuto migrimin 20261215030000_admin_users.sql në Supabase.');
+  fail(error);
+  return (data ?? []) as AdminUser[];
+}
+
+export async function adminCreateUser(input: AdminUserInput & { email: string; password: string }): Promise<void> {
+  if (!supabase) {
+    const email = input.email.trim().toLowerCase();
+    if ((demo.profiles as AdminUser[]).some((p) => (p.email ?? demoEmail(p.full_name)) === email)) throw new Error('Ky email ka tashmë një llogari');
+    demo.profiles.push({
+      id: `u-${Date.now()}`,
+      full_name: input.full_name.trim(),
+      city: input.city,
+      role: input.role,
+      is_blocked: false,
+      created_at: new Date().toISOString(),
+      email,
+      last_sign_in_at: null,
+    } as AdminUser);
+    emit();
+    return;
+  }
+  const { data, error } = await supabase.functions.invoke('admin-create-user', { body: input });
+  if (error) {
+    // the function's own message, e.g. "Ky email ka tashmë një llogari"
+    const ctx = (error as { context?: Response }).context;
+    let msg = '';
+    try {
+      msg = ((await ctx?.json()) as { error?: string } | undefined)?.error ?? '';
+    } catch {
+      /* not JSON */
+    }
+    if (!msg && (ctx?.status === 404 || /Failed to send|fetch/i.test(error.message))) {
+      msg = 'Funksioni admin-create-user nuk është vendosur ende në Supabase (Edge Functions).';
+    }
+    throw new Error(msg || error.message);
+  }
+  if ((data as { warning?: string })?.warning) throw new Error((data as { warning: string }).warning);
+}
+
+export async function adminUpdateUser(id: string, input: AdminUserInput): Promise<void> {
+  if (!supabase) {
+    const p = demo.profiles.find((x) => x.id === id);
+    if (p) Object.assign(p, { full_name: input.full_name.trim(), city: input.city, role: input.role, is_blocked: input.role === 'admin' ? false : p.is_blocked });
+    emit();
+    return;
+  }
+  const { error } = await supabase.rpc('admin_update_user', { target: id, new_name: input.full_name, new_city: input.city ?? '', new_role: input.role });
+  fail(error);
+}
+
+/** Deletes the account with everything it posted; then clears its photos from storage. */
+export async function adminDeleteUser(id: string): Promise<void> {
+  if (!supabase) {
+    demo.profiles.splice(demo.profiles.findIndex((p) => p.id === id), 1);
+    const gone = new Set(demo.items.filter((i) => i.owner_id === id).map((i) => i.id));
+    demo.items.splice(0, demo.items.length, ...demo.items.filter((i) => !gone.has(i.id)));
+    demo.reports.splice(0, demo.reports.length, ...demo.reports.filter((r) => !gone.has(r.item_id) && r.reporter_id !== id));
+    emit();
+    return;
+  }
+  const { data, error } = await supabase.rpc('admin_delete_user', { target: id });
+  fail(error);
+  const paths = (data ?? []) as string[];
+  if (paths.length) await removePhotos(paths).catch(() => undefined);
 }
 
 export async function adminStats(): Promise<AdminStats> {

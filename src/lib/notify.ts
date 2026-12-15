@@ -5,7 +5,8 @@
 
 export type Tone = 'success' | 'error' | 'info';
 
-export type Toast = { id: number; title: string; message?: string; tone: Tone };
+export type ToastAction = { label: string; onPress: () => void };
+export type Toast = { id: number; title: string; message?: string; tone: Tone; action?: ToastAction };
 export type ConfirmRequest = { title: string; message: string; yesLabel: string; danger: boolean; onYes: () => void };
 
 type Listener = { toast: (t: Toast) => void; confirm: (c: ConfirmRequest) => void };
@@ -19,8 +20,8 @@ export function setFeedbackHost(l: Listener | null) {
 const looksLikeError = (title: string) => /dështoi|nuk u|gabim|s’u|nuk mund/i.test(title);
 
 /** A short message that disappears by itself. */
-export function notify(title: string, message?: string, tone?: Tone) {
-  const t: Toast = { id: nextId++, title, message, tone: tone ?? (looksLikeError(title) ? 'error' : 'success') };
+export function notify(title: string, message?: string, tone?: Tone, action?: ToastAction) {
+  const t: Toast = { id: nextId++, title, message, tone: tone ?? (looksLikeError(title) ? 'error' : 'success'), action };
   if (host) host.toast(t);
   else if (typeof window !== 'undefined' && 'alert' in window) window.alert(message ? `${title}\n\n${message}` : title);
 }

@@ -62,6 +62,10 @@ export type Report = {
   reporter?: { full_name: string } | null;
 };
 
+/** Admin view of an account: the profile plus sign-in details from auth. */
+export type AdminUser = Profile & { email: string | null; last_sign_in_at: string | null };
+export type AdminUserInput = { full_name: string; city: string | null; role: Role };
+
 export type AdminStats = { pending: number; openReports: number; live: number; returned: number };
 
 export type ConversationSummary = {

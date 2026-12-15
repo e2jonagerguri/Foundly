@@ -44,12 +44,12 @@ export default function AdminPosts() {
   const count = (s: ItemStatus) => base.filter((i) => i.status === s).length;
   const shown = base.filter((i) => tab === 'all' || i.status === tab);
 
-  async function run(action: () => Promise<void>, done: string) {
+  async function run(action: () => Promise<void>, done: string, undo?: () => Promise<void>) {
     try {
       await action();
       items.reload();
       reports.reload();
-      notify(done, undefined, 'success');
+      notify(done, undefined, 'success', undo ? { label: 'Zhbëj', onPress: () => run(undo, 'U zhbë') } : undefined);
     } catch (e) {
       notify('Veprimi dështoi', (e as Error).message, 'error');
     }
@@ -59,7 +59,7 @@ export default function AdminPosts() {
     confirm(
       'Hiq postimin nga publiku?',
       `“${i.title}” nuk do të duket më te postimet. Pronari e sheh ende te profili, dhe mund ta rikthesh kur të duash.`,
-      () => run(async () => { await setItemStatus(i.id, 'rejected'); await closeReportsForItem(i.id); }, 'Postimi u hoq nga publiku'),
+      () => run(async () => { await setItemStatus(i.id, 'rejected'); await closeReportsForItem(i.id); }, 'Postimi u hoq nga publiku', () => setItemStatus(i.id, 'approved')),
       'Hiq nga publiku',
     );
   const remove = (i: Item) =>
@@ -149,8 +149,8 @@ export default function AdminPosts() {
               <View style={styles.actions}>
                 {i.status === 'pending' && (
                   <>
-                    <Button small variant="secondary" label="Refuzo" onPress={() => run(() => setItemStatus(i.id, 'rejected'), 'Postimi u refuzua')} />
-                    <Button small label="Mirato" onPress={() => run(() => setItemStatus(i.id, 'approved'), 'Postimi u miratua')} />
+                    <Button small variant="secondary" label="Refuzo" onPress={() => run(() => setItemStatus(i.id, 'rejected'), 'Postimi u refuzua', () => setItemStatus(i.id, 'pending'))} />
+                    <Button small label="Mirato" onPress={() => run(() => setItemStatus(i.id, 'approved'), 'Postimi u miratua', () => setItemStatus(i.id, 'pending'))} />
                   </>
                 )}
                 {i.status === 'approved' && <Button small variant="secondary" icon={<EyeOff size={15} color={colors.text} />} label="Hiq nga publiku" onPress={() => hide(i)} />}
