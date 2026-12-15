@@ -327,6 +327,13 @@ export const EN_MORE: Record<string, string> = {
   'U nxorre nga llogaria pas {n} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.': 'You were signed out after {n} minutes without activity, for your safety. Sign in again.',
   'U nxorre nga llogaria sepse ishe larg faqes më shumë se {n} minuta, për sigurinë tënde. Hyr përsëri.': 'You were signed out because you were away for more than {n} minutes, for your safety. Sign in again.',
 
+  // accent colours
+  'Gjelbër deti': 'Sea green',
+  Blu: 'Blue',
+  Vjollcë: 'Violet',
+  Terrakotë: 'Terracotta',
+  Rozë: 'Rose',
+
   // categories
   Dokumente: 'Documents',
   Portofol: 'Wallet',

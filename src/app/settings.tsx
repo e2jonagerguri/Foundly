@@ -354,9 +354,9 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
         {(Object.keys(ACCENTS) as AccentKey[]).map((k) => {
           const on = p.accent === k;
           return (
-            <Pressable key={k} role="radio" aria-checked={on} aria-label={ACCENTS[k].label} onPress={() => setPrefs({ accent: k })} style={(s: Hover) => [styles.swatchWrap, on && styles.swatchOn, s.hovered && !on && { borderColor: ink(0.2) }]}>
+            <Pressable key={k} role="radio" aria-checked={on} aria-label={t(ACCENTS[k].label)} onPress={() => setPrefs({ accent: k })} style={(s: Hover) => [styles.swatchWrap, on && styles.swatchOn, s.hovered && !on && { borderColor: ink(0.2) }]}>
               <View style={[styles.swatch, { backgroundColor: ACCENTS[k].light.primary }]}>{on && <Check size={18} color="#FFFFFF" />}</View>
-              <Text style={[styles.swatchText, on && { color: colors.text }]}>{ACCENTS[k].label}</Text>
+              <Text style={[styles.swatchText, on && { color: colors.text }]}>{t(ACCENTS[k].label)}</Text>
             </Pressable>
           );
         })}

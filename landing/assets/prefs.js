@@ -9,10 +9,10 @@
   var KEY = 'foundly.prefs';
   var ACCENT = {
     teal: ['#28706a', '#5fbfb2', '#edf5f3', '#1b2e2c', '#0d1f1d'],
-    blue: ['#2d5fa6', '#83aeeb', '#edf2fa', '#1b2433', '#0e1726'],
-    violet: ['#6a4ba8', '#b49bea', '#f3effa', '#251f33', '#1a1229'],
-    amber: ['#a65a14', '#e9a866', '#faf2ea', '#2e241a', '#26180a'],
-    rose: ['#a8466c', '#ec93b5', '#faeef3', '#2e1e25', '#2a0f1a'],
+    blue: ['#3b6390', '#8faad0', '#eef2f7', '#1c2430', '#0f1722'],
+    violet: ['#6a5a8e', '#a99bc9', '#f2f0f6', '#221f2b', '#17131f'],
+    amber: ['#9a6236', '#d3a27c', '#f7f1ec', '#2a231d', '#231710'],
+    rose: ['#9a5468', '#d39aab', '#f7eff2', '#2a2024', '#24121a'],
   };
 
   function read() {

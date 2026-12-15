@@ -61,7 +61,7 @@ const DARK: typeof LIGHT = {
 
 type AccentSet = { primary: string; primaryHover: string; primaryLight: string; primaryTint: string; bubbleMine: string; onPrimary: string; rgb: string };
 
-/** Accent colours people can pick in Settings → Pamja. Teal is Foundly's own. */
+/** Accent colours people can pick in Settings → Pamja: all soft and muted like Foundly's own teal, so none shouts. */
 export const ACCENTS: Record<string, { label: string; light: AccentSet; dark: AccentSet }> = {
   teal: {
     label: 'Gjelbër deti',
@@ -70,23 +70,23 @@ export const ACCENTS: Record<string, { label: string; light: AccentSet; dark: Ac
   },
   blue: {
     label: 'Blu',
-    light: { primary: '#2D5FA6', primaryHover: '#244F8C', primaryLight: '#EDF2FA', primaryTint: '#E1EAF7', bubbleMine: '#DCE8F8', onPrimary: '#FFFFFF', rgb: '45,95,166' },
-    dark: { primary: '#83AEEB', primaryHover: '#9BBFF0', primaryLight: '#1B2433', primaryTint: '#22314A', bubbleMine: '#1F2D45', onPrimary: '#0E1726', rgb: '131,174,235' },
+    light: { primary: '#3B6390', primaryHover: '#32557C', primaryLight: '#EEF2F7', primaryTint: '#E3EAF2', bubbleMine: '#DFE7F1', onPrimary: '#FFFFFF', rgb: '59,99,144' },
+    dark: { primary: '#8FAAD0', primaryHover: '#A2B9DA', primaryLight: '#1C2430', primaryTint: '#243043', bubbleMine: '#222D3E', onPrimary: '#0F1722', rgb: '143,170,208' },
   },
   violet: {
     label: 'Vjollcë',
-    light: { primary: '#6A4BA8', primaryHover: '#5A3F90', primaryLight: '#F3EFFA', primaryTint: '#EAE3F6', bubbleMine: '#E7DFF6', onPrimary: '#FFFFFF', rgb: '106,75,168' },
-    dark: { primary: '#B49BEA', primaryHover: '#C4AFEF', primaryLight: '#251F33', primaryTint: '#2F2645', bubbleMine: '#2C2442', onPrimary: '#1A1229', rgb: '180,155,234' },
+    light: { primary: '#6A5A8E', primaryHover: '#5B4D7B', primaryLight: '#F2F0F6', primaryTint: '#E8E4F0', bubbleMine: '#E6E1EF', onPrimary: '#FFFFFF', rgb: '106,90,142' },
+    dark: { primary: '#A99BC9', primaryHover: '#B8ACD3', primaryLight: '#221F2B', primaryTint: '#2C283A', bubbleMine: '#2A2637', onPrimary: '#17131F', rgb: '169,155,201' },
   },
   amber: {
-    label: 'Portokalli',
-    light: { primary: '#A65A14', primaryHover: '#8E4D11', primaryLight: '#FAF2EA', primaryTint: '#F5E6D6', bubbleMine: '#F6E5D2', onPrimary: '#FFFFFF', rgb: '166,90,20' },
-    dark: { primary: '#E9A866', primaryHover: '#EFB87F', primaryLight: '#2E241A', primaryTint: '#3B2C1C', bubbleMine: '#38291A', onPrimary: '#26180A', rgb: '233,168,102' },
+    label: 'Terrakotë',
+    light: { primary: '#9A6236', primaryHover: '#85542E', primaryLight: '#F7F1EC', primaryTint: '#F0E6DD', bubbleMine: '#EFE3D8', onPrimary: '#FFFFFF', rgb: '154,98,54' },
+    dark: { primary: '#D3A27C', primaryHover: '#DCB08F', primaryLight: '#2A231D', primaryTint: '#352B22', bubbleMine: '#332920', onPrimary: '#231710', rgb: '211,162,124' },
   },
   rose: {
     label: 'Rozë',
-    light: { primary: '#A8466C', primaryHover: '#8F3B5C', primaryLight: '#FAEEF3', primaryTint: '#F5E1EA', bubbleMine: '#F5DEE8', onPrimary: '#FFFFFF', rgb: '168,70,108' },
-    dark: { primary: '#EC93B5', primaryHover: '#F0A8C3', primaryLight: '#2E1E25', primaryTint: '#3D2530', bubbleMine: '#39222D', onPrimary: '#2A0F1A', rgb: '236,147,181' },
+    light: { primary: '#9A5468', primaryHover: '#84485A', primaryLight: '#F7EFF2', primaryTint: '#F0E3E8', bubbleMine: '#EFDFE5', onPrimary: '#FFFFFF', rgb: '154,84,104' },
+    dark: { primary: '#D39AAB', primaryHover: '#DCAAB9', primaryLight: '#2A2024', primaryTint: '#36282D', bubbleMine: '#33262B', onPrimary: '#24121A', rgb: '211,154,171' },
   },
 };
 export type AccentKey = keyof typeof ACCENTS;
