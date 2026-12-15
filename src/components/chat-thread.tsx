@@ -174,7 +174,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             {c.i_am_owner && c.item_kind === 'found'
               ? t('Mos kërko shpërblim. Jepe sendin vetëm pasi ta konfirmosh pronarin, në një vend publik.')
               : c.i_am_owner
-                ? t('Pyete gjetësin për një detaj që e di vetëm ti. Mos paguaj para paraprakisht.')
+                ? t('Takohuni në një vend publik, gjatë ditës. Mos paguaj para paraprakisht.')
                 : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>

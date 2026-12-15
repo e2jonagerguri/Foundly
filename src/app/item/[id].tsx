@@ -167,7 +167,7 @@ export default function ItemScreen() {
                   )
                 ) : (
                   <Button
-                    label={!profile ? t('Hyr për të shkruar') : lost ? t('Dërgo mesazh') : t('Është i imi, kërko sendin')}
+                    label={!profile ? t('Hyr për të shkruar') : lost ? t('E kam gjetur, kontakto') : t('Është i imi, kërko sendin')}
                     style={{ flex: 1 }}
                     loading={opening}
                     onPress={async () => {
@@ -193,10 +193,14 @@ export default function ItemScreen() {
                 </View>
               )}
 
-              {!lost && item.verification_question && !mine && (
+              {!mine && (
                 <View style={styles.note}>
                   <KeyRound size={20} color={colors.text} />
-                  <Text style={styles.noteText}>{t('Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.')}</Text>
+                  <Text style={styles.noteText}>
+                    {lost
+                      ? t('Para se të hapet biseda, tregon ku dhe kur e gjete dhe një detaj të sendit. Pronari i konfirmon.')
+                      : t('Para se të hapet biseda, u përgjigjesh 3 pyetjeve që dëshmojnë që sendi është i yti.')}
+                  </Text>
                 </View>
               )}
 

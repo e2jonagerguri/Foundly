@@ -23,7 +23,7 @@ export type ClaimState = {
   reload: () => void;
 };
 
-/** Loads the item and the answers sent in this chat, live. */
+/** Loads the item and the answers sent in this chat, live. Every chat opens only after the post's owner accepts the answers. */
 export function useClaimState(c: ConversationSummary | null): ClaimState {
   const itemId = c?.item_id ?? 0;
   const cid = c?.id ?? 0;
@@ -34,12 +34,12 @@ export function useClaimState(c: ConversationSummary | null): ClaimState {
     reloads.current = [claims.reload, item.reload];
   });
   useEffect(() => (cid ? watchClaims(cid, () => reloads.current[0]()) : undefined), [cid]);
-  const found = c?.item_kind === 'found';
+  const has = !!c?.item_kind;
   return {
     item: item.data ?? null,
     claims: claims.data ?? [],
-    ready: !found || (!item.loading && !claims.loading),
-    locked: found && chatLocked(c?.item_kind, claims.data),
+    ready: !has || (!item.loading && !claims.loading),
+    locked: has && chatLocked(c?.item_kind, claims.data),
     reload: () => reloads.current.forEach((r) => r()),
   };
 }
@@ -66,7 +66,7 @@ function useRun(reload: () => void) {
 export function ClaimBar({ c, s }: { c: ConversationSummary; s: ClaimState }) {
   const t = useT();
   const { busy, run } = useRun(s.reload);
-  if (c.item_kind !== 'found' || s.locked || !s.item) return null;
+  if (s.locked || !s.item) return null;
   const other = c.other_name.split(' ')[0];
   if (s.item.status === 'returned') {
     return (
@@ -77,20 +77,32 @@ export function ClaimBar({ c, s }: { c: ConversationSummary; s: ClaimState }) {
     );
   }
   const item = s.item;
+  const lostPost = item.kind === 'lost';
+  const text = c.i_am_owner
+    ? lostPost
+      ? t('Konfirmove që {name} e ka sendin tënd. Takohuni në një vend publik, mos paguaj para paraprakisht.', { name: other })
+      : t('Konfirmove që {name} është pronari. Takohuni në një vend publik.', { name: other })
+    : lostPost
+      ? t('{name} konfirmoi që ky është sendi që humbi. Takohuni në një vend publik dhe mos kërko shpërblim.', { name: other })
+      : t('{name} konfirmoi që sendi është i yti. Takohuni në një vend publik, mos paguaj asgjë.', { name: other });
   return (
     <View style={[styles.bar, { backgroundColor: colors.foundBg }]} role="status">
       <CircleCheck size={17} color={colors.found} />
-      <Text style={styles.barText}>
-        {c.i_am_owner ? t('Konfirmove që {name} është pronari. Takohuni në një vend publik.', { name: other }) : t('{name} konfirmoi që sendi është i yti. Takohuni në një vend publik, mos paguaj asgjë.', { name: other })}
-      </Text>
+      <Text style={styles.barText}>{text}</Text>
       {c.i_am_owner && (
         <Button
           small
           icon={<PartyPopper size={15} color={colors.onPrimary} />}
-          label={t('U kthye te pronari')}
+          label={lostPost ? t('E mora sendin') : t('U kthye te pronari')}
           loading={busy}
           onPress={() =>
-            confirm(t('E shënon si të kthyer?'), t('Postimi do të shfaqet si i zgjidhur.'), () => run(() => markReturned(item.id), t('Faleminderit që e ktheve sendin!')), t('Po, u kthye'), false)
+            confirm(
+              lostPost ? t('E shënon si të marrë?') : t('E shënon si të kthyer?'),
+              t('Postimi do të shfaqet si i zgjidhur.'),
+              () => run(() => markReturned(item.id), lostPost ? t('Sa mirë që e more sendin!') : t('Faleminderit që e ktheve sendin!')),
+              lostPost ? t('Po, e mora') : t('Po, u kthye'),
+              false,
+            )
           }
         />
       )}
@@ -116,7 +128,7 @@ export function LockedComposer({ c, s }: { c: ConversationSummary; s: ClaimState
   );
 }
 
-/** The verification step inside a CLOSED chat about a found item. */
+/** The verification step inside a CLOSED chat (found and lost posts; the roles flip with the kind). */
 export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s: ClaimState }) {
   const t = useT();
   const { busy, run } = useRun(s.reload);
@@ -130,8 +142,11 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
   const latest = s.claims.find((x) => x.status !== 'withdrawn') ?? null;
   const rejected = s.claims.filter((x) => x.status === 'rejected').length;
   const triesLeft = MAX_CLAIM_TRIES - rejected;
+  const lostPost = it.kind === 'lost';
   const question = it.verification_question?.trim() || null;
-  const qLabel = question ?? t('Një detaj që e di vetëm pronari');
+  const qLabel = question ?? (lostPost ? t('Një detaj që e sheh vetëm kush e ka sendin') : t('Një detaj që e di vetëm pronari'));
+  const placeLabel = lostPost ? t('Ku e gjeti') : t('Ku e humbi');
+  const timeLabel = lostPost ? t('Kur e gjeti') : t('Kur e humbi');
 
   if (it.status === 'returned') return null;
 
@@ -140,8 +155,12 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
     if (latest?.status === 'pending') {
       return (
         <Card tone="neutral" icon={<KeyRound size={18} color={colors.primary} />} title={t('{name} dërgoi përgjigjet', { name: other })} sub={timeAgo(latest.created_at)}>
-          <Answers claim={latest} qLabel={qLabel} />
-          <Text style={styles.hint}>{t('Krahasoji me sendin dhe me vendin e kohën ku e gjete. Nëse nuk përputhen, {name} mund të provojë sërish.', { name: other })}</Text>
+          <Answers claim={latest} labels={[qLabel, placeLabel, timeLabel]} />
+          <Text style={styles.hint}>
+            {lostPost
+              ? t('Krahasoji me sendin tënd dhe me vendin e kohën ku e humbe. Nëse nuk përputhen, {name} mund të provojë sërish.', { name: other })
+              : t('Krahasoji me sendin dhe me vendin e kohën ku e gjete. Nëse nuk përputhen, {name} mund të provojë sërish.', { name: other })}
+          </Text>
           <View style={styles.actions}>
             <Button
               small
@@ -158,9 +177,9 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
               loading={busy}
               onPress={() =>
                 confirm(
-                  t('Konfirmo që {name} është pronari?', { name: other }),
+                  lostPost ? t('Konfirmo që {name} e ka sendin tënd?', { name: other }) : t('Konfirmo që {name} është pronari?', { name: other }),
                   t('Biseda hapet dhe përgjigjet e tjera për këtë send mbyllen.'),
-                  () => run(() => decideClaim(latest.id, true), t('Pronari u konfirmua')),
+                  () => run(() => decideClaim(latest.id, true), lostPost ? t('U konfirmua, biseda u hap') : t('Pronari u konfirmua')),
                   t('Po, konfirmo'),
                   false,
                 )
@@ -175,7 +194,11 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
         tone="neutral"
         icon={<Clock size={18} color={colors.muted} />}
         title={latest?.status === 'rejected' ? t('E refuzove përgjigjen e {name}', { name: other }) : t('Pret përgjigjet e {name}', { name: other })}
-        sub={t('{name} duhet të tregojë: {q}, ku dhe kur e humbi. Pastaj ti vendos.', { name: other, q: question ? t('përgjigjen e pyetjes tënde') : t('një detaj të sendit') })}
+        sub={
+          lostPost
+            ? t('{name} duhet të tregojë: {q}, ku dhe kur e gjeti. Pastaj ti vendos.', { name: other, q: question ? t('përgjigjen e pyetjes tënde') : t('një detaj të sendit') })
+            : t('{name} duhet të tregojë: {q}, ku dhe kur e humbi. Pastaj ti vendos.', { name: other, q: question ? t('përgjigjen e pyetjes tënde') : t('një detaj të sendit') })
+        }
       />
     );
   }
@@ -188,7 +211,7 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
         icon={<Clock size={18} color={colors.primary} />}
         title={t('Përgjigjet u dërguan')}
         sub={t('Pret që {name} t’i krahasojë · {time}', { name: other, time: timeAgo(latest.created_at) })}>
-        <Answers claim={latest} qLabel={qLabel} />
+        <Answers claim={latest} labels={[qLabel, placeLabel, timeLabel]} />
         <View style={styles.actions}>
           <Pressable onPress={() => run(() => withdrawClaim(latest.id))} style={(st: Hover) => [styles.link, st.hovered && { opacity: 0.7 }]} disabled={busy}>
             <Text style={styles.linkText}>{t('Tërhiqi përgjigjet')}</Text>
@@ -207,15 +230,32 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
     <Card
       tone={wasRejected ? 'bad' : 'neutral'}
       icon={wasRejected ? <RotateCcw size={18} color={colors.lost} /> : <KeyRound size={18} color={colors.primary} />}
-      title={wasRejected ? t('{name} tha që përgjigjet nuk përputhen', { name: other }) : t('Dëshmo që sendi është i yti')}
+      title={wasRejected ? t('{name} tha që përgjigjet nuk përputhen', { name: other }) : lostPost ? t('Trego që e ke gjetur sendin') : t('Dëshmo që sendi është i yti')}
       sub={
         wasRejected
           ? t('Provo sërish. Të kanë mbetur {n} prova.', { n: triesLeft })
           : t('Përgjigju 3 pyetjeve. Biseda me {name} hapet kur t’i konfirmojë.', { name: other })
       }>
-      <Field n={1} label={qLabel} help={question ? undefined : t('P.sh. ngjyra, një shenjë, çfarë ka brenda.')} value={answer} onChange={setAnswer} multiline max={500} />
-      <Field n={2} label={t('Ku e humbe?')} placeholder={t('P.sh. te parku i qytetit, afër stolave')} value={where} onChange={setWhere} max={200} />
-      <Field n={3} label={t('Kur e humbe?')} placeholder={t('P.sh. të shtunën pasdite')} value={when} onChange={setWhen} max={200} />
+      <Field
+        n={1}
+        label={qLabel}
+        help={question ? undefined : lostPost ? t('P.sh. një shenjë, një gërvishtje, çfarë ka brenda. Jo atë që shkruan në postim.') : t('P.sh. ngjyra, një shenjë, çfarë ka brenda.')}
+        value={answer}
+        onChange={setAnswer}
+        multiline
+        max={500}
+      />
+      {lostPost ? (
+        <>
+          <Field n={2} label={t('Ku e gjete?')} placeholder={t('P.sh. në autobusin 4, në ndenjëset e pasme')} value={where} onChange={setWhere} max={200} />
+          <Field n={3} label={t('Kur e gjete?')} placeholder={t('P.sh. sot në mëngjes')} value={when} onChange={setWhen} max={200} />
+        </>
+      ) : (
+        <>
+          <Field n={2} label={t('Ku e humbe?')} placeholder={t('P.sh. te parku i qytetit, afër stolave')} value={where} onChange={setWhere} max={200} />
+          <Field n={3} label={t('Kur e humbe?')} placeholder={t('P.sh. të shtunën pasdite')} value={when} onChange={setWhen} max={200} />
+        </>
+      )}
       <View style={styles.footer}>
         <Text style={styles.hint}>
           {t('Vetëm {name} i sheh përgjigjet.', { name: other })} {t('Prova {n} nga {max}', { n: rejected + 1, max: MAX_CLAIM_TRIES })}
@@ -240,12 +280,11 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
   );
 }
 
-function Answers({ claim, qLabel }: { claim: Claim; qLabel: string }) {
-  const t = useT();
+function Answers({ claim, labels }: { claim: Claim; labels: [string, string, string] }) {
   const rows: [string, string | null][] = [
-    [qLabel, claim.answer],
-    [t('Ku e humbi'), claim.answer_where],
-    [t('Kur e humbi'), claim.answer_when],
+    [labels[0], claim.answer],
+    [labels[1], claim.answer_where],
+    [labels[2], claim.answer_when],
   ];
   return (
     <View style={styles.answers}>

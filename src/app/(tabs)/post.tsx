@@ -80,7 +80,7 @@ export default function PostScreen() {
         happened_at: whenToDate(when).toISOString(),
         description: description.trim(),
         current_holder: found ? holder : null,
-        verification_question: found && question.trim() ? question.trim() : null,
+        verification_question: question.trim() || null,
         hide_personal_details: found ? hidePersonal : false,
       });
       reset();
@@ -160,6 +160,18 @@ export default function PostScreen() {
             />
             <WhenPicker label={found ? t('Kur e ke gjetur?') : t('Kur e ke humbur?')} value={when} onChange={setWhen} />
           </FormSection>
+
+          {!found && (
+            <FormSection title={t('Për gjetësin')} note={t('Kjo të mbron nga mashtrimet.')}>
+              <Field
+                label={t('Pyetje verifikimi')}
+                hint={t('Diçka që e di vetëm kush e ka sendin në dorë. Mos e shkruaj përgjigjen në përshkrim.')}
+                placeholder={t('p.sh. Çfarë shkruan në pjesën e pasme?')}
+                value={question}
+                onChangeText={setQuestion}
+              />
+            </FormSection>
+          )}
 
           {found && (
             <FormSection title={t('Për pronarin')} note={t('Këto e mbrojnë pronarin dhe ty.')}>

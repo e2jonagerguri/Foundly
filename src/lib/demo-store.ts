@@ -72,9 +72,11 @@ const supportRequests: SupportRequest[] = [
   },
 ];
 
-const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: 'u-liridona', answer: 'Brenda kutisë shkruan “Optika Vision, Pejë”.', answer_where: 'Te sheshi Skënderbeu, afër shatërvanit', answer_when: 'Dje pasdite, rreth orës 17', status: 'pending', decided_at: null, created_at: ago(8) }];
+const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: 'u-liridona', answer: 'Brenda kutisë shkruan “Optika Vision, Pejë”.', answer_where: 'Te sheshi Skënderbeu, afër shatërvanit', answer_when: 'Dje pasdite, rreth orës 17', status: 'pending', decided_at: null, created_at: ago(8) },
+  { id: 2, item_id: 1, conversation_id: 2, claimant_id: 'u-dren', answer: 'Brenda ka një foto të vogël dhe një biletë kinemaje.', answer_where: 'Afër Grand Hotelit, në trotuar', answer_when: 'Dje në mbrëmje, rreth orës 20', status: 'pending', decided_at: null, created_at: ago(14) },
+];
 
-export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 2 };
+export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 3 };
 
 const listeners = new Set<() => void>();
 export function subscribe(fn: () => void) {

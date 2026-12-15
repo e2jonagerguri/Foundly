@@ -247,7 +247,7 @@ export async function deleteMyAccount(id: string): Promise<void> {
 // ---------- Claim with verification ----------
 export const MAX_CLAIM_TRIES = 3;
 const missingClaims = (msg: string) => /claims|submit_claim|decide_claim/.test(msg);
-const CLAIMS_SQL = 'Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql dhe 20261215070000_claim_steps.sql në Supabase.';
+const CLAIMS_SQL = 'Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql, 20261215070000_claim_steps.sql dhe 20261215080000_claim_lost.sql në Supabase.';
 
 export type ClaimAnswers = { answer: string; where: string; when: string };
 
@@ -260,14 +260,17 @@ export async function chatClaims(conversationId: number): Promise<Claim[]> {
   return (data ?? []) as Claim[];
 }
 
-/** The person who lost the item sends three separate answers: the finder's question, where and when. */
+/**
+ * The person who opened the chat sends three separate answers; the post's owner decides.
+ * Found post: the finder's question, where and when they lost it. Lost post: the owner's question, where and when they found it.
+ */
 export async function submitClaim(conversationId: number, me: string, input: ClaimAnswers): Promise<void> {
   const answer = input.answer.trim();
   const where = input.where.trim();
   const when = input.when.trim();
-  if (answer.length < 2) throw new Error(t('Përgjigju pyetjes së gjetësit'));
-  if (where.length < 2) throw new Error(t('Shkruaj ku e humbe'));
-  if (when.length < 2) throw new Error(t('Shkruaj kur e humbe'));
+  if (answer.length < 2) throw new Error(t('Përgjigju pyetjes së parë'));
+  if (where.length < 2) throw new Error(t('Shkruaj vendin'));
+  if (when.length < 2) throw new Error(t('Shkruaj kohën'));
   if (!supabase) {
     const conv = demo.conversations.find((c) => c.id === conversationId);
     if (!conv) throw new Error(t('Biseda nuk u gjet'));
@@ -278,7 +281,8 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
     setTimeout(() => {
       const c = demo.claims.find((x) => x.id === id);
       if (c?.status === 'pending') {
-        c.status = /e kuqe|red/i.test(c.answer) ? 'accepted' : 'rejected';
+        const kind = demo.items.find((i) => i.id === c.item_id)?.kind;
+        c.status = kind === 'lost' || /e kuqe|red/i.test(c.answer) ? 'accepted' : 'rejected';
         c.decided_at = new Date().toISOString();
         emit();
       }
@@ -290,9 +294,9 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
   fail(error);
 }
 
-/** A chat about a FOUND item stays closed until the finder accepts the answers in it. */
+/** Every chat stays closed until the post's owner accepts the answers in it. */
 export function chatLocked(kind: string | null | undefined, claims: Claim[] | null | undefined): boolean {
-  return kind === 'found' && !(claims ?? []).some((c) => c.status === 'accepted');
+  return !!kind && !(claims ?? []).some((c) => c.status === 'accepted');
 }
 
 export async function decideClaim(claimId: number, accept: boolean): Promise<void> {
@@ -629,7 +633,7 @@ export async function sendMessage(conversationId: number, me: string, body: stri
   if (!supabase) {
     const conv = demo.conversations.find((x) => x.id === conversationId);
     const it = conv && demo.items.find((i) => i.id === conv.item_id);
-    if (chatLocked(it?.kind, demo.claims.filter((x) => x.conversation_id === conversationId))) throw new Error(t('Biseda hapet pasi gjetësi i konfirmon përgjigjet'));
+    if (chatLocked(it?.kind, demo.claims.filter((x) => x.conversation_id === conversationId))) throw new Error(t('Biseda hapet pasi të konfirmohen përgjigjet'));
     const m: Message = { id: demo.nextMessageId++, conversation_id: conversationId, sender_id: me, body: text, created_at: nowIso() };
     demo.messages.push(m);
     const c = demo.conversations.find((x) => x.id === conversationId);
