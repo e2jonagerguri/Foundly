@@ -82,13 +82,15 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
     }, conversationId);
   }, [conversationId, me]);
 
+  const claim = useClaimState(convo.data ?? null);
   const all = mergeById(msgs.data ?? [], live.filter((m) => m.conversation_id === conversationId));
   const count = all.length;
 
   const lastFromOther = [...all].reverse().find((m) => m.sender_id !== me)?.id;
   // Read only when the chat is actually on screen (not in a background tab).
+  const claimKey = claim.claims.map((x) => `${x.id}${x.status}`).join();
   useEffect(() => {
-    if (!me || !count) return;
+    if (!me) return;
     const read = () => {
       if (Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       markRead(conversationId, me).catch(() => {});
@@ -97,7 +99,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.addEventListener('visibilitychange', read);
     return () => document.removeEventListener('visibilitychange', read);
-  }, [conversationId, me, count]);
+  }, [conversationId, me, count, claimKey]);
 
   // a new message from them ends "po shkruan…" (adjusting state while rendering, React's pattern for this)
   const [seenLast, setSeenLast] = useState(lastFromOther);
@@ -132,7 +134,6 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   }
 
   const c = convo.data;
-  const claim = useClaimState(c ?? null);
   if (convo.loading || msgs.loading || !claim.ready) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!c) {
     return (
@@ -296,34 +297,13 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
 
 /** Ready questions to open a chat, by who is writing and whether the post is a lost or a found item. */
 export function starterQuestions(iAmOwner: boolean, kind: 'lost' | 'found' | null): string[] {
-  if (!iAmOwner && kind === 'found') {
-    // I lost something and write to the person who found it
-    return [
-      t('Përshëndetje! Mendoj se ky send është i imi.'),
-      t('Mund të të them një detaj që e di vetëm pronari.'),
-      t('A është ende te ti, apo e ke dorëzuar diku?'),
-      t('Kur dhe ku mund të takohemi për ta marrë?'),
-    ];
-  }
-  if (!iAmOwner && kind === 'lost') {
-    // I found something and write to the person who lost it
-    return [
-      t('Përshëndetje! Mendoj se e kam gjetur sendin tënd.'),
-      t('Mund ta përshkruash pak që të sigurohem që është i yti?'),
-      t('Ku e humbe saktësisht, dhe kur?'),
-      t('Ku të takohemi? Mund ta lë edhe te policia.'),
-    ];
-  }
-  if (iAmOwner && kind === 'found') {
-    // I found it and someone says it is theirs
-    return [
-      t('Më trego një detaj që e di vetëm pronari.'),
-      t('Ku dhe kur e humbe?'),
-      t('Mund të takohemi në një vend publik, p.sh. në qendër.'),
-    ];
-  }
-  // I lost it and someone says they found it
-  return [t('Faleminderit shumë që më shkrove!'), t('Ku e gjete saktësisht?'), t('Kur dhe ku mund të takohemi?')];
+  // The answers are already confirmed when the chat opens, so these are about meeting.
+  const gettingItBack = (kind === 'found' && !iAmOwner) || (kind === 'lost' && iAmOwner);
+  return [
+    gettingItBack ? t('Faleminderit shumë! Kur mund të takohemi?') : t('Përshëndetje! Kur të përshtatet ta marrësh?'),
+    t('Takohemi në një vend publik në qendër?'),
+    t('Mund ta lëmë edhe te stacioni i policisë.'),
+  ];
 }
 
 /** 1–3 emojis and nothing else: shown large, like WhatsApp. */

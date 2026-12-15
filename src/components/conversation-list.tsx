@@ -28,7 +28,19 @@ export function ConversationList({
       {items.map((c, i) => {
         const on = selected === c.id;
         const unread = c.unread > 0;
-        const preview = c.last_body ? cleanText(c.last_body) : t('Ende pa mesazhe');
+        const claimText =
+          c.claim_status === 'pending'
+            ? c.i_am_owner
+              ? t('Dërgoi përgjigjet, shiko dhe vendos')
+              : t('Përgjigjet presin konfirmim')
+            : c.claim_status === 'rejected'
+              ? c.i_am_owner
+                ? t('I refuzove përgjigjet')
+                : t('Përgjigjet nuk përputhen, provo sërish')
+              : c.claim_status === 'accepted' && !c.last_body
+                ? t('U konfirmua, caktoni takimin')
+                : null;
+        const preview = claimText ?? (c.last_body ? cleanText(c.last_body) : t('Ende pa mesazhe'));
         return (
           <Pressable
             key={c.id}
@@ -50,7 +62,7 @@ export function ConversationList({
                 {c.item_title}
               </Text>
               <View style={styles.top}>
-                {c.last_sender === me && c.last_body && <Ticks state={tickState(c.last_at, c)} size={15} />}
+                {!claimText && c.last_sender === me && c.last_body && <Ticks state={tickState(c.last_at, c)} size={15} />}
                 <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
                   {preview}
                 </Text>

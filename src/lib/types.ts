@@ -84,6 +84,8 @@ export type ConversationSummary = {
   other_read_at: string;
   /** when the other person's app last received this chat (for "Dorëzuar") */
   other_delivered_at: string;
+  /** state of the latest answers sent in this chat (null: none yet) */
+  claim_status?: 'pending' | 'accepted' | 'rejected' | null;
 };
 
 export type Message = {
@@ -120,6 +122,8 @@ export type SupportRequest = {
   user?: { full_name: string } | null;
 };
 
+export type ClaimPart = 'answer' | 'where' | 'when';
+
 export type Claim = {
   id: number;
   item_id: number;
@@ -131,6 +135,10 @@ export type Claim = {
   answer_where: string | null;
   /** when they lost it */
   answer_when: string | null;
+  /** when rejected: which answers didn't match ('answer' | 'where' | 'when') */
+  wrong_parts?: ClaimPart[] | null;
+  /** when rejected: the owner's short note */
+  reject_note?: string | null;
   status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
   decided_at: string | null;
   created_at: string;

@@ -2,7 +2,7 @@ import { demo, emit } from './demo-store';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
 import { supabase } from './supabase';
-import type { AdminStats, AdminUser, AdminUserInput, Claim, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
+import type { AdminStats, AdminUser, AdminUserInput, Claim, ClaimPart, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 import { t } from './i18n';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
@@ -247,7 +247,7 @@ export async function deleteMyAccount(id: string): Promise<void> {
 // ---------- Claim with verification ----------
 export const MAX_CLAIM_TRIES = 3;
 const missingClaims = (msg: string) => /claims|submit_claim|decide_claim/.test(msg);
-const CLAIMS_SQL = 'Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql, 20261215070000_claim_steps.sql dhe 20261215080000_claim_lost.sql në Supabase.';
+const CLAIMS_SQL = 'Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql, 20261215070000_claim_steps.sql, 20261215080000_claim_lost.sql dhe 20261215090000_claim_inbox.sql në Supabase.';
 
 export type ClaimAnswers = { answer: string; where: string; when: string };
 
@@ -276,6 +276,7 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
     if (!conv) throw new Error(t('Biseda nuk u gjet'));
     const id = demo.nextClaimId++;
     demo.claims.push({ id, item_id: conv.item_id, conversation_id: conversationId, claimant_id: me, answer, answer_where: where, answer_when: when, status: 'pending', decided_at: null, created_at: new Date().toISOString() });
+    conv.last_message_at = conv.b_read_at = nowIso();
     emit();
     // demo: the finder answers after a moment, so the whole flow can be seen
     setTimeout(() => {
@@ -284,6 +285,11 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
         const kind = demo.items.find((i) => i.id === c.item_id)?.kind;
         c.status = kind === 'lost' || /e kuqe|red/i.test(c.answer) ? 'accepted' : 'rejected';
         c.decided_at = new Date().toISOString();
+        if (c.status === 'rejected') {
+          c.wrong_parts = ['answer'];
+          c.reject_note = 'Ngjyra nuk është ajo.';
+        }
+        conv.last_message_at = c.decided_at;
         emit();
       }
     }, 4000);
@@ -299,6 +305,12 @@ export function chatLocked(kind: string | null | undefined, claims: Claim[] | nu
   return !!kind && !(claims ?? []).some((c) => c.status === 'accepted');
 }
 
+function demoDecided(c: Claim) {
+  const conv = demo.conversations.find((x) => x.id === c.conversation_id);
+  if (conv) conv.last_message_at = conv.a_read_at = nowIso();
+}
+
+/** The post's owner accepts the answers: the chat opens. */
 export async function decideClaim(claimId: number, accept: boolean): Promise<void> {
   if (!supabase) {
     const c = demo.claims.find((x) => x.id === claimId);
@@ -306,11 +318,33 @@ export async function decideClaim(claimId: number, accept: boolean): Promise<voi
       c.status = accept ? 'accepted' : 'rejected';
       c.decided_at = new Date().toISOString();
       if (accept) demo.claims.forEach((o) => o.item_id === c.item_id && o.status === 'pending' && o.id !== c.id && (o.status = 'rejected'));
+      demoDecided(c);
     }
     emit();
     return;
   }
   const { error } = await supabase.rpc('decide_claim', { claim: claimId, accept });
+  fail(error);
+}
+
+/** The answers don't match: which ones, and an optional short note for the sender. */
+export async function rejectClaim(claimId: number, parts: ClaimPart[], note: string): Promise<void> {
+  const clean = note.trim();
+  if (clean.length > 200) throw new Error(t('Shënimi është shumë i gjatë'));
+  if (!supabase) {
+    const c = demo.claims.find((x) => x.id === claimId);
+    if (c) {
+      c.status = 'rejected';
+      c.decided_at = new Date().toISOString();
+      c.wrong_parts = parts;
+      c.reject_note = clean || null;
+      demoDecided(c);
+    }
+    emit();
+    return;
+  }
+  const { error } = await supabase.rpc('reject_claim', { claim: claimId, parts, note: clean || null });
+  if (error && /reject_claim/.test(error.message)) throw new Error(t(CLAIMS_SQL));
   fail(error);
 }
 
@@ -325,13 +359,13 @@ export async function withdrawClaim(claimId: number): Promise<void> {
   fail(error);
 }
 
-/** Live: an answer arrives or is decided in this chat. */
-export function watchClaims(conversationId: number, onChange: () => void): () => void {
+/** Live: answers arrive or are decided in this chat (or in any of my chats, with null). */
+export function watchClaims(conversationId: number | null, onChange: () => void): () => void {
   if (!supabase) return () => {};
   const client = supabase;
   const channel = client
-    .channel(`claims-${conversationId}-${Math.random().toString(36).slice(2)}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'claims', filter: `conversation_id=eq.${conversationId}` }, () => onChange())
+    .channel(`claims-${conversationId ?? 'all'}-${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'claims', ...(conversationId ? { filter: `conversation_id=eq.${conversationId}` } : {}) }, () => onChange())
     .subscribe();
   return () => {
     client.removeChannel(channel);
@@ -560,6 +594,9 @@ function demoSummary(c: (typeof demo.conversations)[number], me: string): Conver
   const msgs = demo.messages.filter((m) => m.conversation_id === c.id);
   const last = msgs[msgs.length - 1];
   const readAt = c.user_a === me ? c.a_read_at : c.b_read_at;
+  const claim = demo.claims.filter((x) => x.conversation_id === c.id && x.status !== 'withdrawn').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const owner = c.user_a === me;
+  const claimNew = !!claim && (owner ? claim.status === 'pending' && claim.created_at > readAt : claim.status !== 'pending' && (claim.decided_at ?? '') > readAt);
   return {
     id: c.id,
     item_id: c.item_id,
@@ -571,7 +608,8 @@ function demoSummary(c: (typeof demo.conversations)[number], me: string): Conver
     last_body: last?.body ?? null,
     last_sender: last?.sender_id ?? null,
     last_at: c.last_message_at,
-    unread: msgs.filter((m) => m.sender_id !== me && m.created_at > readAt).length,
+    unread: msgs.filter((m) => m.sender_id !== me && m.created_at > readAt).length + (claimNew ? 1 : 0),
+    claim_status: (claim?.status as ConversationSummary['claim_status']) ?? null,
     other_read_at: c.user_a === me ? c.b_read_at : c.a_read_at,
     other_delivered_at: c.user_a === me ? c.b_delivered_at : c.a_delivered_at,
   };
@@ -583,7 +621,7 @@ export async function listConversations(me: string): Promise<ConversationSummary
     return demo.conversations
       .filter((c) => c.user_a === me || c.user_b === me)
       .map((c) => demoSummary(c, me))
-      .filter((c) => c.last_body !== null || !c.i_am_owner)
+      .filter((c) => c.last_body !== null || !!c.claim_status || !c.i_am_owner)
       .sort((a, b) => b.last_at.localeCompare(a.last_at));
   }
   const { data, error } = await supabase.rpc('my_conversations');
@@ -657,8 +695,14 @@ export async function markRead(conversationId: number, me: string): Promise<void
     const c = demo.conversations.find((x) => x.id === conversationId);
     if (!c) return;
     const before = c.user_a === me ? c.a_read_at : c.b_read_at;
-    const last = demo.messages.filter((m) => m.conversation_id === conversationId).pop();
-    if (!last || last.created_at <= before) return; // nothing new: no re-render loop
+    const lastMsg = demo.messages.filter((m) => m.conversation_id === conversationId).pop()?.created_at ?? '';
+    const lastClaim = demo.claims
+      .filter((x) => x.conversation_id === conversationId)
+      .map((x) => (x.decided_at && x.decided_at > x.created_at ? x.decided_at : x.created_at))
+      .sort()
+      .pop() ?? '';
+    const last = lastMsg > lastClaim ? lastMsg : lastClaim;
+    if (!last || last <= before) return; // nothing new: no re-render loop
     if (c.user_a === me) c.a_read_at = c.a_delivered_at = nowIso();
     else c.b_read_at = c.b_delivered_at = nowIso();
     emit();

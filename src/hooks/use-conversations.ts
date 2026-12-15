@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 import { useQuery } from '@/hooks/use-query';
-import { listConversations, markDelivered, onChatChange, watchMessages } from '@/lib/api';
+import { listConversations, markDelivered, onChatChange, watchClaims, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
-/** The signed-in user's chats, refreshed when a new message arrives, plus the total unread count. */
+/** The signed-in user's chats, refreshed when a new message or answers arrive, plus the total unread count. */
 export function useConversations() {
   const { profile } = useAuth();
   const me = profile?.id ?? null;
@@ -18,8 +18,11 @@ export function useConversations() {
     if (!me) return;
     const stopLive = watchMessages(() => reload.current());
     const stopLocal = onChatChange(() => reload.current());
+    // answers sent or decided also change the list (row-level security limits it to my chats)
+    const stopClaims = watchClaims(null, () => reload.current());
     return () => {
       stopLive();
+      stopClaims();
       stopLocal();
     };
   }, [me]);
