@@ -81,7 +81,7 @@ export const ACCENTS: Record<string, { label: string; light: AccentSet; dark: Ac
   olive: {
     label: 'Ulli',
     light: { primary: '#5B6A2E', primaryHover: '#4D5A27', primaryLight: '#F3F4EC', primaryTint: '#E9ECDD', bubbleMine: '#E6EAD8', onPrimary: '#FFFFFF', rgb: '91,106,46' },
-    dark: { primary: '#B3C07D', primaryHover: '#C0CB8F', primaryLight: '#22251B', primaryTint: '#2D3222', bubbleMine: '#2A2E20', onPrimary: '#14170B', rgb: '179,192,125' },
+    dark: { primary: '#AAB18E', primaryHover: '#B7BD9E', primaryLight: '#22241E', primaryTint: '#2C2F26', bubbleMine: '#292C23', onPrimary: '#15170F', rgb: '170,177,142' },
   },
   rose: {
     label: 'Rozë',
