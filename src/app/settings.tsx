@@ -396,7 +396,6 @@ function LanguageSection({ prefs: p }: { prefs: Prefs }) {
           );
         })}
       </View>
-      {p.lang === 'en' && <Text style={styles.notice}>{t('Anglishtja është ende në përgatitje: disa faqe mbeten në shqip.')}</Text>}
     </Card>
   );
 }
