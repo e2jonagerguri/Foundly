@@ -755,4 +755,9 @@ export const EN_CLAIM: Record<string, string> = {
   "Çfarë gjete?": "What did you find?",
   "Çfarë humbe?": "What did you lose?",
   "Zgjidh llojin e sendit. Një prekje mjafton.": "Pick the kind of item. One tap is enough.",
+  "Shkarko të dhënat e mia": "Download my data",
+  "Një skedar me gjithçka që Foundly ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.": "A file with everything Foundly keeps about you: your account, posts, chats and requests.",
+  "Shkarko": "Download",
+  "Skedari u shkarkua": "File downloaded",
+  "Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.": "Documents don't get photos, so names and personal numbers are never shown. Just write the type of document, e.g. “ID card”.",
 };

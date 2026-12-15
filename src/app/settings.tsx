@@ -1,6 +1,6 @@
 import { LegalLinks } from '@/components/legal-page';
 import { Redirect, router } from 'expo-router';
-import { Check, Eye, EyeOff, Globe, KeyRound, Lock, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Check, Download, Eye, EyeOff, Globe, KeyRound, Lock, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { Field } from '@/components/form';
 import { BackButton } from '@/components/screen';
 import { UserTopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
-import { changeEmail, changePassword, deleteMyAccount, myEmail, requestPasswordReset, updateMyProfile } from '@/lib/api';
+import { changeEmail, changePassword, deleteMyAccount, downloadMyData, myEmail, requestPasswordReset, updateMyProfile } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { monthYear } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -246,6 +246,7 @@ function AccountSection() {
 
 function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
   const t = useT();
+  const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -340,6 +341,33 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
           <Text style={styles.muted}>{t('Del nga çdo telefon dhe kompjuter ku je i kyçur, edhe nga ky.')}</Text>
         </View>
         <Button small variant="secondary" label={t('Dil kudo')} onPress={onSignOutAll} />
+      </View>
+      <View style={styles.divider} />
+      <View style={styles.line}>
+        <View style={styles.lineIcon}>
+          <Download size={18} color={colors.text} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.lineTitle}>{t('Shkarko të dhënat e mia')}</Text>
+          <Text style={styles.muted}>{t('Një skedar me gjithçka që Foundly ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.')}</Text>
+        </View>
+        <Button
+          small
+          variant="secondary"
+          label={t('Shkarko')}
+          loading={exporting}
+          onPress={async () => {
+            setExporting(true);
+            try {
+              await downloadMyData();
+              notify(t('Skedari u shkarkua'), undefined, 'success');
+            } catch (e) {
+              notify(t('Veprimi dështoi'), (e as Error).message, 'error');
+            } finally {
+              setExporting(false);
+            }
+          }}
+        />
       </View>
     </Card>
   );

@@ -25,3 +25,12 @@ export const supabase: SupabaseClient | null =
     : null;
 
 export const isDemo = supabase === null;
+
+// A password can be set without the old one only when the page was opened from the email's reset link,
+// not just because someone is signed in (an unattended laptop must not be enough).
+const startUrl = Platform.OS === 'web' && typeof window !== 'undefined' && window.location ? `${window.location.hash} ${window.location.search}` : '';
+let recovery = /type=recovery/.test(startUrl);
+supabase?.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') recovery = true;
+});
+export const cameFromRecoveryLink = () => recovery;

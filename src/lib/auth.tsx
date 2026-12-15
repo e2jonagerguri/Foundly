@@ -5,6 +5,7 @@ import { supabase } from './supabase';
 import type { Profile } from './types';
 import { t } from './i18n';
 import { friendly, setAdminNow } from './errors';
+import { TERMS_VERSION } from './legal';
 
 type AuthContextValue = {
   ready: boolean;
@@ -40,8 +41,14 @@ function demoProfileFromUrl(): Profile | null {
 
 async function loadProfile(userId: string): Promise<Profile | null> {
   if (!supabase) return null;
-  const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
-  return (data as Profile | null) ?? null;
+  // my_profile(): your own full row (others' role/block status are not readable)
+  const { data, error } = await supabase.rpc('my_profile');
+  if (error) {
+    // before the 20261215120000_security.sql migration: the old direct read still works
+    const old = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+    return (old.data as Profile | null) ?? null;
+  }
+  return ((data as Profile[] | null)?.[0] as Profile | undefined) ?? null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -94,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: fullName.trim(), city } },
+        options: { data: { full_name: fullName.trim(), city, terms_version: TERMS_VERSION } },
       });
       return error ? translate(error.message) : null;
     },

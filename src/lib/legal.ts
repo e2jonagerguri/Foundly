@@ -8,6 +8,8 @@ export type LegalBlock = { h: string; p?: string[]; list?: string[] };
 export type LegalDoc = { title: string; intro: string; blocks: LegalBlock[] };
 
 export const LEGAL_UPDATED = { sq: '15 dhjetor 2026', en: '15 December 2026' };
+/** Saved with each account when the person accepts the terms at sign-up. Change it when the texts change. */
+export const TERMS_VERSION = '2026-12-15';
 /** Who is responsible for Foundly and the data (the "controller"). */
 export const OPERATOR = 'Foundly';
 /** Optional contact email; when null, the pages point to in-app support only. */
@@ -37,7 +39,7 @@ const TERMS_SQ: LegalDoc = {
       h: 'Çfarë mund të postosh',
       list: [
         'Vetëm sende që i ke humbur ose gjetur vërtet.',
-        'Foto që i ke bërë vetë. Mbulo emrin, fotografinë dhe numrat personalë para se të fotografosh një dokument.',
+        'Foto që i ke bërë vetë. Për dokumente (letërnjoftim, pasaportë, patentë) nuk lejohen foto: shkruaj vetëm llojin e dokumentit.',
         'Mos e shkruaj në postim përgjigjen e pyetjes së verifikimit.',
         'Foundly nuk është për shitje, reklama ose kafshë për birësim.',
       ],
@@ -116,7 +118,7 @@ const TERMS_EN: LegalDoc = {
       h: 'What you can post',
       list: [
         'Only items you have really lost or found.',
-        'Photos you took yourself. Cover the name, photo and personal numbers before photographing a document.',
+        'Photos you took yourself. Documents (ID card, passport, licence) can’t have photos: just write the type of document.',
         'Don’t write the answer to the verification question in the post.',
         'Foundly is not for selling, advertising or animals for adoption.',
       ],
@@ -185,6 +187,7 @@ const PRIVACY_SQ: LegalDoc = {
         'Postimet: titulli, përshkrimi, kategoria, qyteti, vendi në hartë, data dhe ora, fotot dhe pyetja e verifikimit.',
         'Bisedat: mesazhet, kur u dorëzuan dhe u lexuan, si dhe përgjigjet e verifikimit.',
         'Raportimet dhe kërkesat për ndihmë që dërgon.',
+        'Kur i pranove këto kushte dhe këtë politikë, dhe cilin version.',
         'Të dhëna teknike: kur hyre për herë të fundit dhe adresa IP në regjistrat e ofruesve tanë.',
         'Në pajisjen tënde ruhen vetëm hyrja jote, pamja dhe gjuha që zgjodhe, dhe lista e takimit. Nuk përdorim cookies reklamash ose ndjekjeje.',
       ],
@@ -228,7 +231,7 @@ const PRIVACY_SQ: LegalDoc = {
     {
       h: 'Të drejtat e tua',
       list: [
-        'Të shohësh çfarë të dhënash kemi për ty dhe të marrësh një kopje.',
+        'Të shohësh çfarë të dhënash kemi për ty dhe të marrësh një kopje: Cilësimet → Siguria → “Shkarko të dhënat e mia”.',
         'T’i ndreqësh (Cilësimet → Llogaria).',
         'T’i fshish (Cilësimet → Zona e rrezikut).',
         'Të kundërshtosh ose të kërkosh kufizimin e përpunimit.',
@@ -272,6 +275,7 @@ const PRIVACY_EN: LegalDoc = {
         'Posts: title, description, category, city, place on the map, date and time, photos and the verification question.',
         'Chats: messages, when they were delivered and read, and verification answers.',
         'Reports and help requests you send.',
+        'When you accepted these terms and this policy, and which version.',
         'Technical data: when you last signed in, and your IP address in our providers’ logs.',
         'On your device we only keep your sign-in, the look and language you chose, and the meeting checklist. We use no advertising or tracking cookies.',
       ],
@@ -315,7 +319,7 @@ const PRIVACY_EN: LegalDoc = {
     {
       h: 'Your rights',
       list: [
-        'To see what data we have about you and get a copy.',
+        'To see what data we have about you and get a copy: Settings → Security → “Download my data”.',
         'To correct it (Settings → Account).',
         'To delete it (Settings → Danger zone).',
         'To object to or ask us to restrict processing.',

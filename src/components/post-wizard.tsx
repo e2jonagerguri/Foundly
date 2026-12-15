@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, CalendarDays, Check, ChevronDown, EyeOff, HandHeart, MapPin, SearchX } from 'lucide-react-native';
+import { ArrowLeft, CalendarDays, Check, ChevronDown, HandHeart, MapPin, SearchX } from 'lucide-react-native';
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, type PressableStateCallbackType } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Button } from '@/components/button';
 import { CategoryPicker } from '@/components/category-picker';
@@ -51,7 +51,6 @@ export function PostWizard() {
   const [description, setDescription] = useState('');
   const [question, setQuestion] = useState('');
   const [holder, setHolder] = useState<Holder>('finder');
-  const [hidePersonal, setHidePersonal] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -83,7 +82,7 @@ export function PostWizard() {
     setBusy(true);
     let paths: string[] = [];
     try {
-      paths = await uploadPhotos(profile.id, photos);
+      paths = await uploadPhotos(profile.id, category === 'dokumente' ? [] : photos);
       await createItem(profile.id, {
         photos: paths,
         kind,
@@ -97,7 +96,7 @@ export function PostWizard() {
         description: description.trim(),
         current_holder: found ? holder : null,
         verification_question: question.trim() || null,
-        hide_personal_details: found ? hidePersonal : false,
+        hide_personal_details: false,
       });
       reset();
       setSent(true);
@@ -231,11 +230,13 @@ export function PostWizard() {
               onChangeText={setTitle}
               maxLength={120}
             />
-            <PhotoPicker
-              value={photos}
-              onChange={setPhotos}
-              warning={found && category === 'dokumente' ? t('Para se ta fotografosh dokumentin, mbulo emrin, fotografinë e personit dhe numrat personalë.') : null}
-            />
+            {category === 'dokumente' ? (
+              <View style={styles.docNote}>
+                <Text style={styles.docNoteText}>{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
+              </View>
+            ) : (
+              <PhotoPicker value={photos} onChange={setPhotos} />
+            )}
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
             <Field
               label={t('Pyetje verifikimi')}
@@ -253,14 +254,6 @@ export function PostWizard() {
                     <Chip label={t('Te Policia')} selected={holder === 'police'} onPress={() => setHolder('police')} />
                     <Chip label={t('Te një biznes')} selected={holder === 'business'} onPress={() => setHolder('business')} />
                   </View>
-                </View>
-                <View style={styles.toggle}>
-                  <EyeOff size={20} color={colors.text} />
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.label}>{t('Fshih detajet personale')}</Text>
-                    <Text style={styles.optionalSub}>{t('Emri ose numri në dokument nuk shfaqen.')}</Text>
-                  </View>
-                  <Switch value={hidePersonal} onValueChange={setHidePersonal} trackColor={{ true: colors.primary, false: colors.track }} thumbColor={colors.card} accessibilityLabel={t('Fshih detajet personale')} />
                 </View>
               </>
             )}
@@ -354,6 +347,8 @@ const styles = StyleSheet.create({
   optionalSub: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: ink(0.04) },
   summaryText: { flex: 1, fontSize: 13.5, lineHeight: 19, fontFamily: font.regular, color: colors.textSoft },
+  docNote: { padding: 14, borderRadius: 12, backgroundColor: colors.primaryLight },
+  docNoteText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, backgroundColor: colors.card },
   footerRow: { flexDirection: 'row', gap: 10, flex: 1 },
   actions: { flexDirection: 'row', paddingTop: 4 },

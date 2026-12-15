@@ -1,7 +1,8 @@
-import { demo, emit } from './demo-store';
+import { DEMO_USER_ID, demo, emit } from './demo-store';
+import { Platform, Share } from 'react-native';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
-import { supabase } from './supabase';
+import { cameFromRecoveryLink, supabase } from './supabase';
 import type { AdminStats, AdminUser, AdminUserInput, Claim, ClaimPart, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 import { t } from './i18n';
 import { friendly, setupError } from './errors';
@@ -109,6 +110,46 @@ export async function reportItem(itemId: number, reporterId: string, reason: str
   fail(error);
 }
 
+// ---------- Your data (GDPR / Ligji 06/L-082) ----------
+/** Everything Foundly holds about the signed-in person, as one JSON document. */
+export async function exportMyData(): Promise<unknown> {
+  if (!supabase) {
+    const me = demo.profiles.find((p) => p.id === DEMO_USER_ID);
+    const mine = demo.conversations.filter((c) => c.user_a === me?.id || c.user_b === me?.id);
+    return {
+      exported_at: new Date().toISOString(),
+      account: me,
+      posts: demo.items.filter((i) => i.owner_id === me?.id),
+      chats: mine.map((c) => ({ conversation_id: c.id, post_id: c.item_id, messages: demo.messages.filter((m) => m.conversation_id === c.id) })),
+      verification_answers_sent: demo.claims.filter((x) => x.claimant_id === me?.id),
+      help_requests: demo.supportRequests.filter((r) => r.user_id === me?.id),
+    };
+  }
+  const { data, error } = await supabase.rpc('export_my_data');
+  if (error && /export_my_data/.test(error.message)) throw setupError(t('Mungon funksioni export_my_data. Ekzekuto migrimin 20261215110000_gdpr.sql në Supabase.'));
+  fail(error);
+  return data;
+}
+
+/** Saves the export as a file (web) or opens the share sheet (phone). */
+export async function downloadMyData(): Promise<void> {
+  const data = await exportMyData();
+  const text = JSON.stringify(data, null, 2);
+  const name = `foundly-te-dhenat-e-mia-${new Date().toISOString().slice(0, 10)}.json`;
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return;
+  }
+  await Share.share({ title: name, message: text });
+}
+
 // ---------- Admin ----------
 export async function setItemStatus(itemId: number, status: ItemStatus): Promise<void> {
   if (!supabase) {
@@ -203,7 +244,7 @@ export async function closeReportsForItem(itemId: number): Promise<void> {
 
 export async function listProfiles(): Promise<Profile[]> {
   if (!supabase) return [...demo.profiles];
-  const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = await supabase.rpc('admin_profiles');
   fail(error);
   return (data ?? []) as Profile[];
 }
@@ -429,7 +470,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
 export async function hasRecoverySession(): Promise<boolean> {
   if (!supabase) return true;
   const { data } = await supabase.auth.getSession();
-  return !!data.session;
+  return !!data.session && cameFromRecoveryLink();
 }
 
 export async function setNewPassword(password: string): Promise<void> {
@@ -811,7 +852,8 @@ export function typingChannel(conversationId: number, me: string, onTyping: Typi
     return { typing: () => {}, stop: () => set.delete(onTyping) };
   }
   const client = supabase;
-  const channel = client.channel(`typing:${conversationId}`, { config: { broadcast: { self: false } } });
+  // private: only the two people in the chat may listen or send (database rule on realtime.messages)
+  const channel = client.channel(`typing:${conversationId}`, { config: { private: true, broadcast: { self: false } } });
   channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
     const id = (payload as { user_id?: string })?.user_id;
     if (id && id !== me) onTyping(id);

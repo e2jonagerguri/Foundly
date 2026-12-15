@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, EyeOff } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
@@ -48,7 +48,6 @@ export function PostForm({ editing }: { editing?: Item }) {
   const where = useRef<LocationPickerHandle>(null);
   const [holder, setHolder] = useState<Holder>(e0?.current_holder ?? 'finder');
   const [question, setQuestion] = useState(e0?.verification_question ?? '');
-  const [hidePersonal, setHidePersonal] = useState(e0 ? e0.hide_personal_details : true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -74,7 +73,7 @@ export function PostForm({ editing }: { editing?: Item }) {
     let paths: string[] = [];
     const before = e0?.photos ?? [];
     try {
-      paths = await uploadPhotos(profile.id, photos);
+      paths = await uploadPhotos(profile.id, category === 'dokumente' ? [] : photos);
       const input = {
         photos: paths,
         title: title.trim(),
@@ -87,7 +86,7 @@ export function PostForm({ editing }: { editing?: Item }) {
         description: description.trim(),
         current_holder: found ? holder : null,
         verification_question: question.trim() || null,
-        hide_personal_details: found ? hidePersonal : false,
+        hide_personal_details: false,
       };
       if (e0) {
         await updateItem(e0.id, input, before.filter((p) => !paths.includes(p)));
@@ -164,15 +163,13 @@ export function PostForm({ editing }: { editing?: Item }) {
               onChangeText={setTitle}
             />
             <CategoryPicker value={category} onChange={setCategory} />
-            <PhotoPicker
-              value={photos}
-              onChange={setPhotos}
-              warning={
-                found && category === 'dokumente'
-                  ? t('Para se ta fotografosh dokumentin, mbulo emrin, fotografinë e personit dhe numrat personalë.')
-                  : null
-              }
-            />
+            {category === 'dokumente' ? (
+              <View style={styles.docNote}>
+                <Text style={styles.docNoteText}>{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
+              </View>
+            ) : (
+              <PhotoPicker value={photos} onChange={setPhotos} />
+            )}
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
           </FormSection>
         </View>
@@ -227,20 +224,6 @@ export function PostForm({ editing }: { editing?: Item }) {
                 value={question}
                 onChangeText={setQuestion}
               />
-              <View style={styles.toggle}>
-                <EyeOff size={20} color={colors.text} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.label}>{t('Fshih detajet personale')}</Text>
-                  <Text style={styles.help}>{t('Emri ose numri në dokument nuk shfaqen.')}</Text>
-                </View>
-                <Switch
-                  value={hidePersonal}
-                  onValueChange={setHidePersonal}
-                  trackColor={{ true: colors.primary, false: colors.track }}
-                  thumbColor={colors.card}
-                  accessibilityLabel={t('Fshih detajet personale')}
-                />
-              </View>
             </FormSection>
           )}
         </View>
@@ -279,6 +262,8 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   group: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  docNote: { padding: 14, borderRadius: 12, backgroundColor: colors.primaryLight },
+  docNoteText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',
