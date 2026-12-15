@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronRight, LayoutDashboard, LogOut, MapPin, MessageSquare, PackageSearch, Pencil, Plus, Settings, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Tabs } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
@@ -122,16 +122,7 @@ export default function ProfileScreen() {
     <View style={[styles.menu, wide && { width: 340 }]}>
       <MenuRow icon={MessageSquare} label={t('Mesazhet')} sub={t('Bisedat për sendet e tua')} badge={unread} onPress={() => router.push('/messages')} />
       <MenuRow icon={Settings} label={t('Cilësimet')} sub={t('Llogaria, fjalëkalimi, pamja dhe gjuha')} onPress={() => router.push('/settings')} />
-      {Platform.OS === 'web' && (
-        <MenuRow
-          icon={ShieldCheck}
-          label={t('Siguria dhe ndihma')}
-          sub={t('Si funksionon kontrolli dhe si të takohesh në mënyrë të sigurt')}
-          onPress={() => {
-            window.location.href = '/#siguria';
-          }}
-        />
-      )}
+      <MenuRow icon={ShieldCheck} label={t('Siguria dhe ndihma')} sub={t('Lista para takimit, numrat e emergjencës dhe ndihma nga ekipi')} onPress={() => router.push('/help')} />
       {profile.role === 'admin' && <MenuRow icon={LayoutDashboard} label={t('Paneli i adminit')} sub={t('Miratime, raportime dhe përdorues')} onPress={() => router.push('/admin')} />}
       <MenuRow icon={LogOut} label={t('Dil nga llogaria')} danger onPress={logout} />
     </View>

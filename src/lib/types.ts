@@ -106,3 +106,16 @@ export type ConversationRow = {
   b_delivered_at: string;
   last_message_at: string;
 };
+
+export type SupportTopic = 'post' | 'money' | 'account' | 'other';
+export type SupportRequest = {
+  id: number;
+  user_id: string;
+  topic: SupportTopic;
+  message: string;
+  status: 'open' | 'answered' | 'closed';
+  admin_reply: string | null;
+  answered_at: string | null;
+  created_at: string;
+  user?: { full_name: string } | null;
+};

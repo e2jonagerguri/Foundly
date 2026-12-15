@@ -2,7 +2,7 @@ import { demo, emit } from './demo-store';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
 import { supabase } from './supabase';
-import type { AdminStats, AdminUser, AdminUserInput, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
+import type { AdminStats, AdminUser, AdminUserInput, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 import { t } from './i18n';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
@@ -242,6 +242,65 @@ export async function deleteMyAccount(id: string): Promise<void> {
   fail(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
+}
+
+// ---------- Help requests (Siguria dhe ndihma) ----------
+export async function mySupportRequests(userId: string): Promise<SupportRequest[]> {
+  if (!supabase) return demo.supportRequests.filter((r) => r.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const { data, error } = await supabase.from('support_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
+  if (error && /support_requests/.test(error.message)) throw new Error(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
+  fail(error);
+  return (data ?? []) as SupportRequest[];
+}
+
+export async function sendSupportRequest(userId: string, topic: SupportTopic, message: string): Promise<void> {
+  const body = message.trim();
+  if (body.length < 5) throw new Error(t('Shkruaj pak më shumë, të paktën 5 shenja.'));
+  if (body.length > 2000) throw new Error(t('Mesazhi është shumë i gjatë (deri në 2000 shkronja).'));
+  if (!supabase) {
+    if (demo.supportRequests.filter((r) => r.user_id === userId && r.status === 'open').length >= 5) throw new Error(t('Ke tashmë 5 kërkesa të hapura. Prit përgjigjen e ekipit.'));
+    demo.supportRequests.push({ id: demo.nextSupportId++, user_id: userId, topic, message: body, status: 'open', admin_reply: null, answered_at: null, created_at: new Date().toISOString() });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('support_requests').insert({ user_id: userId, topic, message: body });
+  fail(error);
+}
+
+export async function adminSupportRequests(): Promise<SupportRequest[]> {
+  if (!supabase) {
+    return [...demo.supportRequests]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((r) => ({ ...r, user: { full_name: demo.profiles.find((p) => p.id === r.user_id)?.full_name ?? '' } }));
+  }
+  const { data, error } = await supabase.from('support_requests').select('*, user:profiles(full_name)').order('created_at', { ascending: false }).limit(200);
+  if (error && /support_requests/.test(error.message)) throw new Error(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
+  fail(error);
+  return (data ?? []) as SupportRequest[];
+}
+
+export async function answerSupportRequest(id: number, reply: string): Promise<void> {
+  const text = reply.trim();
+  if (!text) throw new Error(t('Shkruaj përgjigjen.'));
+  if (!supabase) {
+    const r = demo.supportRequests.find((x) => x.id === id);
+    if (r) Object.assign(r, { admin_reply: text, status: 'answered', answered_at: new Date().toISOString() });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('support_requests').update({ admin_reply: text, status: 'answered' }).eq('id', id);
+  fail(error);
+}
+
+export async function setSupportStatus(id: number, status: SupportRequest['status']): Promise<void> {
+  if (!supabase) {
+    const r = demo.supportRequests.find((x) => x.id === id);
+    if (r) r.status = status;
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('support_requests').update({ status }).eq('id', id);
+  fail(error);
 }
 
 // ---------- Admin: accounts ----------

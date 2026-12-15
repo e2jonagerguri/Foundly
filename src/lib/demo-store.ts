@@ -1,4 +1,4 @@
-import type { ConversationRow, Item, Message, Profile, Report } from './types';
+import type { ConversationRow, Item, Message, Profile, Report, SupportRequest } from './types';
 
 // Sample data used only in demo mode (no Supabase keys yet). Changes live in memory.
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
@@ -55,7 +55,20 @@ const messages: Message[] = [
   { id: 4, conversation_id: 2, sender_id: 'u-dren', body: 'Tungjatjeta, a kishte karta brenda portofoli? Pashë një të zi afër Grand Hotelit.', created_at: ago(15) },
 ];
 
-export const demo = { profiles, items, reports, conversations, messages, nextItemId: 7, nextConversationId: 3, nextMessageId: 5 };
+const supportRequests: SupportRequest[] = [
+  {
+    id: 1,
+    user_id: 'u-arta',
+    topic: 'post',
+    message: 'Postimi im për portofolin pret prej disa orësh. A duhet të ndryshoj diçka?',
+    status: 'answered',
+    admin_reply: 'Përshëndetje Arta, postimi u miratua tani. Faleminderit për durimin!',
+    answered_at: ago(100),
+    created_at: ago(160),
+  },
+];
+
+export const demo = { profiles, items, reports, conversations, messages, supportRequests, nextItemId: 7, nextConversationId: 3, nextMessageId: 5, nextSupportId: 2 };
 
 const listeners = new Set<() => void>();
 export function subscribe(fn: () => void) {

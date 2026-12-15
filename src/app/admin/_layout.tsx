@@ -1,5 +1,5 @@
 import { Redirect, Slot, router, usePathname } from 'expo-router';
-import { FileText, Flag, LayoutDashboard, LogOut, Smartphone, Users } from 'lucide-react-native';
+import { FileText, Flag, LayoutDashboard, LifeBuoy, LogOut, Smartphone, Users } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { LogoLink } from '@/components/brand';
 import { Button } from '@/components/button';
 import { TopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
+import { useQuery } from '@/hooks/use-query';
+import { adminSupportRequests } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { colors, font, ink } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -19,6 +21,7 @@ const NAV = [
   { href: '/admin/posts', label: t('Postimet'), icon: FileText },
   { href: '/admin/reports', label: t('Raportimet'), icon: Flag },
   { href: '/admin/users', label: t('Përdoruesit'), icon: Users },
+  { href: '/admin/help', label: t('Ndihma'), icon: LifeBuoy },
 ] as const;
 
 /** Admin area: only accounts with role "admin" get in. The database enforces the same rule. */
@@ -26,6 +29,10 @@ export default function AdminLayout() {
   const { ready, profile, signOut } = useAuth();
   const path = usePathname();
   const { wide } = useLayout();
+  const isAdmin = profile?.role === 'admin';
+  // open help requests, shown as a number on "Ndihma"
+  const help = useQuery(`admin-support|${isAdmin}|${path}`, () => (isAdmin ? adminSupportRequests().catch(() => []) : Promise.resolve([])));
+  const openHelp = (help.data ?? []).filter((r) => r.status === 'open').length;
 
   if (!ready) return null;
   if (!profile) return <Redirect href="/login" />;
@@ -73,7 +80,7 @@ export default function AdminLayout() {
       <TopNav
         home="/admin"
         badge="Admin"
-        links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, onPress: () => router.push(n.href) }))}
+        links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, badge: n.href === '/admin/help' ? openHelp : 0, onPress: () => router.push(n.href) }))}
         right={
           <>
             <Button small variant="secondary" icon={<Smartphone size={16} color={colors.text} />} label={t('Shiko aplikacionin')} onPress={() => router.push('/home')} />
