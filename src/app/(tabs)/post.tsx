@@ -1,5 +1,6 @@
-import { PostForm } from '@/components/post-form';
+import { PostWizard } from '@/components/post-wizard';
 
+/** New post: the quick 3-step flow. Editing an existing post uses the full form (/edit/:id). */
 export default function PostScreen() {
-  return <PostForm />;
+  return <PostWizard />;
 }

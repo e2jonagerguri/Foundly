@@ -1,3 +1,4 @@
+import { friendly } from '@/lib/errors';
 import { useEffect, useState } from 'react';
 
 import { subscribe } from '@/lib/demo-store';
@@ -18,7 +19,7 @@ export function useQuery<T>(key: string, load: () => Promise<T>) {
         setData(d);
         setError(null);
       })
-      .catch((e: Error) => active && setError(e.message));
+      .catch((e: Error) => active && setError(friendly(e.message)));
     return () => {
       active = false;
     };

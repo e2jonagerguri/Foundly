@@ -4,6 +4,7 @@ import { DEMO_ADMIN_ID, DEMO_USER_ID, demo } from './demo-store';
 import { supabase } from './supabase';
 import type { Profile } from './types';
 import { t } from './i18n';
+import { friendly, setAdminNow } from './errors';
 
 type AuthContextValue = {
   ready: boolean;
@@ -25,7 +26,8 @@ function translate(message: string): string {
   if (/invalid login/i.test(message)) return t('Email-i ose fjalëkalimi është i gabuar.');
   if (/already registered/i.test(message)) return t('Ky email është i regjistruar tashmë.');
   if (/password/i.test(message)) return t('Fjalëkalimi duhet të ketë të paktën 8 shkronja.');
-  return message;
+  if (/email not confirmed/i.test(message)) return t('Konfirmo email-in tënd para se të hysh. Shiko kutinë postare.');
+  return friendly(message);
 }
 
 /** Demo build only (no Supabase keys): `?as=user` or `?as=admin` opens a page already signed in, so each screen can be checked by URL. */
@@ -45,6 +47,7 @@ async function loadProfile(userId: string): Promise<Profile | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!supabase);
   const [profile, setProfile] = useState<Profile | null>(demoProfileFromUrl);
+  setAdminNow(profile?.role === 'admin'); // error texts: details only for admins
 
   useEffect(() => {
     if (!supabase) return;

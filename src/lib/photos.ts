@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { supabase } from './supabase';
 import { t } from './i18n';
+import { friendly } from './errors';
 
 export const MAX_PHOTOS = 3;
 const BUCKET = 'item-photos';
@@ -66,7 +67,7 @@ export async function uploadPhotos(userId: string, photos: LocalPhoto[]): Promis
       const body = await (await fetch(uri)).arrayBuffer();
       const path = `${userId}/${randomName()}.jpg`;
       const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: 'image/jpeg', upsert: false });
-      if (error) throw new Error(`Fotoja nuk u ngarkua: ${error.message}`);
+      if (error) throw new Error(`${t('Fotoja nuk u ngarkua.')} ${friendly(error.message)}`);
       done.push(path);
     }
     return done;

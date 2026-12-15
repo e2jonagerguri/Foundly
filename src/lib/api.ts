@@ -4,6 +4,7 @@ import { removePhotos } from './photos';
 import { supabase } from './supabase';
 import type { AdminStats, AdminUser, AdminUserInput, Claim, ClaimPart, SupportRequest, SupportTopic, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 import { t } from './i18n';
+import { friendly, setupError } from './errors';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
 
@@ -13,7 +14,7 @@ function withOwner(item: Item): Item {
 }
 
 function fail(error: { message: string } | null) {
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(friendly(error.message));
 }
 
 // ---------- Public feed ----------
@@ -117,7 +118,7 @@ export async function setItemStatus(itemId: number, status: ItemStatus): Promise
     return;
   }
   const { error } = await supabase.from('items').update({ status }).eq('id', itemId);
-  if (error && /invalid input value for enum/i.test(error.message)) throw new Error(t('Mungon ndryshimi për postimet. Ekzekuto migrimin 20261215100000_my_posts.sql në Supabase.'));
+  if (error && /invalid input value for enum/i.test(error.message)) throw setupError(t('Mungon ndryshimi për postimet. Ekzekuto migrimin 20261215100000_my_posts.sql në Supabase.'));
   fail(error);
 }
 
@@ -247,7 +248,7 @@ export async function changePassword(current: string, next: string): Promise<voi
   const check = await supabase.auth.signInWithPassword({ email, password: current });
   if (check.error) throw new Error(t('Fjalëkalimi i tanishëm është i gabuar'));
   const { error } = await supabase.auth.updateUser({ password: next });
-  if (error) throw new Error(/same|different/i.test(error.message) ? t('Fjalëkalimi i ri duhet të ndryshojë nga i vjetri') : error.message);
+  if (error) throw new Error(/same|different/i.test(error.message) ? t('Fjalëkalimi i ri duhet të ndryshojë nga i vjetri') : friendly(error.message));
 }
 
 /** Supabase sends a confirmation link to the new address; the email changes once it is opened. */
@@ -256,7 +257,7 @@ export async function changeEmail(next: string): Promise<void> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(t('Email-i nuk duket i saktë'));
   if (!supabase) return;
   const { error } = await supabase.auth.updateUser({ email });
-  if (error) throw new Error(/already|registered|exists/i.test(error.message) ? t('Ky email ka tashmë një llogari') : error.message);
+  if (error) throw new Error(/already|registered|exists/i.test(error.message) ? t('Ky email ka tashmë një llogari') : friendly(error.message));
 }
 
 export async function deleteMyAccount(id: string): Promise<void> {
@@ -267,7 +268,7 @@ export async function deleteMyAccount(id: string): Promise<void> {
     return;
   }
   const { data, error } = await supabase.rpc('delete_my_account');
-  if (error && /delete_my_account/.test(error.message)) throw new Error(t('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.'));
+  if (error && /delete_my_account/.test(error.message)) throw setupError(t('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.'));
   fail(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
@@ -325,7 +326,7 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
     return;
   }
   const { error } = await supabase.rpc('submit_claim', { conv: conversationId, answer_text: answer, where_text: where, when_text: when });
-  if (error && /submit_claim|answer_where|function/i.test(error.message) && /function|column|schema cache/i.test(error.message)) throw new Error(t(CLAIMS_SQL));
+  if (error && /submit_claim|answer_where|function/i.test(error.message) && /function|column|schema cache/i.test(error.message)) throw setupError(t(CLAIMS_SQL));
   fail(error);
 }
 
@@ -373,7 +374,7 @@ export async function rejectClaim(claimId: number, parts: ClaimPart[], note: str
     return;
   }
   const { error } = await supabase.rpc('reject_claim', { claim: claimId, parts, note: clean || null });
-  if (error && /reject_claim/.test(error.message)) throw new Error(t(CLAIMS_SQL));
+  if (error && /reject_claim/.test(error.message)) throw setupError(t(CLAIMS_SQL));
   fail(error);
 }
 
@@ -420,7 +421,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
   if (error) {
     if (/rate|seconds|too many/i.test(error.message)) throw new Error(t('Prit pak para se ta kërkosh sërish lidhjen.'));
     if (/not found|no user/i.test(error.message)) return; // same answer as for a real account
-    throw new Error(error.message);
+    throw new Error(friendly(error.message));
   }
 }
 
@@ -438,7 +439,7 @@ export async function setNewPassword(password: string): Promise<void> {
   if (error) {
     if (/same|different/i.test(error.message)) throw new Error(t('Fjalëkalimi i ri duhet të ndryshojë nga i vjetri'));
     if (/session|jwt|expired/i.test(error.message)) throw new Error(t('Lidhja ka skaduar. Kërko një lidhje të re.'));
-    throw new Error(error.message);
+    throw new Error(friendly(error.message));
   }
 }
 
@@ -446,7 +447,7 @@ export async function setNewPassword(password: string): Promise<void> {
 export async function mySupportRequests(userId: string): Promise<SupportRequest[]> {
   if (!supabase) return demo.supportRequests.filter((r) => r.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const { data, error } = await supabase.from('support_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
-  if (error && /support_requests/.test(error.message)) throw new Error(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
+  if (error && /support_requests/.test(error.message)) throw setupError(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
   fail(error);
   return (data ?? []) as SupportRequest[];
 }
@@ -472,7 +473,7 @@ export async function adminSupportRequests(): Promise<SupportRequest[]> {
       .map((r) => ({ ...r, user: { full_name: demo.profiles.find((p) => p.id === r.user_id)?.full_name ?? '' } }));
   }
   const { data, error } = await supabase.from('support_requests').select('*, user:profiles(full_name)').order('created_at', { ascending: false }).limit(200);
-  if (error && /support_requests/.test(error.message)) throw new Error(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
+  if (error && /support_requests/.test(error.message)) throw setupError(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
   fail(error);
   return (data ?? []) as SupportRequest[];
 }
@@ -512,7 +513,7 @@ export async function adminUsers(): Promise<AdminUser[]> {
       .map((p) => ({ ...p, email: (p as AdminUser).email ?? demoEmail(p.full_name), last_sign_in_at: (p as AdminUser).last_sign_in_at ?? null }));
   }
   const { data, error } = await supabase.rpc('admin_users');
-  if (error && /admin_users/.test(error.message)) throw new Error(t('Mungon funksioni admin_users. Ekzekuto migrimin 20261215030000_admin_users.sql në Supabase.'));
+  if (error && /admin_users/.test(error.message)) throw setupError(t('Mungon funksioni admin_users. Ekzekuto migrimin 20261215030000_admin_users.sql në Supabase.'));
   fail(error);
   return (data ?? []) as AdminUser[];
 }
@@ -547,7 +548,7 @@ export async function adminCreateUser(input: AdminUserInput & { email: string; p
     if (!msg && (ctx?.status === 404 || /Failed to send|fetch/i.test(error.message))) {
       msg = 'Funksioni admin-create-user nuk është vendosur ende në Supabase (Edge Functions).';
     }
-    throw new Error(msg || error.message);
+    throw new Error(msg ? friendly(msg) : friendly(error.message));
   }
   if ((data as { warning?: string })?.warning) throw new Error((data as { warning: string }).warning);
 }
