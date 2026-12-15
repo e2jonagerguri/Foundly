@@ -74,7 +74,19 @@ export function EmptyRow({ text }: { text: string }) {
 }
 
 /** Empty panel body: an icon, one line of what it means, and a quieter second line. */
-export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
+export function EmptyState({ icon, title, text, action, inline }: { icon: ReactNode; title: string; text?: string; action?: ReactNode; inline?: boolean }) {
+  if (inline) {
+    // quiet one-line version for small dashboard panels
+    return (
+      <View style={styles.emptyInline}>
+        <View style={styles.emptyInlineIcon}>{icon}</View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.emptyInlineTitle}>{title}</Text>
+          {!!text && <Text style={styles.emptyInlineText}>{text}</Text>}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>{icon}</View>
@@ -190,6 +202,10 @@ const styles = StyleSheet.create({
   stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
   statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', gap: 6, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 32, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  emptyInline: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
+  emptyInlineIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
+  emptyInlineTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  emptyInlineText: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
   emptyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   emptyTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
   emptyText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.muted, textAlign: 'center', maxWidth: 360 },

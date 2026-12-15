@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   const { profile } = useAuth();
   const items = useQuery('admin-items', allItems);
   const reports = useQuery('reports', openReports);
-  const { inner, wide } = useLayout();
+  const { wide } = useLayout();
 
   const all = items.data ?? [];
   const pending = all.filter((i) => i.status === 'pending').sort((a, b) => a.created_at.localeCompare(b.created_at)); // oldest waits first
@@ -44,9 +44,6 @@ export default function AdminDashboard() {
     }
   }
 
-  const per = wide && inner >= 900 ? 4 : 2;
-  const gap = wide ? 16 : 12;
-  const tileW = Math.floor((inner - gap * (per - 1)) / per);
   const first = profile?.full_name.split(' ')[0] ?? '';
   const loaded = !!items.data;
 
@@ -56,17 +53,17 @@ export default function AdminDashboard() {
       subtitle={`${formatDate(new Date().toISOString()).split(',')[0]} · ${
         !loaded ? '…' : todo === 0 ? 'Gjithçka është në rregull, asgjë nuk pret ty.' : `${todo} ${todo === 1 ? 'gjë pret' : 'gjëra presin'} vendimin tënd.`
       }`}>
-      <View style={[styles.stats, { gap }]}>
-        <Stat w={tileW} compact={!wide} value={loaded ? pending.length : undefined} label="Në pritje të miratimit" icon={<Clock size={22} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
-        <Stat w={tileW} compact={!wide} value={reports.data?.length} label="Raportime të hapura" icon={<Flag size={22} color={colors.lost} />} bg={colors.lostBg} onPress={() => router.push('/admin/reports')} />
-        <Stat w={tileW} compact={!wide} value={loaded ? live.length : undefined} label="Postime aktive" icon={<Package size={22} color={colors.primary} />} bg={colors.primaryLight} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'approved' } })} />
-        <Stat w={tileW} compact={!wide} value={loaded ? returned : undefined} label="Sende të kthyera" icon={<CircleCheck size={22} color={colors.found} />} bg={colors.foundBg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'returned' } })} />
+      <View style={[styles.strip, !wide && styles.stripCompact]}>
+        <Stat first compact={!wide} value={loaded ? pending.length : undefined} label="Në pritje" hint="presin miratimin" icon={<Clock size={18} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} alert={pending.length > 0} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
+        <Stat compact={!wide} value={reports.data?.length} label="Raportime" hint="të hapura" icon={<Flag size={18} color={colors.lost} />} bg={colors.lostBg} alert={!!reports.data?.length} onPress={() => router.push('/admin/reports')} />
+        <Stat compact={!wide} value={loaded ? live.length : undefined} label="Aktive" hint="postime publike" icon={<Package size={18} color={colors.primary} />} bg={colors.primaryLight} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'approved' } })} />
+        <Stat compact={!wide} value={loaded ? returned : undefined} label="U kthyen" hint="te pronari" icon={<CircleCheck size={18} color={colors.found} />} bg={colors.foundBg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'returned' } })} />
       </View>
 
       <View style={styles.cols}>
         <Panel title="Në pritje të miratimit" grow={2} right={pending.length > 0 ? <Pill label={`${pending.length}`} bg={colors.bg} color={colors.text} /> : undefined}>
           {loaded && pending.length === 0 && (
-            <EmptyState icon={<CircleCheck size={22} color={colors.primary} />} title="Radha është bosh" text="Postimet e reja shfaqen këtu para se të dalin publike. Më i vjetri del i pari." />
+            <EmptyState inline icon={<CircleCheck size={16} color={colors.found} />} title="Radha është bosh" text="Postimet e reja dalin këtu para se të bëhen publike." />
           )}
           {pending.slice(0, 6).map((i) => (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
@@ -97,9 +94,8 @@ export default function AdminDashboard() {
           {pending.length > 6 && <FooterLink label={`Shiko të ${pending.length} postimet në pritje`} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />}
         </Panel>
 
-        <View style={styles.side}>
-          <Panel title="Raportimet" right={<LinkText label="Të gjitha" onPress={() => router.push('/admin/reports')} />}>
-            {reports.data?.length === 0 && <EmptyState icon={<ShieldCheck size={22} color={colors.primary} />} title="Asnjë raportim i hapur" text="Raportimet nga përdoruesit dalin këtu." />}
+          <Panel grow={1} title="Raportimet" right={<LinkText label="Të gjitha" onPress={() => router.push('/admin/reports')} />}>
+            {reports.data?.length === 0 && <EmptyState inline icon={<ShieldCheck size={16} color={colors.found} />} title="Asnjë raportim i hapur" text="Gjithçka në rregull." />}
             {reports.data?.slice(0, 4).map((r) => (
               <Row key={r.id} onPress={() => router.push('/admin/reports')}>
                 <View style={styles.flag}>
@@ -115,8 +111,27 @@ export default function AdminDashboard() {
             ))}
           </Panel>
 
-          <Panel title="Postime aktive sipas qytetit">
-            {loaded && cities.length === 0 && <EmptyState icon={<MapPin size={22} color={colors.primary} />} title="Ende pa postime aktive" />}
+      </View>
+
+      <View style={[styles.cols, { alignItems: 'flex-start' }]}>
+        <Panel grow={2} title="Postimet e fundit" right={<LinkText label="Të gjitha postimet" onPress={() => router.push('/admin/posts')} />}>
+          {loaded && all.length === 0 && <EmptyState inline icon={<Inbox size={16} color={colors.muted} />} title="Ende pa postime" text="Postimi i parë do të shfaqet këtu." />}
+          {all.slice(0, 6).map((i) => (
+            <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
+              <ItemThumb kind={i.kind} photos={i.photos} category={i.category} size={44} />
+              <View style={styles.info}>
+                <Text style={styles.itemTitle} numberOfLines={1}>{i.title}</Text>
+                <Text style={styles.muted} numberOfLines={1}>
+                  {i.city} · {i.owner?.full_name ?? 'Përdorues'} · {timeAgo(i.created_at)}
+                </Text>
+              </View>
+              <KindTag kind={i.kind} />
+              {i.status === 'rejected' ? <Pill label="Jo publik" bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={i.status} />}
+            </Row>
+          ))}
+        </Panel>
+          <Panel grow={1} title="Postime aktive sipas qytetit">
+            {loaded && cities.length === 0 && <EmptyState inline icon={<MapPin size={16} color={colors.muted} />} title="Ende pa postime aktive" text="Grafiku mbushet kur miratohen postimet e para." />}
             {cities.length > 0 && (
               <View style={styles.bars}>
                 {cities.map(([city, n]) => (
@@ -131,42 +146,27 @@ export default function AdminDashboard() {
               </View>
             )}
           </Panel>
-        </View>
       </View>
-
-      <Panel title="Postimet e fundit" right={<LinkText label="Të gjitha postimet" onPress={() => router.push('/admin/posts')} />}>
-        {loaded && all.length === 0 && <EmptyState icon={<Inbox size={22} color={colors.primary} />} title="Ende pa postime" />}
-        {all.slice(0, 6).map((i) => (
-          <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
-            <ItemThumb kind={i.kind} photos={i.photos} category={i.category} size={44} />
-            <View style={styles.info}>
-              <Text style={styles.itemTitle} numberOfLines={1}>{i.title}</Text>
-              <Text style={styles.muted} numberOfLines={1}>
-                {i.city} · {i.owner?.full_name ?? 'Përdorues'} · {timeAgo(i.created_at)}
-              </Text>
-            </View>
-            <KindTag kind={i.kind} />
-            {i.status === 'rejected' ? <Pill label="Jo publik" bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={i.status} />}
-          </Row>
-        ))}
-      </Panel>
     </AdminPage>
   );
 }
 
-function Stat({ icon, bg, value, label, w, compact, onPress }: { icon: ReactNode; bg: string; value?: number; label: string; w: number; compact: boolean; onPress: () => void }) {
+function Stat({ icon, bg, value, label, hint, compact, first, alert, onPress }: { icon: ReactNode; bg: string; value?: number; label: string; hint: string; compact: boolean; first?: boolean; alert?: boolean; onPress: () => void }) {
   return (
     <Pressable
       role="link"
-      aria-label={`${label}: ${value ?? ''}`}
+      aria-label={`${label}: ${value ?? ''} ${hint}`}
       onPress={onPress}
-      style={(s: Hover) => [styles.stat, { width: w }, compact && styles.statCompact, s.hovered && styles.statHover, s.pressed && { transform: [{ scale: 0.98 }] }]}>
-      <View style={[styles.statIcon, { backgroundColor: bg }]}>{icon}</View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.statValue}>{value ?? '–'}</Text>
-        <Text style={styles.muted}>{label}</Text>
+      style={(s: Hover) => [styles.stat, compact ? styles.statCompact : !first && styles.statDivider, s.hovered && styles.statHover]}>
+      <View style={styles.statTop}>
+        <View style={[styles.statIcon, { backgroundColor: bg }]}>{icon}</View>
+        <Text style={styles.statLabel}>{label}</Text>
+        {alert && <View style={styles.statDot} />}
       </View>
-      {!compact && <ChevronRight size={18} color={colors.muted} />}
+      <View style={styles.statBottom}>
+        <Text style={styles.statValue}>{value ?? '–'}</Text>
+        <Text style={styles.statHint} numberOfLines={1}>{hint}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -189,13 +189,20 @@ function FooterLink({ label, onPress }: { label: string; onPress: () => void }) 
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', flexWrap: 'wrap' },
-  stat: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
-  statHover: { transform: [{ translateY: -1 }], borderColor: 'rgba(40,112,106,0.25)' },
-  statCompact: { flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: 14 },
-  statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
-  cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
+  strip: { ...panel, flexDirection: 'row', overflow: 'hidden' },
+  stripCompact: { flexWrap: 'wrap' },
+  stat: { flexGrow: 1, flexBasis: 0, gap: 14, paddingHorizontal: 20, paddingVertical: 18 },
+  statDivider: { borderLeftWidth: 1, borderLeftColor: 'rgba(43,47,54,0.07)' },
+  statCompact: { flexBasis: '50%', borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.07)', marginTop: -1 },
+  statHover: { backgroundColor: '#FAFAF8' },
+  statTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  statLabel: { fontSize: 14, fontFamily: font.medium, color: colors.text },
+  statDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lost, marginLeft: 'auto' },
+  statBottom: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  statValue: { fontSize: 34, lineHeight: 38, fontFamily: font.medium, letterSpacing: -1, color: colors.text },
+  statHint: { flexShrink: 1, fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' },
   side: { flexGrow: 1, flexShrink: 1, flexBasis: 320, minWidth: 0, gap: 16 },
   info: { flex: 1, minWidth: 160, gap: 3 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
@@ -204,7 +211,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
   flag: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
-  linkBox: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 99 },
+  linkBox: { paddingHorizontal: 10, paddingVertical: 6, marginVertical: -6, marginRight: -10, borderRadius: 99 },
   link: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.06)' },
   bars: { gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 20 },
