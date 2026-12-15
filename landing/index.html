@@ -12,6 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f7f7f5">
+<script src="assets/prefs.js"></script>
 <!-- <link rel="canonical" href="https://[the client's domain]/"> : add once Foundly has its own domain -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
@@ -76,6 +77,43 @@
 .choice:hover .choice__arrow { transform: translateX(3px); }
 @media (max-width: 899px) { .close-split { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .choice, .choice__arrow { transition: none; } .choice:hover { transform: none; } }
+
+/* Theme and language switch in the bar (shared with the app through localStorage) */
+.nav__prefs { display: flex; align-items: center; gap: 6px; }
+.pref-theme { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong, rgba(43,47,54,.16)); background: transparent; color: var(--p-ink); cursor: pointer; display: grid; place-items: center; overflow: hidden; transition: background .18s ease, border-color .18s ease; }
+.pref-theme:hover { background: color-mix(in oklab, var(--p-ink) 6%, transparent); }
+.pref-theme svg { position: absolute; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+.pref-theme__moon { transform: translateY(140%) rotate(-40deg); opacity: 0; }
+:root[data-theme="dark"] .pref-theme__sun { transform: translateY(-140%) rotate(60deg); opacity: 0; }
+:root[data-theme="dark"] .pref-theme__moon { transform: none; opacity: 1; }
+.pref-lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: color-mix(in oklab, var(--p-ink) 7%, transparent); }
+.pref-lang button { position: relative; z-index: 1; min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--p-muted); font: 500 13px/1 var(--font-text); letter-spacing: .04em; cursor: pointer; transition: color .18s ease, background .18s ease; }
+.pref-lang button[aria-pressed="true"] { background: var(--p-bg); color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 10px -4px rgba(0,0,0,.18); }
+.pref-lang button:hover:not([aria-pressed="true"]) { color: var(--p-ink); }
+.pref-theme:focus-visible, .pref-lang button:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  .nav:not(.is-open) .nav__actions > .nav__prefs { display: flex; }
+  .nav.is-open .nav__prefs { order: 3; justify-content: center; padding-top: 4px; }
+}
+@media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .nav__prefs .pref-lang { display: none; } .pref-theme { width: 44px; height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pref-theme svg { transition: none; } }
+/* a short colour fade when the theme changes (only then, so scrolling and hovers stay instant) */
+:root.theme-anim, :root.theme-anim body, :root.theme-anim .nav, :root.theme-anim section, :root.theme-anim .panel, :root.theme-anim .choice, :root.theme-anim .safety__point { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }
+
+/* ---------- Dark theme ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --p-bg: #131518; --p-ink: #e9ebee; --p-muted: #9ba2ad;
+  --p-inv-bg: #e9ebee; --p-inv-surface: #d7dadf; --p-inv-ink: #131518; --p-inv-muted: #4b515b;
+  --p-inv-accent: #131518; --p-inv-accent-ink: #e9ebee; --p-inv-action: #131518; --p-inv-action-ink: #e9ebee;
+}
+:root[data-theme="dark"] .safety__point, :root[data-theme="dark"] .choice--browse { background: #1c1f24; border-color: rgba(233,235,238,.08); box-shadow: none; }
+:root[data-theme="dark"] .safety__ico { background: var(--p-surface); }
+:root[data-theme="dark"] .choice:hover { border-color: color-mix(in oklab, var(--p-accent) 45%, transparent); box-shadow: 0 18px 36px -24px rgba(0,0,0,.7); }
+:root[data-theme="dark"] .choice--lost, :root[data-theme="dark"] .choice--found { color: var(--p-accent-ink); }
+:root[data-theme="dark"] .choice--lost .choice__sub, :root[data-theme="dark"] .choice--found .choice__sub { color: color-mix(in oklab, var(--p-accent-ink) 80%, transparent); }
+:root[data-theme="dark"] .choice--lost .choice__ico { background: #3a2523; } :root[data-theme="dark"] .choice--lost .choice__ico svg { stroke: #e8907f; }
+:root[data-theme="dark"] .choice--found .choice__ico { background: #1d3227; } :root[data-theme="dark"] .choice--found .choice__ico svg { stroke: #73c99a; }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
@@ -167,6 +205,16 @@
       <div class="nav__item"><a class="nav__link" href="#pyetjet">Pyetjet</a></div>
     </nav>
     <div class="nav__actions">
+      <div class="nav__prefs">
+        <button class="pref-theme" type="button" data-pref="theme" aria-pressed="false" aria-label="Tema e errët" title="Tema e errët">
+          <svg class="pref-theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="pref-theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
+        </button>
+        <div class="pref-lang" role="group" aria-label="Gjuha">
+          <button type="button" data-pref="lang" data-value="sq" aria-pressed="true" lang="sq">SQ</button>
+          <button type="button" data-pref="lang" data-value="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+      </div>
       <a class="nav__link" href="/login">Hyr</a>
       <a class="btn btn--primary" href="/post">Posto një send</a>
     </div>
@@ -470,6 +518,7 @@
   </div>
 </footer>
 
+<script>window.FoundlyPrefs && FoundlyPrefs.run()</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
