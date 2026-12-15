@@ -77,6 +77,8 @@ export type ConversationSummary = {
   unread: number;
   /** when the other person last read this chat (for "Lexuar") */
   other_read_at: string;
+  /** when the other person's app last received this chat (for "Dorëzuar") */
+  other_delivered_at: string;
 };
 
 export type Message = {
@@ -95,5 +97,7 @@ export type ConversationRow = {
   user_b: string; // the person who wrote
   a_read_at: string;
   b_read_at: string;
+  a_delivered_at: string;
+  b_delivered_at: string;
   last_message_at: string;
 };

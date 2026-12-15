@@ -1,0 +1,15 @@
+import { Check, CheckCheck } from 'lucide-react-native';
+
+import type { TickState } from '@/lib/api';
+
+export const TICK_COLORS = { sent: '#7B8390', delivered: '#7B8390', read: '#1E9E5A' } as const;
+
+const LABEL = { sent: 'Dërguar', delivered: 'Dorëzuar', read: 'Lexuar' } as const;
+
+/** WhatsApp-style: ✓ sent, ✓✓ grey delivered, ✓✓ green read. */
+export function Ticks({ state, size = 16 }: { state: TickState; size?: number }) {
+  const Icon = state === 'sent' ? Check : CheckCheck;
+  return <Icon size={size} strokeWidth={2.4} color={TICK_COLORS[state]} aria-label={LABEL[state]} />;
+}
+
+export const tickLabel = (state: TickState) => LABEL[state];

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useQuery } from '@/hooks/use-query';
-import { listConversations, onChatChange, watchMessages } from '@/lib/api';
+import { listConversations, markDelivered, onChatChange, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
 /** The signed-in user's chats, refreshed when a new message arrives, plus the total unread count. */
@@ -23,6 +23,12 @@ export function useConversations() {
       stopLocal();
     };
   }, [me]);
+
+  // The app has these chats now: tell senders their messages arrived (✓✓).
+  const newest = (q.data ?? []).reduce((t, c) => (c.last_at > t ? c.last_at : t), '');
+  useEffect(() => {
+    if (me && newest) markDelivered(me).catch(() => {});
+  }, [me, newest]);
 
   const unread = (q.data ?? []).reduce((n, c) => n + c.unread, 0);
   return { ...q, unread, me };

@@ -208,6 +208,7 @@ function demoSummary(c: (typeof demo.conversations)[number], me: string): Conver
     last_at: c.last_message_at,
     unread: msgs.filter((m) => m.sender_id !== me && m.created_at > readAt).length,
     other_read_at: c.user_a === me ? c.b_read_at : c.a_read_at,
+    other_delivered_at: c.user_a === me ? c.b_delivered_at : c.a_delivered_at,
   };
 }
 
@@ -234,7 +235,7 @@ export async function startConversation(itemId: number, me: string): Promise<num
     const found = demo.conversations.find((c) => c.item_id === itemId && c.user_b === me);
     if (found) return found.id;
     const id = demo.nextConversationId++;
-    demo.conversations.push({ id, item_id: itemId, user_a: item.owner_id, user_b: me, a_read_at: nowIso(), b_read_at: nowIso(), last_message_at: nowIso() });
+    demo.conversations.push({ id, item_id: itemId, user_a: item.owner_id, user_b: me, a_read_at: nowIso(), b_read_at: nowIso(), a_delivered_at: nowIso(), b_delivered_at: nowIso(), last_message_at: nowIso() });
     emit();
     return id;
   }
@@ -290,8 +291,8 @@ export async function markRead(conversationId: number, me: string): Promise<void
     const before = c.user_a === me ? c.a_read_at : c.b_read_at;
     const last = demo.messages.filter((m) => m.conversation_id === conversationId).pop();
     if (!last || last.created_at <= before) return; // nothing new: no re-render loop
-    if (c.user_a === me) c.a_read_at = nowIso();
-    else c.b_read_at = nowIso();
+    if (c.user_a === me) c.a_read_at = c.a_delivered_at = nowIso();
+    else c.b_read_at = c.b_delivered_at = nowIso();
     emit();
     return;
   }
@@ -335,20 +336,25 @@ const DEMO_REPLIES = [
 function demoReply(c: (typeof demo.conversations)[number], me: string) {
   const other = c.user_a === me ? c.user_b : c.user_a;
   setTimeout(() => {
-    if (c.user_a === other) c.a_read_at = nowIso();
-    else c.b_read_at = nowIso();
+    if (c.user_a === other) c.a_delivered_at = nowIso();
+    else c.b_delivered_at = nowIso();
     emit();
-  }, 900);
-  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 1400);
-  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 2900);
+  }, 700);
+  setTimeout(() => {
+    if (c.user_a === other) c.a_read_at = c.a_delivered_at = nowIso();
+    else c.b_read_at = c.b_delivered_at = nowIso();
+    emit();
+  }, 2000);
+  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 2500);
+  setTimeout(() => demoTyping.get(c.id)?.forEach((fn) => fn(other)), 4000);
   setTimeout(() => {
     const reply = DEMO_REPLIES[demo.nextMessageId % DEMO_REPLIES.length]!;
     demo.messages.push({ id: demo.nextMessageId++, conversation_id: c.id, sender_id: other, body: reply, created_at: nowIso() });
     c.last_message_at = nowIso();
-    if (c.user_a === other) c.a_read_at = nowIso();
-    else c.b_read_at = nowIso();
+    if (c.user_a === other) c.a_read_at = c.a_delivered_at = nowIso();
+    else c.b_read_at = c.b_delivered_at = nowIso();
     emit();
-  }, 4200);
+  }, 5200);
 }
 
 /**
@@ -394,4 +400,30 @@ export function watchConversation(conversationId: number, onChange: () => void):
   return () => {
     client.removeChannel(channel);
   };
+}
+
+/** Everything up to now has reached this person's app ("Dorëzuar" for the sender). Quiet if the SQL isn't installed yet. */
+export async function markDelivered(me: string): Promise<void> {
+  if (!supabase) {
+    let changed = false;
+    for (const c of demo.conversations) {
+      const mine = c.user_a === me ? 'a_delivered_at' : c.user_b === me ? 'b_delivered_at' : null;
+      if (mine && c[mine] < c.last_message_at) {
+        c[mine] = nowIso();
+        changed = true;
+      }
+    }
+    if (changed) emit();
+    return;
+  }
+  await supabase.rpc('mark_delivered');
+}
+
+export type TickState = 'sent' | 'delivered' | 'read';
+
+/** Where my message stands for the other person. */
+export function tickState(createdAt: string, c: { other_read_at?: string | null; other_delivered_at?: string | null }): TickState {
+  if (c.other_read_at && c.other_read_at >= createdAt) return 'read';
+  if (c.other_delivered_at && c.other_delivered_at >= createdAt) return 'delivered';
+  return 'sent';
 }

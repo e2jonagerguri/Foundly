@@ -1,6 +1,6 @@
-import { MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { ArrowRight, LogOut, MapPin, Package, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { useLayout } from '@/hooks/use-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,25 +33,34 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
 
   const form = signedIn ? (
     <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
-      <View style={{ gap: 6 }}>
-        <Text style={type.title} accessibilityRole="header">
-          Je ende i kyçur
-        </Text>
-        <Text style={styles.subtitle}>Llogaria jote është e hapur në këtë pajisje. Vazhdo ku e le, ose dil nëse nuk je ti.</Text>
-      </View>
-      <View style={styles.who}>
-        <Avatar name={profile.full_name} size={56} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.whoName}>{profile.full_name}</Text>
-          <View style={styles.status}>
-            <View style={styles.onlineDot} />
-            <Text style={styles.statusText}>{profile.role === 'admin' ? 'Admin · i kyçur tani' : `${profile.city ?? 'Kosovë'} · i kyçur tani`}</Text>
-          </View>
+      <View style={styles.back}>
+        <View style={styles.backAvatar}>
+          <Avatar name={profile.full_name} size={84} />
+          <View style={styles.onlineBadge} aria-hidden />
         </View>
-      </View>
-      <View style={{ gap: 10 }}>
-        <Button label={`Vazhdo si ${first}`} onPress={() => router.replace('/')} />
-        <Button label="Nuk jam unë, dil" variant="secondary" onPress={() => signOut()} />
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Text style={styles.backHello}>Mirë se u ktheve</Text>
+          <Text style={type.title} accessibilityRole="header">
+            {profile.full_name}
+          </Text>
+        </View>
+        <View style={styles.statusPill}>
+          <View style={styles.onlineDot} />
+          <Text style={styles.statusText}>
+            I kyçur në këtë pajisje · {profile.role === 'admin' ? 'Admin' : (profile.city ?? 'Kosovë')}
+          </Text>
+        </View>
+        <Button label={`Vazhdo si ${first}`} icon={<ArrowRight size={18} color={colors.onPrimary} />} onPress={() => router.replace('/')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
+        <View style={styles.orRow} aria-hidden>
+          <View style={styles.orLine} />
+          <Text style={styles.orText}>ose</Text>
+          <View style={styles.orLine} />
+        </View>
+        <Pressable role="button" onPress={() => signOut()} style={(st: PressableStateCallbackType & { hovered?: boolean }) => [styles.leave, st.hovered && { backgroundColor: colors.lostBg }]}>
+          <LogOut size={18} color={colors.lost} />
+          <Text style={styles.leaveText}>Nuk je {first}? Dil nga llogaria</Text>
+        </Pressable>
+        <Text style={styles.backNote}>Në kompjuter të përbashkët, dil gjithmonë kur mbaron.</Text>
       </View>
     </View>
   ) : (
@@ -143,9 +152,17 @@ function Preview() {
 }
 
 const styles = StyleSheet.create({
-  who: { ...panel, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20 },
-  whoName: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  back: { ...panel, alignItems: 'center', gap: 12, paddingHorizontal: 28, paddingTop: 32, paddingBottom: 24, borderRadius: 28 },
+  backAvatar: { padding: 4, borderRadius: 50, borderWidth: 2, borderColor: colors.primaryLight },
+  onlineBadge: { position: 'absolute', right: 6, bottom: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.found, borderWidth: 3, borderColor: colors.card },
+  backHello: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: colors.foundBg },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', marginVertical: 2 },
+  orLine: { flex: 1, height: 1, backgroundColor: 'rgba(43,47,54,0.1)' },
+  orText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, alignSelf: 'stretch', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(176,74,63,0.35)' },
+  leaveText: { fontSize: 15, fontFamily: font.medium, color: colors.lost },
+  backNote: { fontSize: 13, fontFamily: font.regular, color: colors.muted, textAlign: 'center' },
   onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.found },
   statusText: { fontSize: 14, fontFamily: font.regular, color: colors.text },
   safe: { flex: 1, backgroundColor: colors.bg },

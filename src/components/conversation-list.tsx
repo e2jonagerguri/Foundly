@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { Ticks } from '@/components/ticks';
+import { tickState } from '@/lib/api';
 import { cleanText } from '@/lib/clean-text';
 import { listTime } from '@/lib/format';
 import type { ConversationSummary } from '@/lib/types';
@@ -25,7 +27,7 @@ export function ConversationList({
       {items.map((c, i) => {
         const on = selected === c.id;
         const unread = c.unread > 0;
-        const preview = c.last_body ? `${c.last_sender === me ? 'Ti: ' : ''}${cleanText(c.last_body)}` : 'Ende pa mesazhe';
+        const preview = c.last_body ? cleanText(c.last_body) : 'Ende pa mesazhe';
         return (
           <Pressable
             key={c.id}
@@ -47,6 +49,7 @@ export function ConversationList({
                 {c.item_title}
               </Text>
               <View style={styles.top}>
+                {c.last_sender === me && c.last_body && <Ticks state={tickState(c.last_at, c)} size={15} />}
                 <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
                   {preview}
                 </Text>
@@ -70,7 +73,7 @@ const styles = StyleSheet.create({
   rowHover: { backgroundColor: '#FAFAF8' },
   rowOn: { backgroundColor: colors.primaryLight },
   main: { flex: 1, minWidth: 0, gap: 2 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flex: 1, fontSize: 16, fontFamily: font.medium, color: colors.text },
   strong: { color: colors.text },
   time: { fontSize: 13, fontFamily: font.regular, color: colors.muted },

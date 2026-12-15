@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowUp, Check, CheckCheck, ShieldCheck, Smile } from 'lucide-react-native';
+import { ArrowUp, ShieldCheck, Smile } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,11 +19,12 @@ import {
 
 import { Avatar } from '@/components/avatar';
 import { EmojiPanel } from '@/components/emoji-panel';
+import { TICK_COLORS, Ticks, tickLabel } from '@/components/ticks';
 import { TypingDots } from '@/components/typing-dots';
 import { BackButton } from '@/components/screen';
 import { KindTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
-import { getConversation, listMessages, markRead, sendMessage, typingChannel, watchConversation, watchMessages } from '@/lib/api';
+import { getConversation, listMessages, markRead, sendMessage, tickState, typingChannel, watchConversation, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { cleanText, hasRudeWords } from '@/lib/clean-text';
 import { clock, dayLabel } from '@/lib/format';
@@ -183,21 +184,16 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
               {newDay && <Text style={styles.day}>{dayLabel(m.created_at)}</Text>}
               <View style={[styles.row, mine && styles.rowMine, grouped && { marginTop: -6 }]}>
                 <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-                  <Text style={[styles.body, mine && styles.bodyMine]}>{cleanText(m.body)}</Text>
+                  <Text style={[styles.body, mine && styles.bodyMine, onlyEmoji(m.body) && styles.bigEmoji]}>{cleanText(m.body)}</Text>
                   <View style={styles.meta}>
                     <Text style={[styles.time, mine && styles.timeMine]}>{clock(m.created_at)}</Text>
-                    {mine &&
-                      (c.other_read_at >= m.created_at ? (
-                        <CheckCheck size={15} color="#BFE6DE" aria-label="Lexuar" />
-                      ) : (
-                        <Check size={15} color="rgba(255,255,255,0.8)" aria-label="Dërguar" />
-                      ))}
+                    {mine && <Ticks state={tickState(m.created_at, c)} />}
                   </View>
                 </View>
               </View>
               {mine && m.id === lastMineId && (
-                <Text style={[styles.status, c.other_read_at >= m.created_at && styles.statusRead]}>
-                  {c.other_read_at >= m.created_at ? `Lexuar ${clock(c.other_read_at)}` : 'Dërguar'}
+                <Text style={[styles.status, { color: TICK_COLORS[tickState(m.created_at, c)] }]}>
+                  {tickState(m.created_at, c) === 'read' ? `Lexuar ${clock(c.other_read_at)}` : tickLabel(tickState(m.created_at, c))}
                 </Text>
               )}
             </View>
@@ -322,6 +318,17 @@ export function starterQuestions(iAmOwner: boolean, kind: 'lost' | 'found' | nul
   return ['Faleminderit shumë që më shkrove!', 'Ku e gjete saktësisht?', 'Kur dhe ku mund të takohemi?'];
 }
 
+/** 1–3 emojis and nothing else: shown large, like WhatsApp. */
+function onlyEmoji(text: string) {
+  const t = text.replace(/\s/g, '');
+  if (!t || t.length > 24) return false;
+  try {
+    return /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+$/u.test(t) && [...t.replace(/[\u200d\ufe0f]/g, '')].length <= 6;
+  } catch {
+    return false;
+  }
+}
+
 function mergeById(a: Message[], b: Message[]): Message[] {
   const seen = new Set(a.map((m) => m.id));
   return [...a, ...b.filter((m) => !seen.has(m.id))].sort((x, y) => x.created_at.localeCompare(y.created_at));
@@ -342,18 +349,18 @@ const styles = StyleSheet.create({
   rowMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '82%', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7, borderRadius: 18, gap: 2 },
   bubbleTheirs: { ...panel, borderRadius: 18, borderBottomLeftRadius: 6 },
-  bubbleMine: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
+  bubbleMine: { backgroundColor: '#DCF2EA', borderBottomRightRadius: 6, borderWidth: 1, borderColor: 'rgba(40,112,106,0.12)' },
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
-  bodyMine: { color: colors.onPrimary },
+  bodyMine: { color: colors.text },
+  bigEmoji: { fontSize: 36, lineHeight: 44 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   status: { alignSelf: 'flex-end', marginTop: 4, marginRight: 4, fontSize: 12, fontFamily: font.medium, color: colors.muted },
-  statusRead: { color: colors.primary },
   typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   typingText: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
   emojiBtn: { width: 44, height: 48, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   rude: { fontSize: 13, fontFamily: font.medium, color: colors.lost },
   time: { alignSelf: 'flex-end', fontSize: 12, fontFamily: font.regular, color: colors.muted },
-  timeMine: { color: 'rgba(255,255,255,0.85)' },
+  timeMine: { color: '#5B6470' },
   composer: { padding: 12, paddingBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: 'rgba(43,47,54,0.08)', backgroundColor: 'rgba(255,255,255,0.85)' },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   input: {

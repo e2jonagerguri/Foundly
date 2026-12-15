@@ -44,8 +44,8 @@ const reports: Report[] = [
 
 // Two sample chats for Arta: she writes to Blerim about his found keys, and Dren writes about her lost wallet.
 const conversations: ConversationRow[] = [
-  { id: 1, item_id: 2, user_a: 'u-blerim', user_b: 'u-arta', a_read_at: ago(40), b_read_at: ago(60), last_message_at: ago(42) },
-  { id: 2, item_id: 1, user_a: 'u-arta', user_b: 'u-dren', a_read_at: ago(200), b_read_at: ago(15), last_message_at: ago(15) },
+  { id: 1, item_id: 2, user_a: 'u-blerim', user_b: 'u-arta', a_read_at: ago(40), b_read_at: ago(60), a_delivered_at: ago(40), b_delivered_at: ago(41), last_message_at: ago(42) },
+  { id: 2, item_id: 1, user_a: 'u-arta', user_b: 'u-dren', a_read_at: ago(200), b_read_at: ago(15), a_delivered_at: ago(200), b_delivered_at: ago(15), last_message_at: ago(15) },
 ];
 
 const messages: Message[] = [
