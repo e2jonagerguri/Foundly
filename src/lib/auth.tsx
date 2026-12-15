@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { DEMO_ADMIN_ID, DEMO_USER_ID, demo } from './demo-store';
 import { supabase } from './supabase';
 import type { Profile } from './types';
+import { t } from './i18n';
 
 type AuthContextValue = {
   ready: boolean;
@@ -18,12 +19,12 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const BLOCKED = 'Llogaria jote është bllokuar. Kontakto ekipin e Foundly.';
+const BLOCKED = t('Llogaria jote është bllokuar. Kontakto ekipin e Foundly.');
 
 function translate(message: string): string {
-  if (/invalid login/i.test(message)) return 'Email-i ose fjalëkalimi është i gabuar.';
-  if (/already registered/i.test(message)) return 'Ky email është i regjistruar tashmë.';
-  if (/password/i.test(message)) return 'Fjalëkalimi duhet të ketë të paktën 8 shkronja.';
+  if (/invalid login/i.test(message)) return t('Email-i ose fjalëkalimi është i gabuar.');
+  if (/already registered/i.test(message)) return t('Ky email është i regjistruar tashmë.');
+  if (/password/i.test(message)) return t('Fjalëkalimi duhet të ketë të paktën 8 shkronja.');
   return message;
 }
 
@@ -62,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ready,
     profile,
     async signIn(email, password) {
-      if (!email.trim() || !password) return 'Plotëso email-in dhe fjalëkalimin.';
+      if (!email.trim() || !password) return t('Plotëso email-in dhe fjalëkalimin.');
       if (!supabase) {
         // Demo: any email works; an email containing "admin" opens the admin account.
         const id = email.toLowerCase().includes('admin') ? DEMO_ADMIN_ID : DEMO_USER_ID;
@@ -80,8 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     },
     async signUp({ fullName, email, password, city }) {
-      if (!fullName.trim() || !email.trim()) return 'Plotëso emrin dhe email-in.';
-      if (password.length < 8) return 'Fjalëkalimi duhet të ketë të paktën 8 shkronja.';
+      if (!fullName.trim() || !email.trim()) return t('Plotëso emrin dhe email-in.');
+      if (password.length < 8) return t('Fjalëkalimi duhet të ketë të paktën 8 shkronja.');
       if (!supabase) {
         setProfile(demo.profiles.find((p) => p.id === DEMO_USER_ID) ?? null);
         return null;
@@ -113,6 +114,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
+  if (!ctx) throw new Error(t('useAuth must be used inside <AuthProvider>'));
   return ctx;
 }

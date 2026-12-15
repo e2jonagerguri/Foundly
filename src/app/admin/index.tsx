@@ -13,6 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
 import { colors, font, ink, panel } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -38,9 +39,9 @@ export default function AdminDashboard() {
     try {
       await setItemStatus(id, status);
       items.reload();
-      notify(status === 'approved' ? 'Postimi u miratua' : 'Postimi u refuzua', undefined, 'success');
+      notify(status === 'approved' ? t('Postimi u miratua') : t('Postimi u refuzua'), undefined, 'success');
     } catch (e) {
-      notify('Veprimi dështoi', (e as Error).message, 'error');
+      notify(t('Veprimi dështoi'), (e as Error).message, 'error');
     }
   }
 
@@ -49,21 +50,21 @@ export default function AdminDashboard() {
 
   return (
     <AdminPage
-      title={`Përshëndetje, ${first}`}
+      title={t('Përshëndetje, {name}', { name: first })}
       subtitle={`${formatDate(new Date().toISOString()).split(',')[0]} · ${
-        !loaded ? '…' : todo === 0 ? 'Gjithçka është në rregull, asgjë nuk pret ty.' : `${todo} ${todo === 1 ? 'gjë pret' : 'gjëra presin'} vendimin tënd.`
+        !loaded ? '…' : todo === 0 ? t('Gjithçka është në rregull, asgjë nuk pret ty.') : t('{n} gjëra presin vendimin tënd.', { n: todo })
       }`}>
       <View style={[styles.strip, !wide && styles.stripCompact]}>
-        <Stat first compact={!wide} value={loaded ? pending.length : undefined} label="Në pritje" hint="presin miratimin" icon={<Clock size={18} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} alert={pending.length > 0} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
-        <Stat compact={!wide} value={reports.data?.length} label="Raportime" hint="të hapura" icon={<Flag size={18} color={colors.lost} />} bg={colors.lostBg} alert={!!reports.data?.length} onPress={() => router.push('/admin/reports')} />
-        <Stat compact={!wide} value={loaded ? live.length : undefined} label="Aktive" hint="postime publike" icon={<Package size={18} color={colors.primary} />} bg={colors.primaryLight} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'approved' } })} />
-        <Stat compact={!wide} value={loaded ? returned : undefined} label="U kthyen" hint="te pronari" icon={<CircleCheck size={18} color={colors.found} />} bg={colors.foundBg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'returned' } })} />
+        <Stat first compact={!wide} value={loaded ? pending.length : undefined} label={t('Në pritje')} hint={t('presin miratimin')} icon={<Clock size={18} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} alert={pending.length > 0} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
+        <Stat compact={!wide} value={reports.data?.length} label={t('Raportime')} hint={t('të hapura')} icon={<Flag size={18} color={colors.lost} />} bg={colors.lostBg} alert={!!reports.data?.length} onPress={() => router.push('/admin/reports')} />
+        <Stat compact={!wide} value={loaded ? live.length : undefined} label={t('Aktive')} hint={t('postime publike')} icon={<Package size={18} color={colors.primary} />} bg={colors.primaryLight} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'approved' } })} />
+        <Stat compact={!wide} value={loaded ? returned : undefined} label={t('U kthyen')} hint={t('te pronari')} icon={<CircleCheck size={18} color={colors.found} />} bg={colors.foundBg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'returned' } })} />
       </View>
 
       <View style={styles.cols}>
-        <Panel title="Në pritje të miratimit" grow={2} right={pending.length > 0 ? <Pill label={`${pending.length}`} bg={colors.bg} color={colors.text} /> : undefined}>
+        <Panel title={t('Në pritje të miratimit')} grow={2} right={pending.length > 0 ? <Pill label={`${pending.length}`} bg={colors.bg} color={colors.text} /> : undefined}>
           {loaded && pending.length === 0 && (
-            <EmptyState inline icon={<CircleCheck size={16} color={colors.found} />} title="Radha është bosh" text="Postimet e reja dalin këtu para se të bëhen publike." />
+            <EmptyState inline icon={<CircleCheck size={16} color={colors.found} />} title={t('Radha është bosh')} text={t('Postimet e reja dalin këtu para se të bëhen publike.')} />
           )}
           {pending.slice(0, 6).map((i) => (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
@@ -76,7 +77,7 @@ export default function AdminDashboard() {
                 <View style={styles.meta}>
                   <MapPin size={12} color={colors.muted} />
                   <Text style={styles.muted}>
-                    {i.city} · {i.owner?.full_name ?? 'Përdorues'} · {timeAgo(i.created_at)}
+                    {i.city} · {i.owner?.full_name ?? t('Përdorues')} · {timeAgo(i.created_at)}
                   </Text>
                 </View>
                 {!!i.description && (
@@ -86,16 +87,16 @@ export default function AdminDashboard() {
                 )}
               </View>
               <View style={styles.actions}>
-                <Button small variant="secondary" label="Refuzo" onPress={() => decide(i.id, 'rejected')} />
-                <Button small label="Mirato" onPress={() => decide(i.id, 'approved')} />
+                <Button small variant="secondary" label={t('Refuzo')} onPress={() => decide(i.id, 'rejected')} />
+                <Button small label={t('Mirato')} onPress={() => decide(i.id, 'approved')} />
               </View>
             </Row>
           ))}
-          {pending.length > 6 && <FooterLink label={`Shiko të ${pending.length} postimet në pritje`} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />}
+          {pending.length > 6 && <FooterLink label={t('Shiko të {n} postimet në pritje', { n: pending.length })} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />}
         </Panel>
 
-          <Panel grow={1} title="Raportimet" right={<LinkText label="Të gjitha" onPress={() => router.push('/admin/reports')} />}>
-            {reports.data?.length === 0 && <EmptyState inline icon={<ShieldCheck size={16} color={colors.found} />} title="Asnjë raportim i hapur" text="Gjithçka në rregull." />}
+          <Panel grow={1} title={t('Raportimet')} right={<LinkText label={t('Të gjitha')} onPress={() => router.push('/admin/reports')} />}>
+            {reports.data?.length === 0 && <EmptyState inline icon={<ShieldCheck size={16} color={colors.found} />} title={t('Asnjë raportim i hapur')} text={t('Gjithçka në rregull.')} />}
             {reports.data?.slice(0, 4).map((r) => (
               <Row key={r.id} onPress={() => router.push('/admin/reports')}>
                 <View style={styles.flag}>
@@ -104,7 +105,7 @@ export default function AdminDashboard() {
                 <View style={styles.info}>
                   <Text style={styles.itemTitle} numberOfLines={1}>{r.reason}</Text>
                   <Text style={styles.muted} numberOfLines={1}>
-                    “{r.item?.title ?? 'Postim i fshirë'}” · {timeAgo(r.created_at)}
+                    “{r.item?.title ?? t('Postim i fshirë')}” · {timeAgo(r.created_at)}
                   </Text>
                 </View>
               </Row>
@@ -114,24 +115,24 @@ export default function AdminDashboard() {
       </View>
 
       <View style={[styles.cols, { alignItems: 'flex-start' }]}>
-        <Panel grow={2} title="Postimet e fundit" right={<LinkText label="Të gjitha postimet" onPress={() => router.push('/admin/posts')} />}>
-          {loaded && all.length === 0 && <EmptyState inline icon={<Inbox size={16} color={colors.muted} />} title="Ende pa postime" text="Postimi i parë do të shfaqet këtu." />}
+        <Panel grow={2} title={t('Postimet e fundit')} right={<LinkText label={t('Të gjitha postimet')} onPress={() => router.push('/admin/posts')} />}>
+          {loaded && all.length === 0 && <EmptyState inline icon={<Inbox size={16} color={colors.muted} />} title={t('Ende pa postime')} text={t('Postimi i parë do të shfaqet këtu.')} />}
           {all.slice(0, 6).map((i) => (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
               <ItemThumb kind={i.kind} photos={i.photos} category={i.category} size={44} />
               <View style={styles.info}>
                 <Text style={styles.itemTitle} numberOfLines={1}>{i.title}</Text>
                 <Text style={styles.muted} numberOfLines={1}>
-                  {i.city} · {i.owner?.full_name ?? 'Përdorues'} · {timeAgo(i.created_at)}
+                  {i.city} · {i.owner?.full_name ?? t('Përdorues')} · {timeAgo(i.created_at)}
                 </Text>
               </View>
               <KindTag kind={i.kind} />
-              {i.status === 'rejected' ? <Pill label="Jo publik" bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={i.status} />}
+              {i.status === 'rejected' ? <Pill label={t('Jo publik')} bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={i.status} />}
             </Row>
           ))}
         </Panel>
-          <Panel grow={1} title="Postime aktive sipas qytetit">
-            {loaded && cities.length === 0 && <EmptyState inline icon={<MapPin size={16} color={colors.muted} />} title="Ende pa postime aktive" text="Grafiku mbushet kur miratohen postimet e para." />}
+          <Panel grow={1} title={t('Postime aktive sipas qytetit')}>
+            {loaded && cities.length === 0 && <EmptyState inline icon={<MapPin size={16} color={colors.muted} />} title={t('Ende pa postime aktive')} text={t('Grafiku mbushet kur miratohen postimet e para.')} />}
             {cities.length > 0 && (
               <View style={styles.bars}>
                 {cities.map(([city, n]) => (

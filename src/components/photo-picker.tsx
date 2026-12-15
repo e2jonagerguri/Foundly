@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type Pr
 
 import { MAX_PHOTOS, pickPhotos, type LocalPhoto } from '@/lib/photos';
 import { colors, font, ink, tint } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -37,10 +38,10 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
     <View style={styles.wrap}>
       <View style={styles.head}>
         <Text style={styles.label} nativeID="photos-label">
-          Foto
+          {t('Foto')}
         </Text>
         <Text style={styles.count}>
-          {value.length} nga {MAX_PHOTOS}
+          {t('{n} nga {max}', { n: value.length, max: MAX_PHOTOS })}
         </Text>
       </View>
 
@@ -51,11 +52,11 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
             {i === 0 ? (
               <View style={styles.mainTag}>
                 <Star size={12} color={colors.onPrimary} fill={colors.onPrimary} />
-                <Text style={styles.mainTagText}>Kryesore</Text>
+                <Text style={styles.mainTagText}>{t('Kryesore')}</Text>
               </View>
             ) : (
-              <Pressable role="button" aria-label={`Bëje foton ${i + 1} kryesore`} onPress={() => makeMain(i)} style={(s: Hover) => [styles.makeMain, s.hovered && { opacity: 1 }]}>
-                <Text style={styles.makeMainText}>Bëje kryesore</Text>
+              <Pressable role="button" aria-label={t('Bëje foton {n} kryesore', { n: i + 1 })} onPress={() => makeMain(i)} style={(s: Hover) => [styles.makeMain, s.hovered && { opacity: 1 }]}>
+                <Text style={styles.makeMainText}>{t('Bëje kryesore')}</Text>
               </Pressable>
             )}
             <Pressable role="button" aria-label={`Hiq foton ${i + 1}`} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: ink(0.85) }]}>
@@ -67,7 +68,7 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
         {room > 0 && (
           <Pressable
             role="button"
-            aria-label="Shto foto"
+            aria-label={t('Shto foto')}
             disabled={busy}
             onPress={() => add('library')}
             style={(s: Hover) => [styles.tile, styles.add, s.hovered && styles.addHover, s.pressed && { transform: [{ scale: 0.98 }] }]}>
@@ -76,7 +77,7 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
             ) : (
               <>
                 <ImagePlus size={24} color={colors.primary} />
-                <Text style={styles.addText}>{value.length ? 'Shto edhe' : 'Shto foto'}</Text>
+                <Text style={styles.addText}>{value.length ? t('Shto edhe') : t('Shto foto')}</Text>
               </>
             )}
           </Pressable>
@@ -86,11 +87,11 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
       {room > 0 && Platform.OS !== 'web' && (
         <Pressable role="button" onPress={() => add('camera')} style={(s: Hover) => [styles.camera, s.hovered && styles.addHover]}>
           <Camera size={18} color={colors.primary} />
-          <Text style={styles.addText}>Bëj foto me kamerë</Text>
+          <Text style={styles.addText}>{t('Bëj foto me kamerë')}</Text>
         </Pressable>
       )}
 
-      <Text style={styles.hint}>Një foto e qartë e ndihmon pronarin ta njohë sendin menjëherë. Fotot zvogëlohen para se të ngarkohen.</Text>
+      <Text style={styles.hint}>{t('Një foto e qartë e ndihmon pronarin ta njohë sendin menjëherë. Fotot zvogëlohen para se të ngarkohen.')}</Text>
       {warning && <Text style={styles.warning}>{warning}</Text>}
       {error && <Text style={styles.error}>{error}</Text>}
     </View>

@@ -1,3 +1,4 @@
+import { EN_MORE, EN_PAGES } from './i18n-en-pages';
 import { getPrefs, usePrefs } from './prefs';
 
 /**
@@ -5,7 +6,7 @@ import { getPrefs, usePrefs } from './prefs';
  * `t('Ballina')` gives "Home" when English is chosen in Settings, and the Albanian text otherwise
  * (also for any text that has no English yet). `{name}` placeholders are filled from `vars`.
  */
-const EN: Record<string, string> = {
+const EN_BASE: Record<string, string> = {
   // navigation
   Ballina: 'Home',
   Mesazhet: 'Messages',
@@ -123,6 +124,8 @@ const EN: Record<string, string> = {
   'Adminët nuk mund ta fshijnë llogarinë nga këtu.': 'Admins cannot delete their account from here.',
   Kthehu: 'Back',
 };
+
+const EN: Record<string, string> = { ...EN_BASE, ...EN_PAGES, ...EN_MORE };
 
 export type Lang = 'sq' | 'en';
 

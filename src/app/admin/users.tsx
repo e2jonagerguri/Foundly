@@ -16,6 +16,7 @@ import { formatDate, timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { AdminUser } from '@/lib/types';
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Filter = 'all' | 'user' | 'admin' | 'blocked';
 
@@ -40,19 +41,19 @@ export default function AdminUsers() {
     try {
       await setBlocked(p.id, blocked);
       reload();
-      notify(blocked ? `${p.full_name} u bllokua` : `${p.full_name} u zhbllokua`, undefined, 'success', blocked ? { label: 'Zhbëj', onPress: () => toggle(p, false) } : undefined);
+      notify(blocked ? `${p.full_name} u bllokua` : `${p.full_name} u zhbllokua`, undefined, 'success', blocked ? { label: t('Zhbëj'), onPress: () => toggle(p, false) } : undefined);
     } catch (e) {
-      notify('Veprimi dështoi', (e as Error).message, 'error');
+      notify(t('Veprimi dështoi'), (e as Error).message, 'error');
     }
   }
 
   async function save(v: UserFormResult) {
     if (form?.user) {
       await adminUpdateUser(form.user.id, v);
-      notify('Ndryshimet u ruajtën', undefined, 'success');
+      notify(t('Ndryshimet u ruajtën'), undefined, 'success');
     } else {
       await adminCreateUser({ ...v, email: v.email ?? '', password: v.password ?? '' });
-      notify(`Llogaria e ${v.full_name} u krijua`, `Mund të hyjë me ${v.email}.`, 'success');
+      notify(t('Llogaria e {name} u krijua', { name: v.full_name }), t('Mund të hyjë me {email}.', { email: v.email ?? '' }), 'success');
     }
     setForm(null);
     reload();
@@ -61,50 +62,50 @@ export default function AdminUsers() {
   const remove = (p: AdminUser) => {
     const n = posts.get(p.id) ?? 0;
     confirm(
-      `Fshi llogarinë e ${p.full_name}?`,
-      `Fshihen llogaria${n ? `, ${n} ${n === 1 ? 'postim' : 'postime'}` : ''}, bisedat dhe mesazhet e tij. Kjo nuk kthehet mbrapsht. Nëse vetëm do ta ndalosh, përdor Blloko.`,
+      t('Fshi llogarinë e {name}?', { name: p.full_name }),
+      n ? t('Fshihen llogaria, {n} postime, bisedat dhe mesazhet e tij. Kjo nuk kthehet mbrapsht. Nëse vetëm do ta ndalosh, përdor Blloko.', { n }) : t('Fshihen llogaria, bisedat dhe mesazhet e tij. Kjo nuk kthehet mbrapsht. Nëse vetëm do ta ndalosh, përdor Blloko.'),
       async () => {
         try {
           await adminDeleteUser(p.id);
           reload();
           items.reload();
-          notify('Llogaria u fshi', undefined, 'success');
+          notify(t('Llogaria u fshi'), undefined, 'success');
         } catch (e) {
-          notify('Fshirja dështoi', (e as Error).message, 'error');
+          notify(t('Fshirja dështoi'), (e as Error).message, 'error');
         }
       },
-      'Fshi llogarinë',
+      t('Fshi llogarinë'),
     );
   };
 
   const block = (p: AdminUser) =>
-    confirm(`Blloko ${p.full_name}?`, 'Nuk mund të postojë as të shkruajë mesazhe derisa ta zhbllokosh. Postimet e tij mbeten; i heq nga faqja Postimet nëse duhet.', () => toggle(p, true), 'Blloko');
+    confirm(`Blloko ${p.full_name}?`, t('Nuk mund të postojë as të shkruajë mesazhe derisa ta zhbllokosh. Postimet e tij mbeten; i heq nga faqja Postimet nëse duhet.'), () => toggle(p, true), t('Blloko'));
 
   return (
     <AdminPage
-      title="Përdoruesit"
-      subtitle={`${all.length} llogari gjithsej.`}
-      right={<Button icon={<UserPlus size={18} color={colors.onPrimary} />} label="Shto përdorues" onPress={() => setForm({})} />}>
+      title={t('Përdoruesit')}
+      subtitle={t('{n} llogari gjithsej.', { n: all.length })}
+      right={<Button icon={<UserPlus size={18} color={colors.onPrimary} />} label={t('Shto përdorues')} onPress={() => setForm({})} />}>
       <View style={[styles.controls, wide && { flexDirection: 'row', alignItems: 'center' }]}>
         <View style={wide ? { flex: 1, maxWidth: 420 } : undefined}>
-          <SearchBox value={q} onChange={setQ} placeholder="Kërko emër, email ose qytet" />
+          <SearchBox value={q} onChange={setQ} placeholder={t('Kërko emër, email ose qytet')} />
         </View>
         <Tabs
-          label="Filtro përdoruesit"
+          label={t('Filtro përdoruesit')}
           value={filter}
           onChange={setFilter}
           tabs={[
-            { key: 'all', label: 'Të gjithë', count: all.length },
-            { key: 'user', label: 'Përdorues', count: all.filter((p) => p.role === 'user').length },
-            { key: 'admin', label: 'Admin', count: all.filter((p) => p.role === 'admin').length },
-            { key: 'blocked', label: 'Të bllokuar', count: all.filter((p) => p.is_blocked).length },
+            { key: 'all', label: t('Të gjithë'), count: all.length },
+            { key: 'user', label: t('Përdorues'), count: all.filter((p) => p.role === 'user').length },
+            { key: 'admin', label: t('Admin'), count: all.filter((p) => p.role === 'admin').length },
+            { key: 'blocked', label: t('Të bllokuar'), count: all.filter((p) => p.is_blocked).length },
           ]}
         />
       </View>
 
-      <Panel title={`${shown.length} ${shown.length === 1 ? 'përdorues' : 'përdorues'}`}>
-        {error && <EmptyState icon={<UserRound size={22} color={colors.lost} />} title="Lista nuk u ngarkua" text={error} />}
-        {data && shown.length === 0 && <EmptyState icon={<UserRound size={22} color={colors.primary} />} title="Askush nuk përputhet" text="Provo një emër tjetër ose hiq filtrin." />}
+      <Panel title={`${shown.length} ${shown.length === 1 ? t('përdorues') : t('përdorues')}`}>
+        {error && <EmptyState icon={<UserRound size={22} color={colors.lost} />} title={t('Lista nuk u ngarkua')} text={error} />}
+        {data && shown.length === 0 && <EmptyState icon={<UserRound size={22} color={colors.primary} />} title={t('Askush nuk përputhet')} text={t('Provo një emër tjetër ose hiq filtrin.')} />}
         {shown.map((p) => {
           const n = posts.get(p.id) ?? 0;
           const self = p.id === me?.id;
@@ -114,13 +115,13 @@ export default function AdminUsers() {
               <View style={styles.info}>
                 <View style={styles.nameRow}>
                   <Text style={styles.name}>{p.full_name}</Text>
-                  {self && <Pill label="Ti" bg={colors.bg} color={colors.muted} />}
-                  {p.role === 'admin' && <Pill label="Admin" bg={colors.primaryLight} color={colors.primary} />}
-                  {p.is_blocked && <Pill label="Bllokuar" bg={colors.lostBg} color={colors.lost} />}
+                  {self && <Pill label={t('Ti')} bg={colors.bg} color={colors.muted} />}
+                  {p.role === 'admin' && <Pill label={t('Admin')} bg={colors.primaryLight} color={colors.primary} />}
+                  {p.is_blocked && <Pill label={t('Bllokuar')} bg={colors.lostBg} color={colors.lost} />}
                 </View>
                 {!!p.email && <Text style={styles.email} numberOfLines={1}>{p.email}</Text>}
                 <Text style={styles.muted} numberOfLines={1}>
-                  {p.city ?? 'Pa qytet'} · u regjistrua {formatDate(p.created_at).split(',')[0]}
+                  {p.city ?? t('Pa qytet')} · u regjistrua {formatDate(p.created_at).split(',')[0]}
                   {p.last_sign_in_at ? ` · hyri ${timeAgo(p.last_sign_in_at)}` : ''}
                 </Text>
               </View>
@@ -132,7 +133,7 @@ export default function AdminUsers() {
                   style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.postsLink, n > 0 && s.hovered && styles.postsLinkHover]}>
                   <FileText size={15} color={n ? colors.primary : colors.muted} />
                   <Text style={[styles.postsText, !n && { color: colors.muted }]}>
-                    {n} {n === 1 ? 'postim' : 'postime'}
+                    {n} {n === 1 ? t('postim') : t('postime')}
                   </Text>
                 </Pressable>
                 <Pressable aria-label={`Ndrysho ${p.full_name}`} onPress={() => setForm({ user: p })} style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.iconBtn, s.hovered && styles.iconBtnHover]}>
@@ -140,12 +141,12 @@ export default function AdminUsers() {
                 </Pressable>
                 {p.role !== 'admin' &&
                   (p.is_blocked ? (
-                    <Button small variant="secondary" label="Zhblloko" onPress={() => toggle(p, false)} style={styles.btn} />
+                    <Button small variant="secondary" label={t('Zhblloko')} onPress={() => toggle(p, false)} style={styles.btn} />
                   ) : (
-                    <Button small variant="dangerOutline" icon={<Ban size={15} color={colors.lost} />} label="Blloko" onPress={() => block(p)} style={styles.btn} />
+                    <Button small variant="dangerOutline" icon={<Ban size={15} color={colors.lost} />} label={t('Blloko')} onPress={() => block(p)} style={styles.btn} />
                   ))}
                 {p.role === 'admin' && <View style={styles.btn} />}
-                {p.role !== 'admin' && !self ? <TrashButton label={`Fshi llogarinë e ${p.full_name}`} onPress={() => remove(p)} /> : <View style={{ width: 44 }} />}
+                {p.role !== 'admin' && !self ? <TrashButton label={t('Fshi llogarinë e {name}', { name: p.full_name })} onPress={() => remove(p)} /> : <View style={{ width: 44 }} />}
               </View>
             </Row>
           );

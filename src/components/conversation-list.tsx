@@ -7,6 +7,7 @@ import { cleanText } from '@/lib/clean-text';
 import { listTime } from '@/lib/format';
 import type { ConversationSummary } from '@/lib/types';
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -27,13 +28,13 @@ export function ConversationList({
       {items.map((c, i) => {
         const on = selected === c.id;
         const unread = c.unread > 0;
-        const preview = c.last_body ? cleanText(c.last_body) : 'Ende pa mesazhe';
+        const preview = c.last_body ? cleanText(c.last_body) : t('Ende pa mesazhe');
         return (
           <Pressable
             key={c.id}
             role="listitem"
             aria-current={on ? 'true' : undefined}
-            aria-label={`${c.other_name}, ${c.item_title}${unread ? `, ${c.unread} të palexuara` : ''}`}
+            aria-label={`${c.other_name}, ${c.item_title}${unread ? `, ${t('{n} të palexuara', { n: c.unread })}` : ''}`}
             onPress={() => onSelect(c.id)}
             style={(s: Hover) => [styles.row, i > 0 && styles.divider, on && styles.rowOn, !on && s.hovered && styles.rowHover]}>
             <Avatar name={c.other_name} size={46} />
@@ -45,7 +46,7 @@ export function ConversationList({
                 <Text style={[styles.time, unread && { color: colors.primary }]}>{listTime(c.last_at)}</Text>
               </View>
               <Text style={styles.item} numberOfLines={1}>
-                {c.i_am_owner ? 'Për postimin tënd: ' : ''}
+                {c.i_am_owner ? t('Për postimin tënd: ') : ''}
                 {c.item_title}
               </Text>
               <View style={styles.top}>

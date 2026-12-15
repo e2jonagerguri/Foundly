@@ -18,11 +18,12 @@ import { useAuth } from '@/lib/auth';
 import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
 import type { Holder, ItemKind } from '@/lib/types';
 import { colors, font } from '@/theme';
+import { t } from '@/lib/i18n';
 
 const HOLDERS: { value: Holder; label: string }[] = [
-  { value: 'finder', label: 'Me mua' },
-  { value: 'police', label: 'Te Policia' },
-  { value: 'business', label: 'Te një biznes' },
+  { value: 'finder', label: t('Me mua') },
+  { value: 'police', label: t('Te Policia') },
+  { value: 'business', label: t('Te një biznes') },
 ];
 
 export default function PostScreen() {
@@ -60,8 +61,8 @@ export default function PostScreen() {
 
   async function submit() {
     if (!profile) return;
-    if (title.trim().length < 2) return setError(found ? 'Shkruaj çfarë ke gjetur.' : 'Shkruaj çfarë ke humbur.');
-    if (!place.text.trim() && !place.point) return setError(found ? 'Shkruaj ku e ke gjetur.' : 'Shkruaj ku e ke humbur.');
+    if (title.trim().length < 2) return setError(found ? t('Shkruaj çfarë ke gjetur.') : t('Shkruaj çfarë ke humbur.'));
+    if (!place.text.trim() && !place.point) return setError(found ? t('Shkruaj ku e ke gjetur.') : t('Shkruaj ku e ke humbur.'));
     setError(null);
     setBusy(true);
     let paths: string[] = [];
@@ -95,14 +96,14 @@ export default function PostScreen() {
   return (
     <Screen
       footer={
-        <Button label={found ? 'Publiko sendin e gjetur' : 'Publiko postimin'} onPress={submit} loading={busy} style={wide ? { minWidth: 280 } : { flex: 1 }} />
+        <Button label={found ? t('Publiko sendin e gjetur') : t('Publiko postimin')} onPress={submit} loading={busy} style={wide ? { minWidth: 280 } : { flex: 1 }} />
       }>
       <PageHeader
-        title="Posto një send"
+        title={t('Posto një send')}
         subtitle={
           found
-            ? 'Faleminderit që po ndihmon. Pronari e gjen postimin sipas qytetit dhe llojit.'
-            : 'Posto si pronar, ose kalo te “E kam gjetur” nëse ke gjetur diçka.'
+            ? t('Faleminderit që po ndihmon. Pronari e gjen postimin sipas qytetit dhe llojit.')
+            : t('Posto si pronar, ose kalo te “E kam gjetur” nëse ke gjetur diçka.')
         }
       />
       <View style={wide ? { maxWidth: 420 } : undefined}>
@@ -110,18 +111,18 @@ export default function PostScreen() {
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'lost', label: 'E kam humbur' },
-            { value: 'found', label: 'E kam gjetur' },
+            { value: 'lost', label: t('E kam humbur') },
+            { value: 'found', label: t('E kam gjetur') },
           ]}
         />
       </View>
 
       <View style={[styles.cols, wide && styles.colsWide]}>
         <View style={[styles.col, wide && styles.colWide]}>
-          <FormSection title="Sendi">
+          <FormSection title={t('Sendi')}>
             <Field
-              label={found ? 'Çfarë ke gjetur?' : 'Çfarë ke humbur?'}
-              placeholder="p.sh. Portofol, çelësa, telefon"
+              label={found ? t('Çfarë ke gjetur?') : t('Çfarë ke humbur?')}
+              placeholder={t('p.sh. Portofol, çelësa, telefon')}
               value={title}
               onChangeText={setTitle}
             />
@@ -131,15 +132,15 @@ export default function PostScreen() {
               onChange={setPhotos}
               warning={
                 found && category === 'dokumente'
-                  ? 'Para se ta fotografosh dokumentin, mbulo emrin, fotografinë e personit dhe numrat personalë.'
+                  ? t('Para se ta fotografosh dokumentin, mbulo emrin, fotografinë e personit dhe numrat personalë.')
                   : null
               }
             />
-            <Field label="Përshkrimi" placeholder="Ngjyra, marka, shenja dalluese…" multiline value={description} onChangeText={setDescription} />
+            <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
           </FormSection>
         </View>
         <View style={[styles.col, wide && styles.colWide]}>
-          <FormSection title="Vendi dhe koha">
+          <FormSection title={t('Vendi dhe koha')}>
             <CityPicker
               value={city}
               onChange={(c) => {
@@ -150,20 +151,20 @@ export default function PostScreen() {
             />
             <LocationPicker
               ref={where}
-              label={found ? 'Ku e ke gjetur?' : 'Ku e ke humbur?'}
-              placeholder="p.sh. Rr. Nëna Terezë, pranë parkut"
+              label={found ? t('Ku e ke gjetur?') : t('Ku e ke humbur?')}
+              placeholder={t('p.sh. Rr. Nëna Terezë, pranë parkut')}
               city={city}
               value={place}
               onChange={setPlace}
               onCity={setCity}
             />
-            <WhenPicker label={found ? 'Kur e ke gjetur?' : 'Kur e ke humbur?'} value={when} onChange={setWhen} />
+            <WhenPicker label={found ? t('Kur e ke gjetur?') : t('Kur e ke humbur?')} value={when} onChange={setWhen} />
           </FormSection>
 
           {found && (
-            <FormSection title="Për pronarin" note="Këto e mbrojnë pronarin dhe ty.">
+            <FormSection title={t('Për pronarin')} note={t('Këto e mbrojnë pronarin dhe ty.')}>
               <View style={styles.group}>
-                <Text style={styles.label}>Ku ndodhet sendi tani?</Text>
+                <Text style={styles.label}>{t('Ku ndodhet sendi tani?')}</Text>
                 <View role="radiogroup" style={styles.chips}>
                   {HOLDERS.map((h) => (
                     <Chip key={h.value} label={h.label} selected={holder === h.value} onPress={() => setHolder(h.value)} />
@@ -171,24 +172,24 @@ export default function PostScreen() {
                 </View>
               </View>
               <Field
-                label="Pyetje verifikimi"
-                hint="Vetëm pronari duhet ta dijë përgjigjen."
-                placeholder="p.sh. Çfarë ngjyre ka varësja?"
+                label={t('Pyetje verifikimi')}
+                hint={t('Vetëm pronari duhet ta dijë përgjigjen.')}
+                placeholder={t('p.sh. Çfarë ngjyre ka varësja?')}
                 value={question}
                 onChangeText={setQuestion}
               />
               <View style={styles.toggle}>
                 <EyeOff size={20} color={colors.text} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.label}>Fshih detajet personale</Text>
-                  <Text style={styles.help}>Emri ose numri në dokument nuk shfaqen.</Text>
+                  <Text style={styles.label}>{t('Fshih detajet personale')}</Text>
+                  <Text style={styles.help}>{t('Emri ose numri në dokument nuk shfaqen.')}</Text>
                 </View>
                 <Switch
                   value={hidePersonal}
                   onValueChange={setHidePersonal}
                   trackColor={{ true: colors.primary, false: colors.track }}
                   thumbColor={colors.card}
-                  accessibilityLabel="Fshih detajet personale"
+                  accessibilityLabel={t('Fshih detajet personale')}
                 />
               </View>
             </FormSection>
@@ -207,17 +208,17 @@ export default function PostScreen() {
               <Check size={34} color={colors.onPrimary} strokeWidth={2.5} />
             </View>
           }
-          title="Postimi u dërgua"
+          title={t('Postimi u dërgua')}
           primary={{
-            label: 'Shiko postimet e mia',
+            label: t('Shiko postimet e mia'),
             onPress: () => {
               setSent(false);
               router.replace('/profile');
             },
           }}
-          secondary={{ label: 'Posto një tjetër', onPress: () => setSent(false) }}
+          secondary={{ label: t('Posto një tjetër'), onPress: () => setSent(false) }}
           onDismiss={() => setSent(false)}>
-          Një admin e kontrollon dhe pastaj del publik. Do ta shohësh te profili me shenjën “Në pritje” deri atëherë.
+          {t('Një admin e kontrollon dhe pastaj del publik. Do ta shohësh te profili me shenjën “Në pritje” deri atëherë.')}
         </Dialog>
       )}
     </Screen>

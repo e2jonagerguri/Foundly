@@ -3,6 +3,7 @@ import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
 import { supabase } from './supabase';
 import type { AdminStats, AdminUser, AdminUserInput, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
+import { t } from './i18n';
 
 const ITEM_SELECT = '*, owner:profiles(full_name)';
 
@@ -191,7 +192,7 @@ export async function setBlocked(userId: string, blocked: boolean): Promise<void
 // ---------- My account (Settings) ----------
 export async function updateMyProfile(id: string, input: { full_name: string; city: string | null }): Promise<void> {
   const full_name = input.full_name.trim();
-  if (full_name.length < 2 || full_name.length > 80) throw new Error('Emri duhet të ketë 2 deri në 80 shkronja');
+  if (full_name.length < 2 || full_name.length > 80) throw new Error(t('Emri duhet të ketë 2 deri në 80 shkronja'));
   if (!supabase) {
     const p = demo.profiles.find((x) => x.id === id);
     if (p) Object.assign(p, { full_name, city: input.city });
@@ -210,23 +211,23 @@ export async function myEmail(): Promise<string | null> {
 
 /** Checks the current password first, so an open laptop is not enough to take over the account. */
 export async function changePassword(current: string, next: string): Promise<void> {
-  if (next.length < 8) throw new Error('Fjalëkalimi i ri duhet të ketë të paktën 8 shenja');
+  if (next.length < 8) throw new Error(t('Fjalëkalimi i ri duhet të ketë të paktën 8 shenja'));
   if (!supabase) return;
   const email = await myEmail();
-  if (!email) throw new Error('Hyr përsëri');
+  if (!email) throw new Error(t('Hyr përsëri'));
   const check = await supabase.auth.signInWithPassword({ email, password: current });
-  if (check.error) throw new Error('Fjalëkalimi i tanishëm është i gabuar');
+  if (check.error) throw new Error(t('Fjalëkalimi i tanishëm është i gabuar'));
   const { error } = await supabase.auth.updateUser({ password: next });
-  if (error) throw new Error(/same|different/i.test(error.message) ? 'Fjalëkalimi i ri duhet të ndryshojë nga i vjetri' : error.message);
+  if (error) throw new Error(/same|different/i.test(error.message) ? t('Fjalëkalimi i ri duhet të ndryshojë nga i vjetri') : error.message);
 }
 
 /** Supabase sends a confirmation link to the new address; the email changes once it is opened. */
 export async function changeEmail(next: string): Promise<void> {
   const email = next.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email-i nuk duket i saktë');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(t('Email-i nuk duket i saktë'));
   if (!supabase) return;
   const { error } = await supabase.auth.updateUser({ email });
-  if (error) throw new Error(/already|registered|exists/i.test(error.message) ? 'Ky email ka tashmë një llogari' : error.message);
+  if (error) throw new Error(/already|registered|exists/i.test(error.message) ? t('Ky email ka tashmë një llogari') : error.message);
 }
 
 export async function deleteMyAccount(id: string): Promise<void> {
@@ -237,7 +238,7 @@ export async function deleteMyAccount(id: string): Promise<void> {
     return;
   }
   const { data, error } = await supabase.rpc('delete_my_account');
-  if (error && /delete_my_account/.test(error.message)) throw new Error('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.');
+  if (error && /delete_my_account/.test(error.message)) throw new Error(t('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.'));
   fail(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
@@ -254,7 +255,7 @@ export async function adminUsers(): Promise<AdminUser[]> {
       .map((p) => ({ ...p, email: (p as AdminUser).email ?? demoEmail(p.full_name), last_sign_in_at: (p as AdminUser).last_sign_in_at ?? null }));
   }
   const { data, error } = await supabase.rpc('admin_users');
-  if (error && /admin_users/.test(error.message)) throw new Error('Mungon funksioni admin_users. Ekzekuto migrimin 20261215030000_admin_users.sql në Supabase.');
+  if (error && /admin_users/.test(error.message)) throw new Error(t('Mungon funksioni admin_users. Ekzekuto migrimin 20261215030000_admin_users.sql në Supabase.'));
   fail(error);
   return (data ?? []) as AdminUser[];
 }
@@ -262,7 +263,7 @@ export async function adminUsers(): Promise<AdminUser[]> {
 export async function adminCreateUser(input: AdminUserInput & { email: string; password: string }): Promise<void> {
   if (!supabase) {
     const email = input.email.trim().toLowerCase();
-    if ((demo.profiles as AdminUser[]).some((p) => (p.email ?? demoEmail(p.full_name)) === email)) throw new Error('Ky email ka tashmë një llogari');
+    if ((demo.profiles as AdminUser[]).some((p) => (p.email ?? demoEmail(p.full_name)) === email)) throw new Error(t('Ky email ka tashmë një llogari'));
     demo.profiles.push({
       id: `u-${Date.now()}`,
       full_name: input.full_name.trim(),
@@ -368,11 +369,11 @@ function demoSummary(c: (typeof demo.conversations)[number], me: string): Conver
   return {
     id: c.id,
     item_id: c.item_id,
-    item_title: item?.title ?? 'Postim i fshehur',
+    item_title: item?.title ?? t('Postim i fshehur'),
     item_kind: item?.kind ?? null,
     i_am_owner: c.user_a === me,
     other_id: otherId,
-    other_name: other?.full_name ?? 'Përdorues',
+    other_name: other?.full_name ?? t('Përdorues'),
     last_body: last?.body ?? null,
     last_sender: last?.sender_id ?? null,
     last_at: c.last_message_at,
@@ -400,8 +401,8 @@ export async function listConversations(me: string): Promise<ConversationSummary
 export async function startConversation(itemId: number, me: string): Promise<number> {
   if (!supabase) {
     const item = demo.items.find((i) => i.id === itemId);
-    if (!item) throw new Error('Postimi nuk u gjet.');
-    if (item.owner_id === me) throw new Error('Ky është postimi yt.');
+    if (!item) throw new Error(t('Postimi nuk u gjet.'));
+    if (item.owner_id === me) throw new Error(t('Ky është postimi yt.'));
     const found = demo.conversations.find((c) => c.item_id === itemId && c.user_b === me);
     if (found) return found.id;
     const id = demo.nextConversationId++;
@@ -433,8 +434,8 @@ export async function listMessages(conversationId: number): Promise<Message[]> {
 
 export async function sendMessage(conversationId: number, me: string, body: string): Promise<Message> {
   const text = cleanText(body.trim());
-  if (!text) throw new Error('Shkruaj një mesazh.');
-  if (text.length > 2000) throw new Error('Mesazhi është shumë i gjatë (deri në 2000 shkronja).');
+  if (!text) throw new Error(t('Shkruaj një mesazh.'));
+  if (text.length > 2000) throw new Error(t('Mesazhi është shumë i gjatë (deri në 2000 shkronja).'));
   if (!supabase) {
     const m: Message = { id: demo.nextMessageId++, conversation_id: conversationId, sender_id: me, body: text, created_at: nowIso() };
     demo.messages.push(m);

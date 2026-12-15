@@ -8,6 +8,7 @@ import { CityPicker } from '@/components/city-picker';
 import { Field } from '@/components/form';
 import type { AdminUser, AdminUserInput, Role } from '@/lib/types';
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 export type UserFormResult = AdminUserInput & { email?: string; password?: string };
@@ -47,9 +48,9 @@ export function UserForm({
   const [error, setError] = useState<string | null>(null);
 
   const errs = {
-    name: name.trim().length < 2 ? 'Shkruaj emrin dhe mbiemrin.' : null,
-    email: creating && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? 'Shkruaj një email të saktë.' : null,
-    password: creating && password.length < 8 ? 'Të paktën 8 shenja.' : null,
+    name: name.trim().length < 2 ? t('Shkruaj emrin dhe mbiemrin.') : null,
+    email: creating && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? t('Shkruaj një email të saktë.') : null,
+    password: creating && password.length < 8 ? t('Të paktën 8 shenja.') : null,
   };
   const ok = !errs.name && !errs.email && !errs.password;
 
@@ -76,37 +77,37 @@ export function UserForm({
             </View>
             <View style={{ flex: 1 }}>
               <Text nativeID="user-form-title" style={styles.title}>
-                {creating ? 'Shto përdorues' : 'Ndrysho përdoruesin'}
+                {creating ? t('Shto përdorues') : t('Ndrysho përdoruesin')}
               </Text>
               {!creating && !!user.email && <Text style={styles.sub}>{user.email}</Text>}
             </View>
-            <Pressable onPress={onClose} aria-label="Mbyll" style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: colors.bg }]}>
+            <Pressable onPress={onClose} aria-label={t('Mbyll')} style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: colors.bg }]}>
               <X size={18} color={colors.muted} />
             </Pressable>
           </View>
 
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.field}>
-              <Field label="Emri dhe mbiemri" value={name} onChangeText={setName} placeholder="p.sh. Arta Krasniqi" autoFocus={creating} />
+              <Field label={t('Emri dhe mbiemri')} value={name} onChangeText={setName} placeholder={t('p.sh. Arta Krasniqi')} autoFocus={creating} />
               {tried && errs.name && <Text style={styles.err}>{errs.name}</Text>}
             </View>
 
             {creating && (
               <>
                 <View style={styles.field}>
-                  <Field label="Email" value={email} onChangeText={setEmail} placeholder="emri@shembull.com" keyboardType="email-address" autoCapitalize="none" autoComplete="off" />
+                  <Field label={t('Email')} value={email} onChangeText={setEmail} placeholder="emri@shembull.com" keyboardType="email-address" autoCapitalize="none" autoComplete="off" />
                   {tried && errs.email && <Text style={styles.err}>{errs.email}</Text>}
                 </View>
                 <View style={styles.field}>
-                  <Field label="Fjalëkalimi i parë" hint="Jepja personit. Mund ta ndryshojë pasi të hyjë." value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="off" />
+                  <Field label={t('Fjalëkalimi i parë')} hint={t('Jepja personit. Mund ta ndryshojë pasi të hyjë.')} value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="off" />
                   <View style={styles.pwTools}>
                     <Pressable onPress={() => setShow((v) => !v)} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
                       {show ? <EyeOff size={15} color={colors.primary} /> : <Eye size={15} color={colors.primary} />}
-                      <Text style={styles.toolText}>{show ? 'Fshihe' : 'Shfaqe'}</Text>
+                      <Text style={styles.toolText}>{show ? t('Fshihe') : t('Shfaqe')}</Text>
                     </Pressable>
                     <Pressable onPress={() => setPassword(makePassword())} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
                       <RefreshCw size={15} color={colors.primary} />
-                      <Text style={styles.toolText}>Krijo një tjetër</Text>
+                      <Text style={styles.toolText}>{t('Krijo një tjetër')}</Text>
                     </Pressable>
                   </View>
                   {tried && errs.password && <Text style={styles.err}>{errs.password}</Text>}
@@ -117,24 +118,24 @@ export function UserForm({
             <CityPicker value={city} onChange={setCity} />
 
             <View style={styles.field}>
-              <Text style={styles.label}>Roli</Text>
+              <Text style={styles.label}>{t('Roli')}</Text>
               {self ? (
                 <View style={styles.locked}>
                   <ShieldCheck size={16} color={colors.primary} />
-                  <Text style={styles.lockedText}>Admin. Nuk mund ta heqësh veten nga adminët.</Text>
+                  <Text style={styles.lockedText}>{t('Admin. Nuk mund ta heqësh veten nga adminët.')}</Text>
                 </View>
               ) : (
                 <>
                   <Tabs
-                    label="Roli"
+                    label={t('Roli')}
                     value={role}
                     onChange={setRole}
                     tabs={[
-                      { key: 'user', label: 'Përdorues' },
-                      { key: 'admin', label: 'Admin' },
+                      { key: 'user', label: t('Përdorues') },
+                      { key: 'admin', label: t('Admin') },
                     ]}
                   />
-                  {role === 'admin' && <Text style={styles.hint}>Adminët miratojnë postime, shohin raportimet dhe menaxhojnë përdoruesit.</Text>}
+                  {role === 'admin' && <Text style={styles.hint}>{t('Adminët miratojnë postime, shohin raportimet dhe menaxhojnë përdoruesit.')}</Text>}
                 </>
               )}
             </View>
@@ -147,8 +148,8 @@ export function UserForm({
           </ScrollView>
 
           <View style={styles.actions}>
-            <Button label="Anulo" variant="secondary" onPress={onClose} style={{ flex: 1 }} />
-            <Button label={creating ? 'Krijo llogarinë' : 'Ruaj ndryshimet'} loading={saving} onPress={submit} style={{ flex: 1 }} />
+            <Button label={t('Anulo')} variant="secondary" onPress={onClose} style={{ flex: 1 }} />
+            <Button label={creating ? t('Krijo llogarinë') : t('Ruaj ndryshimet')} loading={saving} onPress={submit} style={{ flex: 1 }} />
           </View>
         </View>
       </View>

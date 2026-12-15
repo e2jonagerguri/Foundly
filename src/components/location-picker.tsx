@@ -6,6 +6,7 @@ import { Field } from '@/components/form';
 import { MapPicker } from '@/components/map-picker';
 import { CITY_CENTERS, KOSOVO, myPosition, nearestCity, placeName, searchPlace, type LatLng } from '@/lib/geo';
 import { colors, font, tint } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -52,7 +53,7 @@ export function LocationPicker({
       setOpen(true);
       if (value.point && nearestCity(value.point) !== c) {
         onChange({ text: value.text, point: null });
-        setNote(`Harta kaloi në ${c}. Kliko vendin e saktë atje.`);
+        setNote(t('Harta kaloi në {city}. Kliko vendin e saktë atje.', { city: c }));
       } else setNote(null);
     },
   }));
@@ -71,17 +72,17 @@ export function LocationPicker({
 
   async function find() {
     const q = value.text.trim();
-    if (q.length < 3) return setNote('Shkruaj emrin e rrugës ose të vendit, pastaj shtyp Enter.');
+    if (q.length < 3) return setNote(t('Shkruaj emrin e rrugës ose të vendit, pastaj shtyp Enter.'));
     setOpen(true);
     setBusy('search');
     setNote(null);
     try {
       const hit = await searchPlace(q, city);
-      if (!hit) return setNote('Nuk e gjeta këtë vend. Lëviz hartën dhe kliko vetë vendin.');
+      if (!hit) return setNote(t('Nuk e gjeta këtë vend. Lëviz hartën dhe kliko vetë vendin.'));
       setView({ lat: hit.lat, lng: hit.lng, zoom: 17 });
-      setNote('Harta u zhvendos. Kliko vendin e saktë për ta ruajtur.');
+      setNote(t('Harta u zhvendos. Kliko vendin e saktë për ta ruajtur.'));
     } catch {
-      setNote('Kërkimi nuk funksionoi tani. Kliko vendin në hartë.');
+      setNote(t('Kërkimi nuk funksionoi tani. Kliko vendin në hartë.'));
     } finally {
       setBusy(null);
     }
@@ -96,7 +97,7 @@ export function LocationPicker({
       setView({ ...p, zoom: 17 });
       await save(p, true);
     } catch (e) {
-      setNote((e as Error).message || 'Nuk u gjet vendndodhja.');
+      setNote((e as Error).message || t('Nuk u gjet vendndodhja.'));
     } finally {
       setBusy((b) => (b === 'locate' ? null : b));
     }
@@ -115,7 +116,7 @@ export function LocationPicker({
           returnKeyType="search"
           style={{ paddingRight: 52 }}
         />
-        <Pressable role="button" aria-label="Kërko në hartë" onPress={find} style={(s: Hover) => [styles.searchBtn, s.hovered && styles.searchBtnHover]}>
+        <Pressable role="button" aria-label={t('Kërko në hartë')} onPress={find} style={(s: Hover) => [styles.searchBtn, s.hovered && styles.searchBtnHover]}>
           {busy === 'search' ? <ActivityIndicator size="small" color={colors.primary} /> : <Search size={18} color={colors.primary} />}
         </Pressable>
       </View>
@@ -123,16 +124,16 @@ export function LocationPicker({
       {!open ? (
         <Pressable role="button" onPress={() => setOpen(true)} style={(s: Hover) => [styles.openBtn, s.hovered && styles.openBtnHover]}>
           <MapPin size={18} color={colors.primary} />
-          <Text style={styles.openText}>{value.point ? 'Vendi është shënuar në hartë. Ndrysho' : 'Shëno vendin në hartë'}</Text>
+          <Text style={styles.openText}>{value.point ? t('Vendi është shënuar në hartë. Ndrysho') : t('Shëno vendin në hartë')}</Text>
         </Pressable>
       ) : (
         <View style={styles.mapArea}>
           <View style={styles.tools}>
             <Pressable role="button" onPress={locate} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
               {busy === 'locate' ? <ActivityIndicator size="small" color={colors.primary} /> : <LocateFixed size={18} color={colors.primary} />}
-              <Text style={styles.toolText}>Përdor vendndodhjen time</Text>
+              <Text style={styles.toolText}>{t('Përdor vendndodhjen time')}</Text>
             </Pressable>
-            <Text style={styles.help}>ose kliko vendin në hartë</Text>
+            <Text style={styles.help}>{t('ose kliko vendin në hartë')}</Text>
           </View>
           <MapPicker center={view} marker={value.point} onPick={(p) => save(p, true)} />
           <View style={styles.status} aria-live="polite">
@@ -140,17 +141,17 @@ export function LocationPicker({
               <>
                 <Check size={16} color={colors.found} />
                 <Text style={styles.statusText}>
-                  {busy === 'name' ? 'Vendi u ruajt. Po gjej emrin e rrugës…' : 'Vendi u ruajt në hartë. Mund ta ndryshosh duke klikuar diku tjetër.'}
+                  {busy === 'name' ? t('Vendi u ruajt. Po gjej emrin e rrugës…') : t('Vendi u ruajt në hartë. Mund ta ndryshosh duke klikuar diku tjetër.')}
                 </Text>
               </>
             ) : (
-              <Text style={styles.statusText}>Ende pa vend në hartë. Është opsionale, por ndihmon shumë.</Text>
+              <Text style={styles.statusText}>{t('Ende pa vend në hartë. Është opsionale, por ndihmon shumë.')}</Text>
             )}
           </View>
           {note && <Text style={styles.note}>{note}</Text>}
           {value.point && (
             <Pressable role="button" onPress={() => onChange({ text: value.text, point: null })} style={styles.clear}>
-              <Text style={styles.clearText}>Hiqe pikën nga harta</Text>
+              <Text style={styles.clearText}>{t('Hiqe pikën nga harta')}</Text>
             </Pressable>
           )}
         </View>

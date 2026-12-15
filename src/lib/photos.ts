@@ -2,6 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { supabase } from './supabase';
+import { t } from './i18n';
 
 export const MAX_PHOTOS = 3;
 const BUCKET = 'item-photos';
@@ -14,7 +15,7 @@ export async function pickPhotos(room: number, source: 'library' | 'camera' = 'l
   if (room <= 0) return [];
   if (source === 'camera') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) throw new Error('Lejo kamerën te cilësimet e telefonit, pastaj provo sërish.');
+    if (!perm.granted) throw new Error(t('Lejo kamerën te cilësimet e telefonit, pastaj provo sërish.'));
   }
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ['images'],

@@ -10,14 +10,15 @@ import { TopNav } from '@/components/top-nav';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 const NAV = [
-  { href: '/admin', label: 'Paneli', icon: LayoutDashboard },
-  { href: '/admin/posts', label: 'Postimet', icon: FileText },
-  { href: '/admin/reports', label: 'Raportimet', icon: Flag },
-  { href: '/admin/users', label: 'Përdoruesit', icon: Users },
+  { href: '/admin', label: t('Paneli'), icon: LayoutDashboard },
+  { href: '/admin/posts', label: t('Postimet'), icon: FileText },
+  { href: '/admin/reports', label: t('Raportimet'), icon: Flag },
+  { href: '/admin/users', label: t('Përdoruesit'), icon: Users },
 ] as const;
 
 /** Admin area: only accounts with role "admin" get in. The database enforces the same rule. */
@@ -43,8 +44,8 @@ export default function AdminLayout() {
     );
   });
   const extra = [
-    <NavItem key="app" label="Shiko aplikacionin" compact={!wide} onPress={() => router.push('/home')} icon={<Smartphone size={20} color={colors.text} />} />,
-    <NavItem key="out" label="Dil" compact={!wide} onPress={logout} icon={<LogOut size={20} color={colors.text} />} />,
+    <NavItem key="app" label={t('Shiko aplikacionin')} compact={!wide} onPress={() => router.push('/home')} icon={<Smartphone size={20} color={colors.text} />} />,
+    <NavItem key="out" label={t('Dil')} compact={!wide} onPress={logout} icon={<LogOut size={20} color={colors.text} />} />,
   ];
 
   if (!wide) {
@@ -52,7 +53,7 @@ export default function AdminLayout() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.topBar}>
           <LogoLink to="/admin" size={20} />
-          <Text style={styles.badge}>Admin</Text>
+          <Text style={styles.badge}>{t('Admin')}</Text>
         </View>
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topNav}>
@@ -75,8 +76,8 @@ export default function AdminLayout() {
         links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, onPress: () => router.push(n.href) }))}
         right={
           <>
-            <Button small variant="secondary" icon={<Smartphone size={16} color={colors.text} />} label="Shiko aplikacionin" onPress={() => router.push('/home')} />
-            <Button small variant="secondary" icon={<LogOut size={16} color={colors.text} />} label="Dil" onPress={logout} />
+            <Button small variant="secondary" icon={<Smartphone size={16} color={colors.text} />} label={t('Shiko aplikacionin')} onPress={() => router.push('/home')} />
+            <Button small variant="secondary" icon={<LogOut size={16} color={colors.text} />} label={t('Dil')} onPress={logout} />
           </>
         }
       />

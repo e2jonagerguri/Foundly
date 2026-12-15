@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/screen';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { colors, font, panel } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Chats. Phones and tablets: the list, a chat opens on its own page. Computers: list and chat side by side. */
 export default function MessagesScreen() {
@@ -28,20 +29,20 @@ export default function MessagesScreen() {
         <View style={styles.emptyIcon}>
           <MessageSquare size={26} color={colors.primary} />
         </View>
-        <Text style={styles.emptyTitle}>Ende nuk ke biseda</Text>
-        <Text style={styles.emptyText}>Hap një postim dhe shtyp “Dërgo mesazh”. Kur dikush të shkruan për postimin tënd, biseda del këtu.</Text>
-        <Button small variant="secondary" label="Shiko postimet" onPress={() => router.push('/home')} style={{ marginTop: 6, backgroundColor: colors.card }} />
+        <Text style={styles.emptyTitle}>{t('Ende nuk ke biseda')}</Text>
+        <Text style={styles.emptyText}>{t('Hap një postim dhe shtyp “Dërgo mesazh”. Kur dikush të shkruan për postimin tënd, biseda del këtu.')}</Text>
+        <Button small variant="secondary" label={t('Shiko postimet')} onPress={() => router.push('/home')} style={{ marginTop: 6, backgroundColor: colors.card }} />
       </View>
     </Ground>
   );
 
-  const subtitle = unread ? `${unread} mesazhe të palexuara` : items.length ? 'Të gjitha të lexuara' : undefined;
+  const subtitle = unread ? t('{n} mesazhe të palexuara', { n: unread }) : items.length ? t('Të gjitha të lexuara') : undefined;
 
   if (wide) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={[styles.wide, { paddingHorizontal: pad }]}>
-          <PageHeader title="Mesazhet" subtitle={subtitle} />
+          <PageHeader title={t('Mesazhet')} subtitle={subtitle} />
           {loading ? (
             <ActivityIndicator color={colors.primary} />
           ) : items.length === 0 ? (
@@ -62,7 +63,7 @@ export default function MessagesScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: pad }]}>
-        <PageHeader title="Mesazhet" subtitle={subtitle} />
+        <PageHeader title={t('Mesazhet')} subtitle={subtitle} />
         {error && <Text style={styles.error}>Nuk u ngarkuan bisedat: {error}</Text>}
         {loading ? <ActivityIndicator color={colors.primary} /> : items.length === 0 ? empty : (
           <View style={styles.listCard}>

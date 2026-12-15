@@ -20,8 +20,9 @@ import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import { colors, font, panel, type } from '@/theme';
+import { t } from '@/lib/i18n';
 
-const HOLDER_TEXT = { finder: 'Sendi është te personi që e gjeti', police: 'Sendi është dorëzuar në Polici', business: 'Sendi është te një biznes' };
+const HOLDER_TEXT = { finder: t('Sendi është te personi që e gjeti'), police: t('Sendi është dorëzuar në Polici'), business: t('Sendi është te një biznes') };
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,9 +36,9 @@ export default function ItemScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={[styles.wrap, { padding: 20, gap: 16, justifyContent: 'center' }]}>
-          <Text style={type.title}>Postimi nuk u gjet</Text>
-          <Text style={styles.desc}>Mund të jetë fshirë, ose pret ende miratimin e adminit.</Text>
-          <Button label="Kthehu te postimet" variant="secondary" onPress={() => router.replace('/home')} />
+          <Text style={type.title}>{t('Postimi nuk u gjet')}</Text>
+          <Text style={styles.desc}>{t('Mund të jetë fshirë, ose pret ende miratimin e adminit.')}</Text>
+          <Button label={t('Kthehu te postimet')} variant="secondary" onPress={() => router.replace('/home')} />
         </View>
       </SafeAreaView>
     );
@@ -45,7 +46,7 @@ export default function ItemScreen() {
 
   const lost = item.kind === 'lost';
   const mine = profile?.id === item.owner_id;
-  const ownerName = item.owner?.full_name ?? 'Përdorues';
+  const ownerName = item.owner?.full_name ?? t('Përdorues');
   const admin = profile?.role === 'admin';
 
   const adminDo = async (action: () => Promise<void>, done: string) => {
@@ -54,7 +55,7 @@ export default function ItemScreen() {
       notify(done, undefined, 'success');
       reload();
     } catch (e) {
-      notify('Veprimi dështoi', (e as Error).message, 'error');
+      notify(t('Veprimi dështoi'), (e as Error).message, 'error');
     }
   };
 
@@ -89,12 +90,12 @@ export default function ItemScreen() {
               </Text>
 
               {admin && (
-                <View style={styles.adminBar} aria-label="Veprimet e adminit">
-                  <Text style={styles.adminLabel}>Admin</Text>
+                <View style={styles.adminBar} aria-label={t('Veprimet e adminit')}>
+                  <Text style={styles.adminLabel}>{t('Admin')}</Text>
                   {item.status === 'pending' && (
                     <>
-                      <Button small icon={<Check size={15} color={colors.onPrimary} />} label="Mirato" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
-                      <Button small variant="secondary" label="Refuzo" onPress={() => adminDo(() => setItemStatus(item.id, 'rejected'), 'Postimi u refuzua')} />
+                      <Button small icon={<Check size={15} color={colors.onPrimary} />} label={t('Mirato')} onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
+                      <Button small variant="secondary" label={t('Refuzo')} onPress={() => adminDo(() => setItemStatus(item.id, 'rejected'), 'Postimi u refuzua')} />
                     </>
                   )}
                   {item.status === 'approved' && (
@@ -102,34 +103,34 @@ export default function ItemScreen() {
                       small
                       variant="secondary"
                       icon={<EyeOff size={15} color={colors.text} />}
-                      label="Hiq nga publiku"
+                      label={t('Hiq nga publiku')}
                       onPress={() =>
-                        confirm('Hiq postimin nga publiku?', 'Nuk do të duket më te postimet. Mund ta rikthesh kur të duash.', () =>
+                        confirm(t('Hiq postimin nga publiku?'), t('Nuk do të duket më te postimet. Mund ta rikthesh kur të duash.'), () =>
                           adminDo(async () => {
                             await setItemStatus(item.id, 'rejected');
                             await closeReportsForItem(item.id);
-                          }, 'Postimi u hoq nga publiku'), 'Hiq nga publiku')
+                          }, t('Postimi u hoq nga publiku')), t('Hiq nga publiku'))
                       }
                     />
                   )}
                   {item.status === 'rejected' && (
-                    <Button small variant="secondary" icon={<RotateCcw size={15} color={colors.text} />} label="Rikthe" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u rikthye')} />
+                    <Button small variant="secondary" icon={<RotateCcw size={15} color={colors.text} />} label={t('Rikthe')} onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), t('Postimi u rikthye'))} />
                   )}
                   <Button
                     small
                     variant="dangerOutline"
                     icon={<Trash2 size={15} color={colors.lost} />}
-                    label="Fshi"
+                    label={t('Fshi')}
                     onPress={() =>
-                      confirm('Fshi postimin përgjithmonë?', 'Fshihet bashkë me fotot, bisedat dhe raportimet. Kjo nuk kthehet mbrapsht.', async () => {
+                      confirm(t('Fshi postimin përgjithmonë?'), t('Fshihet bashkë me fotot, bisedat dhe raportimet. Kjo nuk kthehet mbrapsht.'), async () => {
                         try {
                           await deleteItem(item.id);
-                          notify('Postimi u fshi', undefined, 'success');
+                          notify(t('Postimi u fshi'), undefined, 'success');
                           router.replace('/admin/posts');
                         } catch (e) {
-                          notify('Veprimi dështoi', (e as Error).message, 'error');
+                          notify(t('Veprimi dështoi'), (e as Error).message, 'error');
                         }
-                      }, 'Fshi përgjithmonë')
+                      }, t('Fshi përgjithmonë'))
                     }
                   />
                 </View>
@@ -137,36 +138,36 @@ export default function ItemScreen() {
 
               <View style={styles.card}>
                 <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
-                {item.happened_at && <Meta icon={<Clock size={18} color={colors.text} />} text={`${lost ? 'Humbur' : 'Gjetur'}: ${describeWhen(item.happened_at)}`} />}
-                <Meta icon={<CalendarDays size={18} color={colors.text} />} text={`Postuar ${formatDate(item.created_at)}`} />
+                {item.happened_at && <Meta icon={<Clock size={18} color={colors.text} />} text={`${lost ? t('Humbur') : t('Gjetur')}: ${describeWhen(item.happened_at)}`} />}
+                <Meta icon={<CalendarDays size={18} color={colors.text} />} text={t('Postuar {date}', { date: formatDate(item.created_at) })} />
                 {item.current_holder && <Meta icon={<Package size={18} color={colors.text} />} text={HOLDER_TEXT[item.current_holder]} />}
               </View>
               {item.lat != null && item.lng != null && (
                 <View style={{ gap: 8 }}>
                   <MapPicker center={{ lat: item.lat, lng: item.lng, zoom: 16 }} marker={{ lat: item.lat, lng: item.lng }} onPick={() => {}} height={wide ? 260 : 200} />
                   <Pressable role="link" onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`)} style={styles.mapLink}>
-                    <Text style={styles.mapLinkText}>Hape në hartë të madhe</Text>
+                    <Text style={styles.mapLinkText}>{t('Hape në hartë të madhe')}</Text>
                   </Pressable>
                 </View>
               )}
               <View style={styles.actions}>
                 <Button
-                  label="Shpërndaj"
+                  label={t('Shpërndaj')}
                   variant="secondary"
                   style={{ flex: 1 }}
-                  onPress={() => Share.share({ message: `${lost ? 'Humbur' : 'Gjetur'}: ${item.title} – ${item.city}. Shiko në Foundly.` })}
+                  onPress={() => Share.share({ message: t('{kind}: {title} – {city}. Shiko në Foundly.', { kind: lost ? t('Humbur') : t('Gjetur'), title: item.title, city: item.city }) })}
                 />
                 {mine ? (
                   item.status === 'approved' && (
                     <Button
-                      label="U kthye te pronari"
+                      label={t('U kthye te pronari')}
                       style={{ flex: 1 }}
-                      onPress={() => confirm('E shënon si të kthyer?', 'Postimi do të shfaqet si i zgjidhur.', () => markReturned(item.id), 'Po, u kthye', false)}
+                      onPress={() => confirm(t('E shënon si të kthyer?'), t('Postimi do të shfaqet si i zgjidhur.'), () => markReturned(item.id), t('Po, u kthye'), false)}
                     />
                   )
                 ) : (
                   <Button
-                    label={profile ? 'Dërgo mesazh' : 'Hyr për të shkruar'}
+                    label={profile ? t('Dërgo mesazh') : t('Hyr për të shkruar')}
                     style={{ flex: 1 }}
                     loading={opening}
                     onPress={async () => {
@@ -176,7 +177,7 @@ export default function ItemScreen() {
                         const cid = await startConversation(item.id, profile.id);
                         router.push(wide ? `/messages?c=${cid}` : `/chat/${cid}`);
                       } catch (e) {
-                        notify('Biseda nuk u hap', (e as Error).message);
+                        notify(t('Biseda nuk u hap'), (e as Error).message);
                       } finally {
                         setOpening(false);
                       }
@@ -187,7 +188,7 @@ export default function ItemScreen() {
 
               {!!item.description && (
                 <View style={{ gap: 6 }}>
-                  <Text style={styles.label}>Përshkrimi</Text>
+                  <Text style={styles.label}>{t('Përshkrimi')}</Text>
                   <Text style={styles.desc}>{item.description}</Text>
                 </View>
               )}
@@ -195,21 +196,21 @@ export default function ItemScreen() {
               {!lost && item.verification_question && !mine && (
                 <View style={styles.note}>
                   <KeyRound size={20} color={colors.text} />
-                  <Text style={styles.noteText}>Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.</Text>
+                  <Text style={styles.noteText}>{t('Për ta marrë sendin, do t’i përgjigjesh një pyetjeje që e di vetëm pronari.')}</Text>
                 </View>
               )}
 
               <View style={[styles.card, styles.owner]}>
                 <Avatar name={ownerName} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.label}>{mine ? 'Ti' : ownerName}</Text>
-                  <Text style={styles.muted}>{lost ? 'E ka humbur' : 'E ka gjetur'}</Text>
+                  <Text style={styles.label}>{mine ? t('Ti') : ownerName}</Text>
+                  <Text style={styles.muted}>{lost ? t('E ka humbur') : t('E ka gjetur')}</Text>
                 </View>
               </View>
 
               <View style={[styles.note, styles.safety]}>
                 <ShieldCheck size={20} color={colors.primary} />
-                <Text style={[styles.noteText, { color: colors.primary }]}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
+                <Text style={[styles.noteText, { color: colors.primary }]}>{t('Mos dërgo para paraprakisht. Takohuni në një vend publik.')}</Text>
               </View>
 
               {!mine && !admin && profile && (
@@ -218,21 +219,21 @@ export default function ItemScreen() {
                   accessibilityRole="button"
                   onPress={() =>
                     confirm(
-                      'Raporto postimin',
-                      'Do ta raportosh këtë postim te ekipi i Foundly?',
+                      t('Raporto postimin'),
+                      t('Do ta raportosh këtë postim te ekipi i Foundly?'),
                       async () => {
                         try {
                           await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');
-                          notify('Faleminderit', 'Ekipi do ta shqyrtojë raportimin.');
+                          notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'));
                         } catch (e) {
-                          notify('Nuk u dërgua', (e as Error).message);
+                          notify(t('Nuk u dërgua'), (e as Error).message);
                         }
                       },
-                      'Raporto',
+                      t('Raporto'),
                     )
                   }>
                   <Flag size={16} color={colors.muted} />
-                  <Text style={styles.muted}>Raporto postimin</Text>
+                  <Text style={styles.muted}>{t('Raporto postimin')}</Text>
                 </Pressable>
               )}
             </View>

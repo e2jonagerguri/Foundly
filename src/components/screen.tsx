@@ -6,6 +6,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useLayout } from '@/hooks/use-layout';
 import { colors, font, ink, type } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Page wrapper: safe area, background, the page grid (one container), optional closing actions in the flow. */
 export function Screen({
@@ -70,7 +71,7 @@ export function BackButton({ floating }: { floating?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Kthehu"
+      accessibilityLabel={t('Kthehu')}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))}
       style={(s: PressableStateCallbackType & { hovered?: boolean }) => [
         styles.back,

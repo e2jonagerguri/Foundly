@@ -21,6 +21,7 @@ import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } fr
 
 import { useLayout } from '@/hooks/use-layout';
 import { CATEGORIES, colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -50,7 +51,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
   return (
     <View style={styles.wrap}>
       <Text style={styles.label} nativeID="cat-label">
-        Kategoria
+        {t('Kategoria')}
       </Text>
       <View style={styles.grid} role="radiogroup" aria-labelledby="cat-label">
         {CATEGORIES.map((c) => {
@@ -73,7 +74,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
                 <Icon size={20} color={on ? colors.onPrimary : colors.primary} />
               </View>
               <Text style={[styles.text, on && styles.textOn]} numberOfLines={2}>
-                {c.label}
+                {t(c.label)}
               </Text>
             </Pressable>
           );

@@ -9,6 +9,7 @@ import { Avatar } from '@/components/avatar';
 import { Dialog } from '@/components/dialog';
 import { useAuth } from '@/lib/auth';
 import { colors, font } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Signed in, but nothing touched for this long: sign out on this device. */
 export const IDLE_MINUTES = 15;
@@ -195,19 +196,19 @@ export function SessionGuard({ children }: { children: ReactNode }) {
               </View>
             </View>
           }
-          title={`Mirë se u ktheve, ${first}`}
+          title={t('Mirë se u ktheve, {name}', { name: first })}
           primary={{ label: `Vazhdo si ${first}`, onPress: stay }}
-          secondary={{ label: 'Nuk jam unë, dil', onPress: leave }}
+          secondary={{ label: t('Nuk jam unë, dil'), onPress: leave }}
           onDismiss={stay}>
-          Je ende i kyçur në këtë pajisje. Nëse kompjuteri është i përbashkët, dil nga llogaria.
+          {t('Je ende i kyçur në këtë pajisje. Nëse kompjuteri është i përbashkët, dil nga llogaria.')}
         </Dialog>
       )}
       {signedIn && left !== null && (
         <Dialog
           visual={<Countdown seconds={left} total={WARN_MS / 1000} />}
-          title="A je ende këtu?"
-          primary={{ label: 'Qëndro i kyçur', onPress: stay }}
-          secondary={{ label: 'Dil tani', onPress: expire }}
+          title={t('A je ende këtu?')}
+          primary={{ label: t('Qëndro i kyçur'), onPress: stay }}
+          secondary={{ label: t('Dil tani'), onPress: expire }}
           onDismiss={stay}>
           Për sigurinë e llogarisë, dalim automatikisht pas {IDLE_MINUTES} minutash pa aktivitet.
         </Dialog>

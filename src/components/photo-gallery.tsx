@@ -5,6 +5,7 @@ import { Modal, Pressable, StyleSheet, Text, View, type PressableStateCallbackTy
 
 import { photoUrl } from '@/lib/photos';
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -19,7 +20,7 @@ export function PhotoGallery({ photos, style, title }: { photos: string[]; style
   return (
     <View style={{ gap: 10 }}>
       <Pressable role="button" aria-label={`Shiko foton e madhe: ${title}`} onPress={() => setFull(true)} style={[styles.main, style]}>
-        <Image source={{ uri: urls[i] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={`${title}, foto ${i + 1} nga ${n}`} />
+        <Image source={{ uri: urls[i] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={`${title}, ${t('foto {i} nga {n}', { i: i + 1, n })}`} />
         <View style={styles.expand}>
           <Expand size={16} color={colors.text} />
         </View>
@@ -51,15 +52,15 @@ export function PhotoGallery({ photos, style, title }: { photos: string[]; style
         <Modal transparent visible animationType="fade" onRequestClose={() => setFull(false)}>
           <View style={styles.viewer}>
             <Image source={{ uri: urls[i] }} style={styles.viewerImg} contentFit="contain" accessibilityLabel={`${title}, foto ${i + 1}`} />
-            <Pressable role="button" aria-label="Mbyll" onPress={() => setFull(false)} style={[styles.round, styles.close]}>
+            <Pressable role="button" aria-label={t('Mbyll')} onPress={() => setFull(false)} style={[styles.round, styles.close]}>
               <X size={22} color="#FFFFFF" />
             </Pressable>
             {n > 1 && (
               <>
-                <Pressable role="button" aria-label="Foto e mëparshme" onPress={() => go(-1)} style={[styles.round, styles.prev]}>
+                <Pressable role="button" aria-label={t('Foto e mëparshme')} onPress={() => go(-1)} style={[styles.round, styles.prev]}>
                   <ChevronLeft size={24} color="#FFFFFF" />
                 </Pressable>
-                <Pressable role="button" aria-label="Foto tjetër" onPress={() => go(1)} style={[styles.round, styles.next]}>
+                <Pressable role="button" aria-label={t('Foto tjetër')} onPress={() => go(1)} style={[styles.round, styles.next]}>
                   <ChevronRight size={24} color="#FFFFFF" />
                 </Pressable>
               </>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
 import { ALL_CITIES, CITIES, colors, font, ink, tint } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -17,7 +18,7 @@ const fold = (s: string) =>
  * all 38 municipalities. `allowAll` adds "Gjithë Kosova" (for filters).
  */
 export function CityPicker({
-  label = 'Qyteti',
+  label = t('Qyteti'),
   value,
   onChange,
   allowAll = false,
@@ -44,7 +45,7 @@ export function CityPicker({
         {label}
       </Text>
       <View style={styles.row} role="radiogroup" aria-labelledby="city-label">
-        {allowAll && <CityChip label="Gjithë Kosova" on={!value} onPress={() => pick(null)} />}
+        {allowAll && <CityChip label={t('Gjithë Kosova')} on={!value} onPress={() => pick(null)} />}
         {CITIES.map((c) => (
           <CityChip key={c} label={c} on={value === c} onPress={() => pick(c)} />
         ))}
@@ -54,7 +55,7 @@ export function CityPicker({
           aria-expanded={open}
           onPress={() => setOpen((o) => !o)}
           style={(s: Hover) => [styles.more, open && styles.moreOpen, s.hovered && styles.chipHover]}>
-          <Text style={styles.moreText}>{other ? 'Ndrysho' : 'Tjetër qytet'}</Text>
+          <Text style={styles.moreText}>{other ? t('Ndrysho') : t('Tjetër qytet')}</Text>
           <ChevronDown size={16} color={colors.primary} style={open ? { transform: [{ rotate: '180deg' }] } : undefined} />
         </Pressable>
       </View>
@@ -66,21 +67,21 @@ export function CityPicker({
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder="Kërko komunën, p.sh. Vushtrri"
+              placeholder={t('Kërko komunën, p.sh. Vushtrri')}
               placeholderTextColor={colors.muted}
               autoFocus
-              aria-label="Kërko komunën"
+              aria-label={t('Kërko komunën')}
               onSubmitEditing={() => matches[0] && pick(matches[0])}
               style={styles.searchInput}
             />
             {!!q && (
-              <Pressable role="button" aria-label="Fshi kërkimin" onPress={() => setQ('')} hitSlop={8}>
+              <Pressable role="button" aria-label={t('Fshi kërkimin')} onPress={() => setQ('')} hitSlop={8}>
                 <X size={16} color={colors.muted} />
               </Pressable>
             )}
           </View>
           <ScrollView style={{ maxHeight: 240 }} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-            {matches.length === 0 && <Text style={styles.none}>Asnjë komunë me këtë emër.</Text>}
+            {matches.length === 0 && <Text style={styles.none}>{t('Asnjë komunë me këtë emër.')}</Text>}
             {matches.map((c) => {
               const on = value === c;
               return (

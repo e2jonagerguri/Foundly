@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -19,7 +20,7 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
   const [group, setGroup] = useState(GROUPS[0]!.key);
   const g = GROUPS.find((x) => x.key === group)!;
   return (
-    <View style={styles.panel} role="dialog" aria-label="Emoji">
+    <View style={styles.panel} role="dialog" aria-label={t('Emoji')}>
       <View style={styles.tabs}>
         <View style={styles.tabRow} role="tablist">
           {GROUPS.map((x) => (
@@ -33,7 +34,7 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
             </Pressable>
           ))}
         </View>
-        <Pressable role="button" aria-label="Mbyll emoji-t" onPress={onClose} style={(s: Hover) => [styles.close, s.hovered && styles.hover]}>
+        <Pressable role="button" aria-label={t('Mbyll emoji-t')} onPress={onClose} style={(s: Hover) => [styles.close, s.hovered && styles.hover]}>
           <X size={18} color={colors.muted} />
         </Pressable>
       </View>

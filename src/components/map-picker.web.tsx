@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { LatLng } from '@/lib/geo';
 import { colors, ink } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export type MapPickerProps = {
   center: LatLng & { zoom: number };
@@ -77,7 +78,7 @@ export function MapPicker({ center, marker, onPick, height = 240 }: MapPickerPro
         host.current = n as unknown as HTMLElement | null;
       }}
       style={[styles.box, { height }]}
-      aria-label="Harta: kliko vendin"
+      aria-label={t('Harta: kliko vendin')}
     />
   );
 }

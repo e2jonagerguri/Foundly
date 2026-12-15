@@ -13,11 +13,12 @@ import { Avatar } from './avatar';
 import { Ground, LogoLink } from './brand';
 import { Button } from './button';
 import { useAuth } from '@/lib/auth';
+import { t } from '@/lib/i18n';
 
 const SAMPLE = [
-  { kind: 'found', title: 'Çelësat e veturës (VW)', where: 'Lagjja Dardania · 5 orë' },
-  { kind: 'lost', title: 'Portofol i zi lëkure', where: 'Rr. Nëna Terezë · 2 orë' },
-  { kind: 'lost', title: 'Qen i vogël kafe, “Luna”', where: 'Prizren, Shadërvan · dje' },
+  { kind: 'found', title: t('Çelësat e veturës (VW)'), where: t('Lagjja Dardania · 5 orë') },
+  { kind: 'lost', title: t('Portofol i zi lëkure'), where: t('Rr. Nëna Terezë · 2 orë') },
+  { kind: 'lost', title: t('Qen i vogël kafe, “Luna”'), where: t('Prizren, Shadërvan · dje') },
 ] as const;
 
 /**
@@ -39,7 +40,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
           <View style={styles.onlineBadge} aria-hidden />
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={styles.backHello}>Mirë se u ktheve</Text>
+          <Text style={styles.backHello}>{t('Mirë se u ktheve')}</Text>
           <Text style={type.title} accessibilityRole="header">
             {profile.full_name}
           </Text>
@@ -47,7 +48,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
         <View style={styles.statusPill}>
           <View style={styles.onlineDot} />
           <Text style={styles.statusText}>
-            I kyçur në këtë pajisje · {profile.role === 'admin' ? 'Admin' : (profile.city ?? 'Kosovë')}
+            I kyçur në këtë pajisje · {profile.role === 'admin' ? t('Admin') : (profile.city ?? t('Kosovë'))}
           </Text>
         </View>
         <Button label={`Vazhdo si ${first}`} icon={<ArrowRight size={18} color={colors.onPrimary} />} onPress={() => router.replace('/')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
@@ -60,7 +61,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
           <LogOut size={18} color={colors.lost} />
           <Text style={styles.leaveText}>Nuk je {first}? Dil nga llogaria</Text>
         </Pressable>
-        <Text style={styles.backNote}>Në kompjuter të përbashkët, dil gjithmonë kur mbaron.</Text>
+        <Text style={styles.backNote}>{t('Në kompjuter të përbashkët, dil gjithmonë kur mbaron.')}</Text>
       </View>
     </View>
   ) : (
@@ -88,11 +89,11 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
           </ScrollView>
           <Ground style={styles.side}>
             <View style={styles.sideInner}>
-              <Text style={[type.display, { maxWidth: 420 }]}>Humbur e gjetur, për gjithë Kosovën</Text>
+              <Text style={[type.display, { maxWidth: 420 }]}>{t('Humbur e gjetur, për gjithë Kosovën')}</Text>
               <Preview />
               <View style={styles.trust}>
                 <ShieldCheck size={18} color={colors.primary} />
-                <Text style={styles.trustText}>Çdo postim e kontrollon një admin para se të dalë publik.</Text>
+                <Text style={styles.trustText}>{t('Çdo postim e kontrollon një admin para se të dalë publik.')}</Text>
               </View>
             </View>
           </Ground>
@@ -107,7 +108,7 @@ export function AuthShell({ title, subtitle, children, below }: { title: string;
         <Ground style={styles.band}>
           <View style={[styles.bandInner, tablet && styles.sheetTablet, tablet && { paddingBottom: 56, paddingTop: 28 }]}>
             <LogoLink to="site" size={24} />
-            <Text style={styles.bandLine}>Humbur e gjetur, për gjithë Kosovën</Text>
+            <Text style={styles.bandLine}>{t('Humbur e gjetur, për gjithë Kosovën')}</Text>
           </View>
         </Ground>
         <View style={[styles.sheet, tablet && styles.sheetTablet]}>{form}</View>
@@ -125,7 +126,7 @@ function Preview() {
           <View style={styles.dot} />
           <View style={styles.dot} />
         </View>
-        <Text style={styles.previewBarText}>Foundly · Prishtinë</Text>
+        <Text style={styles.previewBarText}>{t('Foundly · Prishtinë')}</Text>
       </View>
       {SAMPLE.map((s) => {
         const lost = s.kind === 'lost';
@@ -142,7 +143,7 @@ function Preview() {
               </View>
             </View>
             <Text style={[styles.previewTag, { color: lost ? colors.lost : colors.found, backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
-              {lost ? 'Humbur' : 'Gjetur'}
+              {lost ? t('Humbur') : t('Gjetur')}
             </Text>
           </View>
         );

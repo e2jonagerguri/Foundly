@@ -273,7 +273,7 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
           <View style={styles.rowBetween}>
             <Pressable onPress={() => setShow((v) => !v)} style={(s: Hover) => [styles.tool, s.hovered && { backgroundColor: colors.primaryLight }]}>
               {show ? <EyeOff size={16} color={colors.primary} /> : <Eye size={16} color={colors.primary} />}
-              <Text style={styles.toolText}>{show ? 'Fshihi' : 'Shfaqi'}</Text>
+              <Text style={styles.toolText}>{show ? t('Fshihi') : t('Shfaqi')}</Text>
             </Pressable>
             <View style={styles.rowEnd}>
               <Button small variant="secondary" label={t('Anulo')} onPress={() => setOpen(false)} />
@@ -369,8 +369,8 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
 function LanguageSection({ prefs: p }: { prefs: Prefs }) {
   const t = useT();
   const langs: { key: Prefs['lang']; label: string; native: string; flag: string }[] = [
-    { key: 'sq', label: 'Shqip', native: 'Gjuha e Foundly-t', flag: 'SQ' },
-    { key: 'en', label: 'English', native: 'Beta', flag: 'EN' },
+    { key: 'sq', label: t('Shqip'), native: t('Gjuha e Foundly-t'), flag: 'SQ' },
+    { key: 'en', label: t('English'), native: t('Beta'), flag: 'EN' },
   ];
   return (
     <Card icon={Globe} title={t('Gjuha')} note={t('Ruhet në këtë pajisje')}>
@@ -378,7 +378,12 @@ function LanguageSection({ prefs: p }: { prefs: Prefs }) {
         {langs.map((l) => {
           const on = p.lang === l.key;
           return (
-            <Pressable key={l.key} role="radio" aria-checked={on} onPress={() => setPrefs({ lang: l.key })} style={(s: Hover) => [styles.choice, styles.langChoice, on && styles.choiceOn, !on && s.hovered && styles.choiceHover]}>
+            <Pressable key={l.key} role="radio" aria-checked={on} onPress={() => {
+                  if (l.key === p.lang) return;
+                  setPrefs({ lang: l.key });
+                  // web: reload so every page, also those already open in the background, switches language
+                  if (WEB) window.location.reload();
+                }} style={(s: Hover) => [styles.choice, styles.langChoice, on && styles.choiceOn, !on && s.hovered && styles.choiceHover]}>
               <View style={[styles.flag, on && { backgroundColor: colors.primary }]}>
                 <Text style={[styles.flagText, on && { color: colors.onPrimary }]}>{l.flag}</Text>
               </View>

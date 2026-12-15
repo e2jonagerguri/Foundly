@@ -3,23 +3,27 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { colors, font, ink } from '@/theme';
+import { t } from '@/lib/i18n';
+import { getPrefs } from '@/lib/prefs';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
-const WEEKDAYS = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'];
-const WEEKDAYS_SHORT = ['Die', 'Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht'];
-const MONTHS_SHORT = ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gus', 'Sht', 'Tet', 'Nën', 'Dhj'];
+// The language is read when the page loads (changing it in Settings reloads the page).
+const EN = getPrefs().lang === 'en';
+const WEEKDAYS = EN ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë'];
+const WEEKDAYS_SHORT = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Die', 'Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht'];
+const MONTHS_SHORT = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Shk', 'Mar', 'Pri', 'Maj', 'Qer', 'Kor', 'Gus', 'Sht', 'Tet', 'Nën', 'Dhj'];
 const STEP = 30; // minutes between time slots
 const WEEKS_BACK = 53; // a year back
-const MONTHS = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
-const WEEK_HEAD = ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'];
+const MONTHS = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'];
+const WEEK_HEAD = EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'];
 
 /** Parts of the day; each opens 12 half-hour slots. */
 const PERIODS = [
-  { key: 'morning', label: 'Mëngjes', from: 6 },
-  { key: 'afternoon', label: 'Pasdite', from: 12 },
-  { key: 'evening', label: 'Mbrëmje', from: 18 },
-  { key: 'night', label: 'Natën', from: 0 },
+  { key: 'morning', label: t('Mëngjes'), from: 6 },
+  { key: 'afternoon', label: t('Pasdite'), from: 12 },
+  { key: 'evening', label: t('Mbrëmje'), from: 18 },
+  { key: 'night', label: t('Natën'), from: 0 },
 ] as const;
 type PeriodKey = (typeof PERIODS)[number]['key'];
 
@@ -58,8 +62,8 @@ const dayDate = (offset: number) => {
 
 /** "Sot", "Dje" or "E premte, 11 Dhj" */
 function dayName(offset: number) {
-  if (offset === 0) return 'Sot';
-  if (offset === 1) return 'Dje';
+  if (offset === 0) return t('Sot');
+  if (offset === 1) return t('Dje');
   const d = dayDate(offset);
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 }
@@ -81,9 +85,9 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
   const last = dayDate(days[6]!);
   const weekTitle =
     week === 0
-      ? 'Këtë javë'
+      ? t('Këtë javë')
       : week === 1
-        ? 'Java e kaluar'
+        ? t('Java e kaluar')
         : `${first.getDate()} ${MONTHS_SHORT[first.getMonth()]} – ${last.getDate()} ${MONTHS_SHORT[last.getMonth()]}`;
 
   const p = PERIODS.find((x) => x.key === period)!;
@@ -117,7 +121,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           {label}
         </Text>
         <Text style={styles.readback} aria-live="polite">
-          {dayName(value.dayOffset)} · rreth {hhmm(value.minutes)}
+          {dayName(value.dayOffset)} · {t('rreth {time}', { time: hhmm(value.minutes) })}
         </Text>
       </View>
 
@@ -135,7 +139,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           <View style={styles.weekBar}>
             <Pressable
               role="button"
-              aria-label="Java më parë"
+              aria-label={t('Java më parë')}
               disabled={week >= WEEKS_BACK - 1}
               onPress={() => setWeek((w) => w + 1)}
               style={(s: Hover) => [styles.arrow, week >= WEEKS_BACK - 1 && styles.off, s.hovered && styles.hover]}>
@@ -143,7 +147,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
             </Pressable>
             <Pressable
               role="button"
-              aria-label="Hap kalendarin"
+              aria-label={t('Hap kalendarin')}
               onPress={() => setCalendar((c) => !c)}
               style={(s: Hover) => [styles.calBtn, s.hovered && styles.hover]}>
               <CalendarDays size={16} color={colors.primary} />
@@ -151,7 +155,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
             </Pressable>
             <Pressable
               role="button"
-              aria-label="Java më pas"
+              aria-label={t('Java më pas')}
               disabled={week === 0}
               onPress={() => setWeek((w) => w - 1)}
               style={(s: Hover) => [styles.arrow, week === 0 && styles.off, s.hovered && styles.hover]}>
@@ -170,7 +174,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
                   aria-label={dayName(o)}
                   onPress={() => pickDay(o)}
                   style={(s: Hover) => [styles.day, on && styles.dayOn, !on && s.hovered && styles.hover]}>
-                  <Text style={[styles.dayTop, on && styles.onText]}>{o === 0 ? 'Sot' : WEEKDAYS_SHORT[d.getDay()]}</Text>
+                  <Text style={[styles.dayTop, on && styles.onText]}>{o === 0 ? t('Sot') : WEEKDAYS_SHORT[d.getDay()]}</Text>
                   <Text style={[styles.dayNum, on && styles.onText]}>{d.getDate()}</Text>
                 </Pressable>
               );
@@ -179,7 +183,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
         </View>
       )}
 
-      <View style={styles.periods} role="radiogroup" aria-label="Pjesa e ditës">
+      <View style={styles.periods} role="radiogroup" aria-label={t('Pjesa e ditës')}>
         {PERIODS.map((x) => {
           const on = period === x.key;
           const disabled = isToday && x.from * 60 > now;
@@ -200,7 +204,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
         })}
       </View>
 
-      <View style={styles.slots} role="radiogroup" aria-label="Ora">
+      <View style={styles.slots} role="radiogroup" aria-label={t('Ora')}>
         {slots.map((m) => {
           const on = value.minutes === m;
           const disabled = future(m);
@@ -217,7 +221,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           );
         })}
       </View>
-      {isToday && <Text style={styles.hint}>Orët që s’kanë ardhur ende nuk zgjidhen.</Text>}
+      {isToday && <Text style={styles.hint}>{t('Orët që s’kanë ardhur ende nuk zgjidhen.')}</Text>}
     </View>
   );
 }
@@ -243,7 +247,7 @@ function MonthCalendar({ selected, onPick, onClose }: { selected: number; onPick
       <View style={styles.weekBar}>
         <Pressable
           role="button"
-          aria-label="Muaji më parë"
+          aria-label={t('Muaji më parë')}
           disabled={monthsBack >= 12}
           onPress={() => move(-1)}
           style={(s: Hover) => [styles.arrow, monthsBack >= 12 && styles.off, s.hovered && styles.hover]}>
@@ -255,13 +259,13 @@ function MonthCalendar({ selected, onPick, onClose }: { selected: number; onPick
         <View style={{ flexDirection: 'row' }}>
           <Pressable
             role="button"
-            aria-label="Muaji më pas"
+            aria-label={t('Muaji më pas')}
             disabled={isThisMonth}
             onPress={() => move(1)}
             style={(s: Hover) => [styles.arrow, isThisMonth && styles.off, s.hovered && styles.hover]}>
             <ChevronRight size={20} color={colors.text} />
           </Pressable>
-          <Pressable role="button" aria-label="Mbyll kalendarin" onPress={onClose} style={(s: Hover) => [styles.arrow, s.hovered && styles.hover]}>
+          <Pressable role="button" aria-label={t('Mbyll kalendarin')} onPress={onClose} style={(s: Hover) => [styles.arrow, s.hovered && styles.hover]}>
             <X size={18} color={colors.text} />
           </Pressable>
         </View>
@@ -315,8 +319,8 @@ export function describeWhen(iso: string): string {
   const diff = Math.round(
     (new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000,
   );
-  const day = diff === 0 ? 'Sot' : diff === 1 ? 'Dje' : `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
-  return `${day} rreth orës ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const day = diff === 0 ? t('Sot') : diff === 1 ? t('Dje') : `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+  return t('{day} rreth orës {time}', { day, time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}` });
 }
 
 const line = ink(0.12);

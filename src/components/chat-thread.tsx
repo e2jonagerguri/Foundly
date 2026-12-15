@@ -30,6 +30,7 @@ import { cleanText, hasRudeWords } from '@/lib/clean-text';
 import { clock, dayLabel } from '@/lib/format';
 import type { Message } from '@/lib/types';
 import { colors, font, ink, panel, tint } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -138,8 +139,8 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   if (!c) {
     return (
       <View style={styles.missing}>
-        <Text style={styles.missingTitle}>Biseda nuk u gjet</Text>
-        <Text style={styles.body}>Mund të jetë fshirë bashkë me postimin.</Text>
+        <Text style={styles.missingTitle}>{t('Biseda nuk u gjet')}</Text>
+        <Text style={styles.body}>{t('Mund të jetë fshirë bashkë me postimin.')}</Text>
       </View>
     );
   }
@@ -172,8 +173,8 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           <ShieldCheck size={18} color={colors.primary} />
           <Text style={styles.safetyText}>
             {c.i_am_owner
-              ? 'Pyete gjetësin për një detaj që e di vetëm ti. Mos paguaj para paraprakisht.'
-              : 'Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.'}
+              ? t('Pyete gjetësin për një detaj që e di vetëm ti. Mos paguaj para paraprakisht.')
+              : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>
         {all.length === 0 && <Text style={styles.empty}>Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
@@ -216,7 +217,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
         )}
         {!all.some((m) => m.sender_id === me) && (
           <View style={styles.starters}>
-            <Text style={styles.startersLabel}>Fillo me një pyetje</Text>
+            <Text style={styles.startersLabel}>{t('Fillo me një pyetje')}</Text>
             <View style={styles.startersRow}>
               {starterQuestions(c.i_am_owner, c.item_kind).map((q) => (
                 <Pressable
@@ -248,19 +249,19 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             }}
           />
         )}
-        {hasRudeWords(text) && <Text style={styles.rude}>Disa fjalë do të fshihen me yje. Le ta mbajmë bisedën me respekt 🙏</Text>}
+        {hasRudeWords(text) && <Text style={styles.rude}>{t('Disa fjalë do të fshihen me yje. Le ta mbajmë bisedën me respekt 🙏')}</Text>}
         {error && <Text style={styles.error}>{error}</Text>}
         <View style={styles.inputRow}>
           <Pressable
             role="button"
-            aria-label={emojis ? 'Mbyll emoji-t' : 'Shto emoji'}
+            aria-label={emojis ? t('Mbyll emoji-t') : t('Shto emoji')}
             aria-expanded={emojis}
             onPress={() => setEmojis((v) => !v)}
             style={(s: Hover) => [styles.emojiBtn, (emojis || s.hovered) && { backgroundColor: colors.primaryLight }]}>
             <Smile size={22} color={emojis ? colors.primary : colors.muted} />
           </Pressable>
           <Text nativeID={`chat-label-${conversationId}`} style={styles.srOnly}>
-            Mesazhi për {c.other_name}
+            {t('Mesazhi për {name}', { name: c.other_name })}
           </Text>
           <TextInput
             ref={input}
@@ -272,7 +273,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             onKeyPress={onKeyPress}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Shkruaj një mesazh…"
+            placeholder={t('Shkruaj një mesazh…')}
             placeholderTextColor={colors.muted}
             multiline
             maxLength={2000}
@@ -281,7 +282,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           />
           <Pressable
             role="button"
-            aria-label="Dërgo mesazhin"
+            aria-label={t('Dërgo mesazhin')}
             disabled={!text.trim() || sending}
             onPress={send}
             style={(s: Hover) => [styles.send, (!text.trim() || sending) && styles.sendOff, s.hovered && text.trim() ? { transform: [{ translateY: -1 }] } : null, s.pressed && { transform: [{ scale: 0.95 }] }]}>
@@ -298,31 +299,31 @@ export function starterQuestions(iAmOwner: boolean, kind: 'lost' | 'found' | nul
   if (!iAmOwner && kind === 'found') {
     // I lost something and write to the person who found it
     return [
-      'Përshëndetje! Mendoj se ky send është i imi.',
-      'Mund të të them një detaj që e di vetëm pronari.',
-      'A është ende te ti, apo e ke dorëzuar diku?',
-      'Kur dhe ku mund të takohemi për ta marrë?',
+      t('Përshëndetje! Mendoj se ky send është i imi.'),
+      t('Mund të të them një detaj që e di vetëm pronari.'),
+      t('A është ende te ti, apo e ke dorëzuar diku?'),
+      t('Kur dhe ku mund të takohemi për ta marrë?'),
     ];
   }
   if (!iAmOwner && kind === 'lost') {
     // I found something and write to the person who lost it
     return [
-      'Përshëndetje! Mendoj se e kam gjetur sendin tënd.',
-      'Mund ta përshkruash pak që të sigurohem që është i yti?',
-      'Ku e humbe saktësisht, dhe kur?',
-      'Ku të takohemi? Mund ta lë edhe te policia.',
+      t('Përshëndetje! Mendoj se e kam gjetur sendin tënd.'),
+      t('Mund ta përshkruash pak që të sigurohem që është i yti?'),
+      t('Ku e humbe saktësisht, dhe kur?'),
+      t('Ku të takohemi? Mund ta lë edhe te policia.'),
     ];
   }
   if (iAmOwner && kind === 'found') {
     // I found it and someone says it is theirs
     return [
-      'Më trego një detaj që e di vetëm pronari.',
-      'Ku dhe kur e humbe?',
-      'Mund të takohemi në një vend publik, p.sh. në qendër.',
+      t('Më trego një detaj që e di vetëm pronari.'),
+      t('Ku dhe kur e humbe?'),
+      t('Mund të takohemi në një vend publik, p.sh. në qendër.'),
     ];
   }
   // I lost it and someone says they found it
-  return ['Faleminderit shumë që më shkrove!', 'Ku e gjete saktësisht?', 'Kur dhe ku mund të takohemi?'];
+  return [t('Faleminderit shumë që më shkrove!'), t('Ku e gjete saktësisht?'), t('Kur dhe ku mund të takohemi?')];
 }
 
 /** 1–3 emojis and nothing else: shown large, like WhatsApp. */

@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, View, type PressableStateCallbackType,
 import Svg, { Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { colors, font } from '@/theme';
+import { t } from '@/lib/i18n';
 
 /** Foundly's ring mark on a tile in the accent colour, like an app icon; reads well on light and dark. */
 export function Mark({ size = 22, color }: { size?: number; color?: string }) {
@@ -29,13 +30,13 @@ export function Logo({ size = 22, color = colors.text }: { size?: number; color?
   const w = Math.round(size * 5.1);
   const m = size * 1.05;
   return (
-    <View role="img" aria-label="Foundly" style={{ width: w, height: h }}>
+    <View role="img" aria-label={t('Foundly')} style={{ width: w, height: h }}>
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <G transform={`translate(0 ${(h - m) / 2}) scale(${m / 24})`}>
           <MarkShape />
         </G>
         <SvgText x={m + size * 0.4} y={h / 2 + size * 0.36} fontSize={size} fontFamily={font.medium} letterSpacing={-0.5} fill={color}>
-          Foundly
+          {t('Foundly')}
         </SvgText>
       </Svg>
     </View>
@@ -57,7 +58,7 @@ export function LogoLink({ to, size = 22 }: { to: Href | 'site'; size?: number }
   return (
     <Pressable
       role="link"
-      aria-label={to === 'site' ? 'Foundly, faqja kryesore' : 'Foundly, kthehu në fillim'}
+      aria-label={to === 'site' ? t('Foundly, faqja kryesore') : t('Foundly, kthehu në fillim')}
       onPress={go}
       style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.logoLink, s.hovered && { opacity: 0.75 }, s.pressed && { transform: [{ scale: 0.97 }] }]}>
       <Logo size={size} />

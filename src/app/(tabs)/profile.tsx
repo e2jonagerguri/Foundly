@@ -53,12 +53,12 @@ export default function ProfileScreen() {
             <Text style={styles.name} accessibilityRole="header">
               {profile.full_name}
             </Text>
-            {profile.role === 'admin' && <Text style={styles.badge}>Admin</Text>}
+            {profile.role === 'admin' && <Text style={styles.badge}>{t('Admin')}</Text>}
           </View>
           <View style={styles.metaRow}>
             <MapPin size={14} color={colors.textSoft} />
             <Text style={styles.meta}>
-              {profile.city ?? 'Kosovë'} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
+              {profile.city ?? t('Kosovë')} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
             </Text>
           </View>
           <View style={styles.facts}>

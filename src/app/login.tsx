@@ -10,6 +10,7 @@ import { AWAY_MINUTES, IDLE_MINUTES } from '@/components/session-guard';
 import { useAuth } from '@/lib/auth';
 import { isDemo } from '@/lib/supabase';
 import { colors, font } from '@/theme';
+import { t } from '@/lib/i18n';
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -30,13 +31,13 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Hyr në Foundly"
-      subtitle="Posto, kërko dhe ndiq sendet e tua. Adminët hyjnë nga i njëjti vend."
+      title={t('Hyr në Foundly')}
+      subtitle={t('Posto, kërko dhe ndiq sendet e tua. Adminët hyjnë nga i njëjti vend.')}
       below={
         <View style={styles.switch}>
-          <Text style={styles.muted}>Nuk ke llogari?</Text>
+          <Text style={styles.muted}>{t('Nuk ke llogari?')}</Text>
           <Link href="/register" style={styles.link}>
-            Regjistrohu
+            {t('Regjistrohu')}
           </Link>
         </View>
       }>
@@ -44,23 +45,23 @@ export default function Login() {
         <View style={styles.expired} role="status">
           <Clock size={18} color={colors.primary} />
           <Text style={styles.expiredText}>{expired === 'away'
-              ? `U nxorre nga llogaria sepse ishe larg faqes më shumë se ${AWAY_MINUTES} minuta, për sigurinë tënde. Hyr përsëri.`
-              : `U nxorre nga llogaria pas ${IDLE_MINUTES} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.`}</Text>
+              ? t('U nxorre nga llogaria sepse ishe larg faqes më shumë se {n} minuta, për sigurinë tënde. Hyr përsëri.', { n: AWAY_MINUTES })
+              : t('U nxorre nga llogaria pas {n} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.', { n: IDLE_MINUTES })}</Text>
         </View>
       )}
       {isDemo && (
         <View style={styles.demo}>
-          <Text style={styles.demoText}>Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.</Text>
+          <Text style={styles.demoText}>{t('Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.')}</Text>
         </View>
       )}
-      <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label="Fjalëkalimi" placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+      <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <Field label={t('Fjalëkalimi')} placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
       {error && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
-      <Button label="Hyr" onPress={submit} loading={busy} />
+      <Button label={t('Hyr')} onPress={submit} loading={busy} />
     </AuthShell>
   );
 }

@@ -1,10 +1,11 @@
 import { Check, CheckCheck } from 'lucide-react-native';
 
 import type { TickState } from '@/lib/api';
+import { t } from '@/lib/i18n';
 
 export const TICK_COLORS = { sent: '#7B8390', delivered: '#7B8390', read: '#1E9E5A' } as const;
 
-const LABEL = { sent: 'Dërguar', delivered: 'Dorëzuar', read: 'Lexuar' } as const;
+const LABEL = { sent: t('Dërguar'), delivered: t('Dorëzuar'), read: t('Lexuar') } as const;
 
 /** WhatsApp-style: ✓ sent, ✓✓ grey delivered, ✓✓ green read. */
 export function Ticks({ state, size = 16 }: { state: TickState; size?: number }) {

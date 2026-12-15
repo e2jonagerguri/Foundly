@@ -7,6 +7,7 @@ import { Dialog } from '@/components/dialog';
 import { useLayout } from '@/hooks/use-layout';
 import { setFeedbackHost, type ConfirmRequest, type Toast } from '@/lib/notify';
 import { colors, font } from '@/theme';
+import { t } from '@/lib/i18n';
 
 // Dark toast: the tone shows only in the small icon, so every message reads the same calm way.
 const TONE = {
@@ -65,7 +66,7 @@ export function FeedbackHost() {
               run();
             },
           }}
-          secondary={{ label: 'Anulo', onPress: () => setAsk(null) }}
+          secondary={{ label: t('Anulo'), onPress: () => setAsk(null) }}
           onDismiss={() => setAsk(null)}>
           {ask.message}
         </Dialog>
@@ -126,7 +127,7 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
           <Text style={styles.actionText}>{toast.action.label}</Text>
         </Pressable>
       )}
-      <Pressable role="button" aria-label="Mbyll njoftimin" onPress={onClose} hitSlop={8} style={(s: { hovered?: boolean; pressed: boolean }) => [styles.close, s.hovered && { backgroundColor: 'rgba(255,255,255,0.10)' }] as object}>
+      <Pressable role="button" aria-label={t('Mbyll njoftimin')} onPress={onClose} hitSlop={8} style={(s: { hovered?: boolean; pressed: boolean }) => [styles.close, s.hovered && { backgroundColor: 'rgba(255,255,255,0.10)' }] as object}>
         <X size={16} color="rgba(255,255,255,0.6)" />
       </Pressable>
       <Animated.View style={[styles.timeBar, { transform: [{ scaleX: time }] }]} />

@@ -11,10 +11,10 @@ export function KindTag({ kind }: { kind: ItemKind }) {
 }
 
 const STATUS: Record<ItemStatus, { label: string; bg: string; color: string }> = {
-  pending: { label: 'Në pritje', bg: colors.bg, color: colors.muted },
-  approved: { label: 'Aktiv', bg: colors.foundBg, color: colors.found },
-  rejected: { label: 'Refuzuar', bg: colors.lostBg, color: colors.lost },
-  returned: { label: 'U kthye', bg: colors.primaryLight, color: colors.primary },
+  pending: { label: t('Në pritje'), bg: colors.bg, color: colors.muted },
+  approved: { label: t('Aktiv'), bg: colors.foundBg, color: colors.found },
+  rejected: { label: t('Refuzuar'), bg: colors.lostBg, color: colors.lost },
+  returned: { label: t('U kthye'), bg: colors.primaryLight, color: colors.primary },
 };
 
 export function StatusTag({ status }: { status: ItemStatus }) {

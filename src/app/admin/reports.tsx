@@ -12,6 +12,7 @@ import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Report } from '@/lib/types';
 import { colors, font, ink, panel } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Tab = 'open' | 'closed';
 
@@ -30,27 +31,27 @@ export default function AdminReports() {
       await action();
       open.reload();
       closed.reload();
-      notify(done, undefined, 'success', undo ? { label: 'Zhbëj', onPress: () => run(undo, 'U zhbë') } : undefined);
+      notify(done, undefined, 'success', undo ? { label: t('Zhbëj'), onPress: () => run(undo, t('U zhbë')) } : undefined);
     } catch (e) {
-      notify('Veprimi dështoi', (e as Error).message, 'error');
+      notify(t('Veprimi dështoi'), (e as Error).message, 'error');
     }
   }
 
   return (
     <AdminPage
-      title="Raportimet"
+      title={t('Raportimet')}
       subtitle={
         posts.length
-          ? `${open.data?.length} raportime të hapura për ${posts.length} ${posts.length === 1 ? 'postim' : 'postime'}.`
-          : 'Përdoruesit raportojnë postime që kërkojnë para, janë të rreme ose fyese.'
+          ? posts.length === 1 ? t('{n} raportime të hapura për 1 postim.', { n: open.data?.length ?? 0 }) : t('{n} raportime të hapura për {m} postime.', { n: open.data?.length ?? 0, m: posts.length })
+          : t('Përdoruesit raportojnë postime që kërkojnë para, janë të rreme ose fyese.')
       }>
       <Tabs
-        label="Raportimet"
+        label={t('Raportimet')}
         value={tab}
         onChange={setTab}
         tabs={[
-          { key: 'open', label: 'Të hapura', count: open.data?.length },
-          { key: 'closed', label: 'Të mbyllura', count: closed.data?.length },
+          { key: 'open', label: t('Të hapura'), count: open.data?.length },
+          { key: 'closed', label: t('Të mbyllura'), count: closed.data?.length },
         ]}
       />
 
@@ -60,8 +61,8 @@ export default function AdminReports() {
             <View style={styles.card}>
               <EmptyState
                 icon={<ShieldCheck size={22} color={colors.primary} />}
-                title="Asgjë për të shqyrtuar"
-                text="Kur dikush raporton një postim, e sheh këtu bashkë me arsyen, dhe vendos: mbyll raportin, hiq postimin ose blloko postuesin."
+                title={t('Asgjë për të shqyrtuar')}
+                text={t('Kur dikush raporton një postim, e sheh këtu bashkë me arsyen, dhe vendos: mbyll raportin, hiq postimin ose blloko postuesin.')}
               />
             </View>
           )}
@@ -75,12 +76,12 @@ export default function AdminReports() {
                   {it ? <ItemThumb kind={it.kind} photos={it.photos} category={it.category} size={52} /> : <View style={styles.gone} />}
                   <View style={styles.info}>
                     <View style={styles.titleRow}>
-                      <Text style={styles.title}>{it?.title ?? 'Postim i fshirë'}</Text>
+                      <Text style={styles.title}>{it?.title ?? t('Postim i fshirë')}</Text>
                       {it && <KindTag kind={it.kind} />}
-                      {it?.status && (it.status === 'rejected' ? <Pill label="Jo publik" bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={it.status} />)}
+                      {it?.status && (it.status === 'rejected' ? <Pill label={t('Jo publik')} bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={it.status} />)}
                     </View>
                     <Text style={styles.muted}>
-                      {list.length} {list.length === 1 ? 'raportim' : 'raportime'} · i fundit {timeAgo(list[0].created_at)}
+                      {t('{n} raportime · i fundit {time}', { n: list.length, time: timeAgo(list[0].created_at) })}
                     </Text>
                   </View>
                 </Row>
@@ -93,7 +94,7 @@ export default function AdminReports() {
                         <Text style={styles.reasonTitle}>{r.reason}</Text>
                         {!!r.comment && <Text style={styles.comment}>“{r.comment}”</Text>}
                         <Text style={styles.muted}>
-                          nga {r.reporter?.full_name ?? 'një përdorues'} · {timeAgo(r.created_at)}
+                          {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
                         </Text>
                       </View>
                     </View>
@@ -101,19 +102,19 @@ export default function AdminReports() {
                 </View>
 
                 <View style={styles.actions}>
-                  <Button small variant="secondary" icon={<Check size={15} color={colors.text} />} label="Mbyll pa veprim" onPress={() => run(() => closeReportsForItem(itemId), 'Raportimet u mbyllën')} />
+                  <Button small variant="secondary" icon={<Check size={15} color={colors.text} />} label={t('Mbyll pa veprim')} onPress={() => run(() => closeReportsForItem(itemId), t('Raportimet u mbyllën'))} />
                   {it?.status === 'approved' && (
                     <Button
                       small
                       variant="secondary"
                       icon={<EyeOff size={15} color={colors.text} />}
-                      label="Hiq nga publiku"
+                      label={t('Hiq nga publiku')}
                       onPress={() =>
-                        confirm('Hiq postimin nga publiku?', `“${it.title}” nuk do të duket më te postimet. Raportimet mbyllen. Mund ta rikthesh nga faqja Postimet.`, () =>
+                        confirm(t('Hiq postimin nga publiku?'), t('“{title}” nuk do të duket më te postimet. Raportimet mbyllen. Mund ta rikthesh nga faqja Postimet.', { title: it.title }), () =>
                           run(async () => {
                             await setItemStatus(itemId, 'rejected');
                             await closeReportsForItem(itemId);
-                          }, 'Postimi u hoq nga publiku', () => setItemStatus(itemId, 'approved')), 'Hiq nga publiku')
+                          }, t('Postimi u hoq nga publiku'), () => setItemStatus(itemId, 'approved')), t('Hiq nga publiku'))
                       }
                     />
                   )}
@@ -122,21 +123,21 @@ export default function AdminReports() {
                       small
                       variant="dangerOutline"
                       icon={<Ban size={15} color={colors.lost} />}
-                      label="Blloko postuesin"
+                      label={t('Blloko postuesin')}
                       onPress={() =>
-                        confirm('Blloko postuesin?', 'Nuk mund të postojë, as të shkruajë mesazhe, derisa ta zhbllokosh te Përdoruesit. Postimi hiqet nga publiku.', () =>
+                        confirm(t('Blloko postuesin?'), t('Nuk mund të postojë, as të shkruajë mesazhe, derisa ta zhbllokosh te Përdoruesit. Postimi hiqet nga publiku.'), () =>
                           run(async () => {
                             await setBlocked(ownerId, true);
                             if (it?.status === 'approved' || it?.status === 'pending') await setItemStatus(itemId, 'rejected');
                             await closeReportsForItem(itemId);
-                          }, 'Postuesi u bllokua', () => setBlocked(ownerId, false)), 'Blloko')
+                          }, t('Postuesi u bllokua'), () => setBlocked(ownerId, false)), t('Blloko'))
                       }
                     />
                   )}
                   <View style={{ flex: 1 }} />
                   <TrashButton
                     onPress={() =>
-                      confirm('Fshi postimin përgjithmonë?', 'Fshihet bashkë me fotot, bisedat dhe raportimet. Kjo nuk kthehet mbrapsht.', () => run(() => deleteItem(itemId), 'Postimi u fshi'), 'Fshi përgjithmonë')
+                      confirm(t('Fshi postimin përgjithmonë?'), t('Fshihet bashkë me fotot, bisedat dhe raportimet. Kjo nuk kthehet mbrapsht.'), () => run(() => deleteItem(itemId), 'Postimi u fshi'), t('Fshi përgjithmonë'))
                     }
                   />
                 </View>
@@ -147,17 +148,17 @@ export default function AdminReports() {
       )}
 
       {tab === 'closed' && (
-        <Panel title="Historiku">
-          {closed.data?.length === 0 && <EmptyState icon={<Check size={22} color={colors.primary} />} title="Ende asnjë raportim i mbyllur" />}
+        <Panel title={t('Historiku')}>
+          {closed.data?.length === 0 && <EmptyState icon={<Check size={22} color={colors.primary} />} title={t('Ende asnjë raportim i mbyllur')} />}
           {closed.data?.map((r) => (
             <Row key={r.id} onPress={r.item ? () => router.push(`/item/${r.item_id}`) : undefined}>
               <View style={styles.info}>
                 <Text style={styles.reasonTitle}>{r.reason}</Text>
                 <Text style={styles.muted}>
-                  “{r.item?.title ?? 'Postim i fshirë'}” · nga {r.reporter?.full_name ?? 'një përdorues'} · {timeAgo(r.created_at)}
+                  “{r.item?.title ?? t('Postim i fshirë')}” · {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
                 </Text>
               </View>
-              {r.item?.status ? r.item.status === 'rejected' ? <Pill label="Jo publik" bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={r.item.status} /> : <Pill label="Fshirë" bg={colors.bg} color={colors.muted} />}
+              {r.item?.status ? r.item.status === 'rejected' ? <Pill label={t('Jo publik')} bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={r.item.status} /> : <Pill label={t('Fshirë')} bg={colors.bg} color={colors.muted} />}
             </Row>
           ))}
         </Panel>

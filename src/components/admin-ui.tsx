@@ -8,6 +8,7 @@ import { useLayout } from '@/hooks/use-layout';
 import type { ItemKind } from '@/lib/types';
 
 import { colors, font, ink, panel, type } from '@/theme';
+import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
@@ -153,7 +154,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         style={[styles.searchInput, { outlineStyle: 'none' } as object]}
       />
       {!!value && (
-        <Pressable onPress={() => onChange('')} aria-label="Pastro kërkimin" hitSlop={10} style={styles.clear}>
+        <Pressable onPress={() => onChange('')} aria-label={t('Pastro kërkimin')} hitSlop={10} style={styles.clear}>
           <X size={16} color={colors.muted} />
         </Pressable>
       )}
@@ -162,7 +163,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
 }
 
 /** Round red-outline trash button (44px target) with a a label for screen readers. */
-export function TrashButton({ onPress, label = 'Fshi postimin përgjithmonë' }: { onPress: () => void; label?: string }) {
+export function TrashButton({ onPress, label = t('Fshi postimin përgjithmonë') }: { onPress: () => void; label?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
