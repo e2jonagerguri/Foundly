@@ -72,7 +72,7 @@ const supportRequests: SupportRequest[] = [
   },
 ];
 
-const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: 'u-liridona', answer: 'Brenda kutisë shkruan “Optika Vision, Pejë”.', status: 'pending', decided_at: null, created_at: ago(8) }];
+const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: 'u-liridona', answer: 'Brenda kutisë shkruan “Optika Vision, Pejë”.', answer_where: 'Te sheshi Skënderbeu, afër shatërvanit', answer_when: 'Dje pasdite, rreth orës 17', status: 'pending', decided_at: null, created_at: ago(8) }];
 
 export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 2 };
 

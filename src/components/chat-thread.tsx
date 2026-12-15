@@ -18,9 +18,9 @@ import {
 } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { ClaimPanel } from '@/components/claim-panel';
+import { ClaimBar, ClaimSteps, LockedComposer, useClaimState } from '@/components/claim-panel';
 import { EmojiPanel } from '@/components/emoji-panel';
-import { TICK_COLORS, Ticks, tickLabel } from '@/components/ticks';
+import { Ticks } from '@/components/ticks';
 import { TypingDots } from '@/components/typing-dots';
 import { BackButton } from '@/components/screen';
 import { KindTag } from '@/components/tag';
@@ -49,7 +49,6 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
   const [emojis, setEmojis] = useState(false);
-  const [myReadAt, setMyReadAt] = useState<string | null>(null); // when I last read this chat here
   const [otherTyping, setOtherTyping] = useState(false);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingRef = useRef<{ typing: () => void; stop: () => void } | null>(null);
@@ -92,9 +91,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
     if (!me || !count) return;
     const read = () => {
       if (Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-      markRead(conversationId, me)
-        .then(() => setMyReadAt(new Date().toISOString()))
-        .catch(() => {});
+      markRead(conversationId, me).catch(() => {});
     };
     read();
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -135,8 +132,8 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   }
 
   const c = convo.data;
-  const lastMineId = [...all].reverse().find((m) => m.sender_id === me)?.id;
-  if (convo.loading || msgs.loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
+  const claim = useClaimState(c ?? null);
+  if (convo.loading || msgs.loading || !claim.ready) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!c) {
     return (
       <View style={styles.missing}>
@@ -163,7 +160,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           </Pressable>
         </View>
       </View>
-      <ClaimPanel c={c} me={me} />
+      <ClaimBar c={c} s={claim} />
 
       <ScrollView
         ref={scroll}
@@ -181,7 +178,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                 : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>
-        {all.length === 0 && <Text style={styles.empty}>Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
+        {all.length === 0 && !claim.locked && <Text style={styles.empty}>Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
         {all.map((m, i) => {
           const mine = m.sender_id === me;
           const prev = all[i - 1];
@@ -200,14 +197,6 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                   </View>
                 </View>
               </View>
-              {!mine && m.id === lastFromOther && myReadAt && myReadAt >= m.created_at && (
-                <Text style={[styles.status, styles.statusTheirs, { color: TICK_COLORS.read }]}>Lexuar nga ti {clock(myReadAt)}</Text>
-              )}
-              {mine && m.id === lastMineId && (
-                <Text style={[styles.status, { color: TICK_COLORS[tickState(m.created_at, c)] }]}>
-                  {tickState(m.created_at, c) === 'read' ? `Lexuar ${clock(c.other_read_at)}` : tickLabel(tickState(m.created_at, c))}
-                </Text>
-              )}
             </View>
           );
         })}
@@ -219,7 +208,8 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             </View>
           </View>
         )}
-        {!all.some((m) => m.sender_id === me) && (
+        {claim.locked && <ClaimSteps c={c} me={me} s={claim} />}
+        {!claim.locked && !all.some((m) => m.sender_id === me) && (
           <View style={styles.starters}>
             <Text style={styles.startersLabel}>{t('Fillo me një pyetje')}</Text>
             <View style={styles.startersRow}>
@@ -240,6 +230,11 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
         )}
       </ScrollView>
 
+      {claim.locked ? (
+        <View style={styles.composer}>
+          <LockedComposer c={c} s={claim} />
+        </View>
+      ) : (
       <View style={styles.composer}>
         {emojis && (
           <EmojiPanel
@@ -294,6 +289,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           </Pressable>
         </View>
       </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -366,8 +362,6 @@ const styles = StyleSheet.create({
   bodyMine: { color: colors.text },
   bigEmoji: { fontSize: 36, lineHeight: 44 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  statusTheirs: { alignSelf: 'flex-start', marginLeft: 4, marginRight: 0 },
-  status: { alignSelf: 'flex-end', marginTop: 4, marginRight: 4, fontSize: 12, fontFamily: font.medium, color: colors.muted },
   typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   typingText: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
   emojiBtn: { width: 44, height: 48, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

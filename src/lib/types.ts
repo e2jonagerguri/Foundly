@@ -125,7 +125,12 @@ export type Claim = {
   item_id: number;
   conversation_id: number;
   claimant_id: string;
+  /** answer to the finder's question */
   answer: string;
+  /** where they lost it */
+  answer_where: string | null;
+  /** when they lost it */
+  answer_when: string | null;
   status: 'pending' | 'accepted' | 'rejected' | 'withdrawn';
   decided_at: string | null;
   created_at: string;

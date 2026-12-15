@@ -247,7 +247,9 @@ export async function deleteMyAccount(id: string): Promise<void> {
 // ---------- Claim with verification ----------
 export const MAX_CLAIM_TRIES = 3;
 const missingClaims = (msg: string) => /claims|submit_claim|decide_claim/.test(msg);
-const CLAIMS_SQL = 'Mungon tabela claims. Ekzekuto migrimin 20261215060000_claims.sql në Supabase.';
+const CLAIMS_SQL = 'Mungojnë ndryshimet për verifikimin. Ekzekuto migrimet 20261215060000_claims.sql dhe 20261215070000_claim_steps.sql në Supabase.';
+
+export type ClaimAnswers = { answer: string; where: string; when: string };
 
 /** All answers sent in one chat, newest first (only the two people and admins can read them). */
 export async function chatClaims(conversationId: number): Promise<Claim[]> {
@@ -258,16 +260,21 @@ export async function chatClaims(conversationId: number): Promise<Claim[]> {
   return (data ?? []) as Claim[];
 }
 
-export async function submitClaim(conversationId: number, me: string, answer: string): Promise<void> {
-  const clean = answer.trim();
-  if (clean.length < 2) throw new Error(t('Shkruaj përgjigjen.'));
+/** The person who lost the item sends three separate answers: the finder's question, where and when. */
+export async function submitClaim(conversationId: number, me: string, input: ClaimAnswers): Promise<void> {
+  const answer = input.answer.trim();
+  const where = input.where.trim();
+  const when = input.when.trim();
+  if (answer.length < 2) throw new Error(t('Përgjigju pyetjes së gjetësit'));
+  if (where.length < 2) throw new Error(t('Shkruaj ku e humbe'));
+  if (when.length < 2) throw new Error(t('Shkruaj kur e humbe'));
   if (!supabase) {
     const conv = demo.conversations.find((c) => c.id === conversationId);
     if (!conv) throw new Error(t('Biseda nuk u gjet'));
-    demo.claims.push({ id: demo.nextClaimId++, item_id: conv.item_id, conversation_id: conversationId, claimant_id: me, answer: clean, status: 'pending', decided_at: null, created_at: new Date().toISOString() });
+    const id = demo.nextClaimId++;
+    demo.claims.push({ id, item_id: conv.item_id, conversation_id: conversationId, claimant_id: me, answer, answer_where: where, answer_when: when, status: 'pending', decided_at: null, created_at: new Date().toISOString() });
     emit();
     // demo: the finder answers after a moment, so the whole flow can be seen
-    const id = demo.nextClaimId - 1;
     setTimeout(() => {
       const c = demo.claims.find((x) => x.id === id);
       if (c?.status === 'pending') {
@@ -278,9 +285,14 @@ export async function submitClaim(conversationId: number, me: string, answer: st
     }, 4000);
     return;
   }
-  const { error } = await supabase.rpc('submit_claim', { conv: conversationId, answer_text: clean });
-  if (error && missingClaims(error.message) && /function|relation/i.test(error.message)) throw new Error(t(CLAIMS_SQL));
+  const { error } = await supabase.rpc('submit_claim', { conv: conversationId, answer_text: answer, where_text: where, when_text: when });
+  if (error && /submit_claim|answer_where|function/i.test(error.message) && /function|column|schema cache/i.test(error.message)) throw new Error(t(CLAIMS_SQL));
   fail(error);
+}
+
+/** A chat about a FOUND item stays closed until the finder accepts the answers in it. */
+export function chatLocked(kind: string | null | undefined, claims: Claim[] | null | undefined): boolean {
+  return kind === 'found' && !(claims ?? []).some((c) => c.status === 'accepted');
 }
 
 export async function decideClaim(claimId: number, accept: boolean): Promise<void> {
@@ -615,6 +627,9 @@ export async function sendMessage(conversationId: number, me: string, body: stri
   if (!text) throw new Error(t('Shkruaj një mesazh.'));
   if (text.length > 2000) throw new Error(t('Mesazhi është shumë i gjatë (deri në 2000 shkronja).'));
   if (!supabase) {
+    const conv = demo.conversations.find((x) => x.id === conversationId);
+    const it = conv && demo.items.find((i) => i.id === conv.item_id);
+    if (chatLocked(it?.kind, demo.claims.filter((x) => x.conversation_id === conversationId))) throw new Error(t('Biseda hapet pasi gjetësi i konfirmon përgjigjet'));
     const m: Message = { id: demo.nextMessageId++, conversation_id: conversationId, sender_id: me, body: text, created_at: nowIso() };
     demo.messages.push(m);
     const c = demo.conversations.find((x) => x.id === conversationId);

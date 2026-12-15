@@ -1,55 +1,57 @@
-import { Check, CircleCheck, Clock, KeyRound, PartyPopper, RotateCcw, Send, X } from 'lucide-react-native';
+import { Check, CircleCheck, Clock, KeyRound, Lock, PartyPopper, RotateCcw, Send, X } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
 import { Button } from '@/components/button';
 import { useQuery } from '@/hooks/use-query';
-import { MAX_CLAIM_TRIES, chatClaims, decideClaim, getItem, markReturned, submitClaim, watchClaims, withdrawClaim } from '@/lib/api';
+import { MAX_CLAIM_TRIES, chatClaims, chatLocked, decideClaim, getItem, markReturned, submitClaim, watchClaims, withdrawClaim } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { confirm, notify } from '@/lib/notify';
-import type { ConversationSummary } from '@/lib/types';
+import type { Claim, ConversationSummary, Item } from '@/lib/types';
 import { colors, font, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
-type Tone = 'neutral' | 'wait' | 'good' | 'bad';
+type Tone = 'neutral' | 'good' | 'bad';
 
-/**
- * Claim with verification, pinned under the chat header for a FOUND item:
- * the person who lost it answers the finder's question; the finder sees the answer and decides.
- */
-export function ClaimPanel({ c, me }: { c: ConversationSummary; me: string }) {
-  const t = useT();
-  const item = useQuery(`item|${c.item_id}`, () => getItem(c.item_id));
-  const claims = useQuery(`claims|${c.id}`, () => chatClaims(c.id));
-  const reload = useRef(claims.reload);
-  const reloadItem = useRef(item.reload);
+export type ClaimState = {
+  item: Item | null;
+  claims: Claim[];
+  ready: boolean;
+  /** a chat about a FOUND item stays closed until the finder accepts the answers */
+  locked: boolean;
+  reload: () => void;
+};
+
+/** Loads the item and the answers sent in this chat, live. */
+export function useClaimState(c: ConversationSummary | null): ClaimState {
+  const itemId = c?.item_id ?? 0;
+  const cid = c?.id ?? 0;
+  const item = useQuery(`item|${itemId}`, () => (itemId ? getItem(itemId) : Promise.resolve(null)));
+  const claims = useQuery(`claims|${cid}`, () => (cid ? chatClaims(cid) : Promise.resolve([] as Claim[])));
+  const reloads = useRef([claims.reload, item.reload]);
   useEffect(() => {
-    reload.current = claims.reload;
-    reloadItem.current = item.reload;
+    reloads.current = [claims.reload, item.reload];
   });
-  useEffect(() => watchClaims(c.id, () => reload.current()), [c.id]);
+  useEffect(() => (cid ? watchClaims(cid, () => reloads.current[0]()) : undefined), [cid]);
+  const found = c?.item_kind === 'found';
+  return {
+    item: item.data ?? null,
+    claims: claims.data ?? [],
+    ready: !found || (!item.loading && !claims.loading),
+    locked: found && chatLocked(c?.item_kind, claims.data),
+    reload: () => reloads.current.forEach((r) => r()),
+  };
+}
 
-  const [open, setOpen] = useState(false);
-  const [answer, setAnswer] = useState('');
+function useRun(reload: () => void) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
-
-  if (c.item_kind !== 'found' || !item.data) return null;
-  const it = item.data;
-  const finder = c.i_am_owner;
-  const other = c.other_name.split(' ')[0];
-  const list = claims.data ?? [];
-  const latest = list.find((x) => x.status !== 'withdrawn') ?? null;
-  const rejected = list.filter((x) => x.status === 'rejected' && x.claimant_id === me).length;
-  const triesLeft = MAX_CLAIM_TRIES - rejected;
-  const question = it.verification_question?.trim();
-
   async function run(action: () => Promise<void>, done?: string) {
     setBusy(true);
     try {
       await action();
-      reload.current();
-      reloadItem.current();
+      reload();
       if (done) notify(done, undefined, 'success');
     } catch (e) {
       notify(t('Veprimi dështoi'), (e as Error).message, 'error');
@@ -57,51 +59,107 @@ export function ClaimPanel({ c, me }: { c: ConversationSummary; me: string }) {
       setBusy(false);
     }
   }
+  return { busy, run };
+}
 
-  // ---------- the item already went back ----------
-  if (it.status === 'returned') {
-    return <Bar tone="good" icon={<PartyPopper size={18} color={colors.found} />} title={t('Sendi u kthye te pronari')} />;
+/** The slim bar above an OPEN chat: the owner was confirmed, or the item went back. */
+export function ClaimBar({ c, s }: { c: ConversationSummary; s: ClaimState }) {
+  const t = useT();
+  const { busy, run } = useRun(s.reload);
+  if (c.item_kind !== 'found' || s.locked || !s.item) return null;
+  const other = c.other_name.split(' ')[0];
+  if (s.item.status === 'returned') {
+    return (
+      <View style={[styles.bar, { backgroundColor: colors.foundBg }]} role="status">
+        <PartyPopper size={17} color={colors.found} />
+        <Text style={styles.barText}>{t('Sendi u kthye te pronari')}</Text>
+      </View>
+    );
   }
-
-  // ---------- finder's side ----------
-  if (finder) {
-    if (!latest) {
-      return (
-        <Bar
-          tone="neutral"
-          icon={<KeyRound size={18} color={colors.muted} />}
-          title={question ? t('Kur {name} përgjigjet pyetjes së verifikimit, përgjigjja del këtu.', { name: other }) : t('Kur {name} përshkruan një detaj të sendit, e sheh këtu.', { name: other })}
+  const item = s.item;
+  return (
+    <View style={[styles.bar, { backgroundColor: colors.foundBg }]} role="status">
+      <CircleCheck size={17} color={colors.found} />
+      <Text style={styles.barText}>
+        {c.i_am_owner ? t('Konfirmove që {name} është pronari. Takohuni në një vend publik.', { name: other }) : t('{name} konfirmoi që sendi është i yti. Takohuni në një vend publik, mos paguaj asgjë.', { name: other })}
+      </Text>
+      {c.i_am_owner && (
+        <Button
+          small
+          icon={<PartyPopper size={15} color={colors.onPrimary} />}
+          label={t('U kthye te pronari')}
+          loading={busy}
+          onPress={() =>
+            confirm(t('E shënon si të kthyer?'), t('Postimi do të shfaqet si i zgjidhur.'), () => run(() => markReturned(item.id), t('Faleminderit që e ktheve sendin!')), t('Po, u kthye'), false)
+          }
         />
-      );
-    }
-    if (latest.status === 'pending') {
+      )}
+    </View>
+  );
+}
+
+/** Shown in place of the composer while the chat is closed. */
+export function LockedComposer({ c, s }: { c: ConversationSummary; s: ClaimState }) {
+  const t = useT();
+  const other = c.other_name.split(' ')[0];
+  const text =
+    s.item?.status === 'returned'
+      ? t('Sendi u kthye te pronari')
+      : c.i_am_owner
+        ? t('Biseda hapet pasi t’i konfirmosh përgjigjet e {name}.', { name: other })
+        : t('Biseda hapet pasi {name} t’i konfirmojë përgjigjet e tua.', { name: other });
+  return (
+    <View style={styles.locked} role="status">
+      <Lock size={16} color={colors.muted} />
+      <Text style={styles.lockedText}>{text}</Text>
+    </View>
+  );
+}
+
+/** The verification step inside a CLOSED chat about a found item. */
+export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s: ClaimState }) {
+  const t = useT();
+  const { busy, run } = useRun(s.reload);
+  const [answer, setAnswer] = useState('');
+  const [where, setWhere] = useState('');
+  const [when, setWhen] = useState('');
+
+  if (!s.item || !s.locked) return null;
+  const it = s.item;
+  const other = c.other_name.split(' ')[0];
+  const latest = s.claims.find((x) => x.status !== 'withdrawn') ?? null;
+  const rejected = s.claims.filter((x) => x.status === 'rejected').length;
+  const triesLeft = MAX_CLAIM_TRIES - rejected;
+  const question = it.verification_question?.trim() || null;
+  const qLabel = question ?? t('Një detaj që e di vetëm pronari');
+
+  if (it.status === 'returned') return null;
+
+  // ---------- finder ----------
+  if (c.i_am_owner) {
+    if (latest?.status === 'pending') {
       return (
-        <Card tone="wait" icon={<KeyRound size={18} color={colors.primary} />} title={t('{name} dërgoi përgjigjen', { name: other })} meta={timeAgo(latest.created_at)}>
-          <View style={styles.qa}>
-            <Text style={styles.qLabel}>{question ? t('Pyetja jote') : t('Kërkesa')}</Text>
-            <Text style={styles.qText}>{question ?? t('Përshkruaj një detaj që e di vetëm pronari.')}</Text>
-            <Text style={[styles.qLabel, { marginTop: 8 }]}>{t('Përgjigjja e {name}', { name: other })}</Text>
-            <Text style={styles.answer}>“{latest.answer}”</Text>
-          </View>
-          <Text style={styles.hint}>{t('Krahaso me sendin që ke. Nëse nuk je i sigurt, pyet edhe diçka tjetër në bisedë para se të vendosësh.')}</Text>
+        <Card tone="neutral" icon={<KeyRound size={18} color={colors.primary} />} title={t('{name} dërgoi përgjigjet', { name: other })} sub={timeAgo(latest.created_at)}>
+          <Answers claim={latest} qLabel={qLabel} />
+          <Text style={styles.hint}>{t('Krahasoji me sendin dhe me vendin e kohën ku e gjete. Nëse nuk përputhen, {name} mund të provojë sërish.', { name: other })}</Text>
           <View style={styles.actions}>
             <Button
               small
               variant="secondary"
               icon={<X size={15} color={colors.text} />}
-              label={t('Nuk përputhet')}
+              label={t('Nuk përputhen')}
               disabled={busy}
-              onPress={() => run(() => decideClaim(latest.id, false), t('{name} u njoftua që nuk përputhet', { name: other }))}
+              onPress={() => run(() => decideClaim(latest.id, false), t('{name} u njoftua që nuk përputhen', { name: other }))}
             />
             <Button
               small
               icon={<Check size={15} color={colors.onPrimary} />}
-              label={t('Përputhet, është i tiji')}
+              label={t('Përputhen, hap bisedën')}
               loading={busy}
               onPress={() =>
                 confirm(
                   t('Konfirmo që {name} është pronari?', { name: other }),
-                  t('Përgjigjet e tjera për këtë send mbyllen. Pastaj caktoni takimin në një vend publik.'),
+                  t('Biseda hapet dhe përgjigjet e tjera për këtë send mbyllen.'),
                   () => run(() => decideClaim(latest.id, true), t('Pronari u konfirmua')),
                   t('Po, konfirmo'),
                   false,
@@ -112,103 +170,69 @@ export function ClaimPanel({ c, me }: { c: ConversationSummary; me: string }) {
         </Card>
       );
     }
-    if (latest.status === 'accepted') {
-      return (
-        <Card tone="good" icon={<CircleCheck size={18} color={colors.found} />} title={t('Konfirmove që {name} është pronari', { name: other })}>
-          <Text style={styles.body}>{t('Caktoni një vend publik dhe një orë. Kur t’ia japësh sendin, shënoje këtu.')}</Text>
-          <View style={styles.actions}>
-            <Button
-              small
-              icon={<PartyPopper size={15} color={colors.onPrimary} />}
-              label={t('U kthye te pronari')}
-              loading={busy}
-              onPress={() =>
-                confirm(t('E shënon si të kthyer?'), t('Postimi do të shfaqet si i zgjidhur.'), () => run(() => markReturned(it.id), t('Faleminderit që e ktheve sendin!')), t('Po, u kthye'), false)
-              }
-            />
-          </View>
-        </Card>
-      );
-    }
-    return <Bar tone="neutral" icon={<X size={18} color={colors.muted} />} title={t('E refuzove përgjigjen. {name} mund të provojë sërish.', { name: other })} />;
+    return (
+      <Card
+        tone="neutral"
+        icon={<Clock size={18} color={colors.muted} />}
+        title={latest?.status === 'rejected' ? t('E refuzove përgjigjen e {name}', { name: other }) : t('Pret përgjigjet e {name}', { name: other })}
+        sub={t('{name} duhet të tregojë: {q}, ku dhe kur e humbi. Pastaj ti vendos.', { name: other, q: question ? t('përgjigjen e pyetjes tënde') : t('një detaj të sendit') })}
+      />
+    );
   }
 
   // ---------- the person who lost it ----------
-  if (latest?.status === 'accepted') {
-    return (
-      <Card tone="good" icon={<CircleCheck size={18} color={colors.found} />} title={t('{name} konfirmoi që sendi është i yti', { name: other })}>
-        <Text style={styles.body}>{t('Caktoni takimin në një vend publik, gjatë ditës. Mos paguaj asgjë.')}</Text>
-      </Card>
-    );
-  }
   if (latest?.status === 'pending') {
     return (
       <Card
-        tone="wait"
+        tone="neutral"
         icon={<Clock size={18} color={colors.primary} />}
-        title={t('Përgjigjja u dërgua, pret {name}', { name: other })}
-        meta={timeAgo(latest.created_at)}>
-        <Text style={styles.answerSmall}>“{latest.answer}”</Text>
+        title={t('Përgjigjet u dërguan')}
+        sub={t('Pret që {name} t’i krahasojë · {time}', { name: other, time: timeAgo(latest.created_at) })}>
+        <Answers claim={latest} qLabel={qLabel} />
         <View style={styles.actions}>
-          <Pressable onPress={() => run(() => withdrawClaim(latest.id))} style={(s: Hover) => [styles.link, s.hovered && { opacity: 0.7 }]} disabled={busy}>
-            <Text style={styles.linkText}>{t('Tërhiqe përgjigjen')}</Text>
+          <Pressable onPress={() => run(() => withdrawClaim(latest.id))} style={(st: Hover) => [styles.link, st.hovered && { opacity: 0.7 }]} disabled={busy}>
+            <Text style={styles.linkText}>{t('Tërhiqi përgjigjet')}</Text>
           </Pressable>
         </View>
       </Card>
     );
   }
   if (triesLeft <= 0) {
-    return <Bar tone="bad" icon={<X size={18} color={colors.lost} />} title={t('Nuk ke më prova për këtë send. Nëse mendon se është gabim, na shkruaj te “Siguria dhe ndihma”.')} />;
+    return <Card tone="bad" icon={<X size={18} color={colors.lost} />} title={t('Nuk ke më prova për këtë send')} sub={t('Nëse mendon se është gabim, na shkruaj te “Siguria dhe ndihma”.')} />;
   }
 
   const wasRejected = latest?.status === 'rejected';
-  if (!open) {
-    return (
-      <Bar
-        tone={wasRejected ? 'bad' : 'neutral'}
-        icon={wasRejected ? <X size={18} color={colors.lost} /> : <KeyRound size={18} color={colors.primary} />}
-        title={wasRejected ? t('{name} tha që përgjigjja nuk përputhet.', { name: other }) : t('Dëshmo që sendi është i yti')}
-        action={
-          <Button
-            small
-            icon={wasRejected ? <RotateCcw size={15} color={colors.onPrimary} /> : <KeyRound size={15} color={colors.onPrimary} />}
-            label={wasRejected ? t('Provo sërish ({n})', { n: triesLeft }) : t('Përgjigju')}
-            onPress={() => setOpen(true)}
-          />
-        }
-      />
-    );
-  }
+  const ok = answer.trim().length >= 2 && where.trim().length >= 2 && when.trim().length >= 2;
   return (
-    <Card tone="neutral" icon={<KeyRound size={18} color={colors.primary} />} title={question ? t('Pyetja e verifikimit') : t('Përshkruaj një detaj')} onClose={() => setOpen(false)}>
-      <Text style={styles.question}>{question ?? t('Gjetësi nuk ka vendosur pyetje. Përshkruaj një detaj që e di vetëm pronari (ngjyra, një shenjë, çfarë ka brenda).')}</Text>
-      <TextInput
-        value={answer}
-        onChangeText={setAnswer}
-        multiline
-        maxLength={500}
-        autoFocus
-        placeholder={t('Përgjigjja jote…')}
-        placeholderTextColor={colors.muted}
-        aria-label={t('Përgjigjja jote')}
-        style={styles.input}
-      />
+    <Card
+      tone={wasRejected ? 'bad' : 'neutral'}
+      icon={wasRejected ? <RotateCcw size={18} color={colors.lost} /> : <KeyRound size={18} color={colors.primary} />}
+      title={wasRejected ? t('{name} tha që përgjigjet nuk përputhen', { name: other }) : t('Dëshmo që sendi është i yti')}
+      sub={
+        wasRejected
+          ? t('Provo sërish. Të kanë mbetur {n} prova.', { n: triesLeft })
+          : t('Përgjigju 3 pyetjeve. Biseda me {name} hapet kur t’i konfirmojë.', { name: other })
+      }>
+      <Field n={1} label={qLabel} help={question ? undefined : t('P.sh. ngjyra, një shenjë, çfarë ka brenda.')} value={answer} onChange={setAnswer} multiline max={500} />
+      <Field n={2} label={t('Ku e humbe?')} placeholder={t('P.sh. te parku i qytetit, afër stolave')} value={where} onChange={setWhere} max={200} />
+      <Field n={3} label={t('Kur e humbe?')} placeholder={t('P.sh. të shtunën pasdite')} value={when} onChange={setWhen} max={200} />
       <View style={styles.footer}>
         <Text style={styles.hint}>
-          {t('Vetëm {name} e sheh përgjigjen.', { name: other })} {t('{n} nga {max} prova', { n: rejected + 1, max: MAX_CLAIM_TRIES })}
+          {t('Vetëm {name} i sheh përgjigjet.', { name: other })} {t('Prova {n} nga {max}', { n: rejected + 1, max: MAX_CLAIM_TRIES })}
         </Text>
         <Button
           small
           icon={<Send size={15} color={colors.onPrimary} />}
-          label={t('Dërgo te gjetësi')}
+          label={t('Dërgo përgjigjet')}
           loading={busy}
-          disabled={answer.trim().length < 2}
+          disabled={!ok}
           onPress={() =>
             run(async () => {
-              await submitClaim(c.id, me, answer);
+              await submitClaim(c.id, me, { answer, where, when });
               setAnswer('');
-              setOpen(false);
-            }, t('Përgjigjja u dërgua'))
+              setWhere('');
+              setWhen('');
+            }, t('Përgjigjet u dërguan'))
           }
         />
       </View>
@@ -216,36 +240,75 @@ export function ClaimPanel({ c, me }: { c: ConversationSummary; me: string }) {
   );
 }
 
-const TONES: Record<Tone, { bg: string; border: string }> = {
-  neutral: { bg: colors.surfaceHover, border: ink(0.07) },
-  wait: { bg: colors.primaryLight, border: 'transparent' },
-  good: { bg: colors.foundBg, border: 'transparent' },
-  bad: { bg: colors.lostBg, border: 'transparent' },
-};
-
-function Bar({ tone, icon, title, action }: { tone: Tone; icon: ReactNode; title: string; action?: ReactNode }) {
+function Answers({ claim, qLabel }: { claim: Claim; qLabel: string }) {
+  const t = useT();
+  const rows: [string, string | null][] = [
+    [qLabel, claim.answer],
+    [t('Ku e humbi'), claim.answer_where],
+    [t('Kur e humbi'), claim.answer_when],
+  ];
   return (
-    <View style={[styles.bar, { backgroundColor: TONES[tone].bg, borderColor: TONES[tone].border }]} role="status">
-      {icon}
-      <Text style={styles.barText}>{title}</Text>
-      {action}
+    <View style={styles.answers}>
+      {rows
+        .filter(([, v]) => !!v)
+        .map(([label, value], i) => (
+          <View key={label} style={[styles.answerRow, i > 0 && styles.answerRowLine]}>
+            <Num n={i + 1} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.answerLabel}>{label}</Text>
+              <Text style={styles.answerValue}>{value}</Text>
+            </View>
+          </View>
+        ))}
     </View>
   );
 }
 
-function Card({ tone, icon, title, meta, children, onClose }: { tone: Tone; icon: ReactNode; title: string; meta?: string; children: ReactNode; onClose?: () => void }) {
+function Field({ n, label, help, placeholder, value, onChange, multiline, max }: { n: number; label: string; help?: string; placeholder?: string; value: string; onChange: (v: string) => void; multiline?: boolean; max: number }) {
   const t = useT();
+  const [focus, setFocus] = useState(false);
   return (
-    <View style={[styles.card, { backgroundColor: TONES[tone].bg, borderColor: TONES[tone].border }]} role="region" aria-label={title}>
+    <View style={styles.field}>
+      <View style={styles.fieldHead}>
+        <Num n={n} />
+        <Text style={styles.fieldLabel}>{label}</Text>
+      </View>
+      {!!help && <Text style={styles.fieldHelp}>{help}</Text>}
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        multiline={multiline}
+        maxLength={max}
+        placeholder={placeholder ?? t('Përgjigjja jote…')}
+        placeholderTextColor={colors.muted}
+        aria-label={label}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
+        style={[styles.input, multiline && { minHeight: 72 }, focus && styles.inputFocus]}
+      />
+    </View>
+  );
+}
+
+function Num({ n }: { n: number }) {
+  return (
+    <View style={styles.num}>
+      <Text style={styles.numText}>{n}</Text>
+    </View>
+  );
+}
+
+const CHIP: Record<Tone, string> = { neutral: colors.primaryLight, good: colors.foundBg, bad: colors.lostBg };
+
+function Card({ tone, icon, title, sub, children }: { tone: Tone; icon: ReactNode; title: string; sub?: string; children?: ReactNode }) {
+  return (
+    <View style={styles.card} role="region" aria-label={title}>
       <View style={styles.cardHead}>
-        {icon}
-        <Text style={styles.cardTitle}>{title}</Text>
-        {!!meta && <Text style={styles.meta}>{meta}</Text>}
-        {onClose && (
-          <Pressable aria-label={t('Mbyll')} onPress={onClose} hitSlop={8} style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: ink(0.06) }]}>
-            <X size={16} color={colors.muted} />
-          </Pressable>
-        )}
+        <View style={[styles.chip, { backgroundColor: CHIP[tone] }]}>{icon}</View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={styles.cardTitle}>{title}</Text>
+          {!!sub && <Text style={styles.cardSub}>{sub}</Text>}
+        </View>
       </View>
       {children}
     </View>
@@ -253,28 +316,43 @@ function Card({ tone, icon, title, meta, children, onClose }: { tone: Tone; icon
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderWidth: 1, flexWrap: 'wrap' },
-  barText: { flex: 1, minWidth: 160, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
-  card: { marginHorizontal: 12, marginTop: 10, padding: 14, gap: 10, borderRadius: 16, borderWidth: 1 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  cardTitle: { flex: 1, fontSize: 15, fontFamily: font.medium, color: colors.text },
-  meta: { fontSize: 12, fontFamily: font.regular, color: colors.muted },
-  close: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  qa: { padding: 12, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: ink(0.06) },
-  qLabel: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
-  qText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  answer: { fontSize: 16, lineHeight: 22, fontFamily: font.medium, color: colors.text },
-  answerSmall: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.textSoft },
-  body: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  question: { fontSize: 15, lineHeight: 22, fontFamily: font.medium, color: colors.text },
-  hint: { flex: 1, minWidth: 160, fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginTop: 10, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, flexWrap: 'wrap' },
+  barText: { flex: 1, minWidth: 180, fontSize: 13.5, lineHeight: 19, fontFamily: font.medium, color: colors.text },
+  card: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    marginVertical: 8,
+    padding: 18,
+    gap: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: ink(0.08),
+    backgroundColor: colors.card,
+  },
+  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  chip: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 16, lineHeight: 22, fontFamily: font.medium, color: colors.text, letterSpacing: -0.2 },
+  cardSub: { fontSize: 13.5, lineHeight: 19, fontFamily: font.regular, color: colors.muted },
+  answers: { borderRadius: 14, borderWidth: 1, borderColor: ink(0.07), paddingHorizontal: 14 },
+  answerRow: { flexDirection: 'row', gap: 12, paddingVertical: 12, alignItems: 'flex-start' },
+  answerRowLine: { borderTopWidth: 1, borderTopColor: ink(0.07) },
+  answerLabel: { fontSize: 12.5, lineHeight: 17, fontFamily: font.medium, color: colors.muted },
+  answerValue: { fontSize: 15, lineHeight: 21, fontFamily: font.medium, color: colors.text },
+  num: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: ink(0.07), marginTop: 1 },
+  numText: { fontSize: 12, fontFamily: font.medium, color: colors.textSoft },
+  field: { gap: 8 },
+  fieldHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  fieldLabel: { flex: 1, fontSize: 14.5, lineHeight: 20, fontFamily: font.medium, color: colors.text },
+  fieldHelp: { marginLeft: 32, marginTop: -4, fontSize: 12.5, lineHeight: 17, fontFamily: font.regular, color: colors.muted },
   input: {
-    minHeight: 64,
-    padding: 12,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: ink(0.14),
-    backgroundColor: colors.card,
+    backgroundColor: colors.bg,
     fontSize: 15,
     lineHeight: 21,
     fontFamily: font.regular,
@@ -282,8 +360,12 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     outlineStyle: 'none',
   } as object,
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  inputFocus: { borderColor: colors.primary },
+  hint: { flex: 1, minWidth: 180, fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' },
   link: { minHeight: 32, justifyContent: 'center' },
-  linkText: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
+  linkText: { fontSize: 13.5, fontFamily: font.medium, color: colors.primary },
+  locked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 16 },
+  lockedText: { fontSize: 13.5, lineHeight: 19, fontFamily: font.medium, color: colors.muted, textAlign: 'center', flexShrink: 1 },
 });
