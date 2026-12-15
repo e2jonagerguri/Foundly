@@ -44,14 +44,33 @@ export const type = {
   small: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
 };
 
+/** The seven big cities, shown first as quick choices. */
 export const CITIES = ['Prishtinë', 'Prizren', 'Pejë', 'Gjakovë', 'Ferizaj', 'Gjilan', 'Mitrovicë'] as const;
 
+/** Every municipality of Kosovo, A–Z, for the "other city" search. */
+export const ALL_CITIES: string[] = [
+  'Deçan', 'Dragash', 'Drenas', 'Ferizaj', 'Fushë Kosovë', 'Gjakovë', 'Gjilan', 'Graçanicë', 'Han i Elezit', 'Istog',
+  'Junik', 'Kaçanik', 'Kamenicë', 'Klinë', 'Kllokot', 'Leposaviq', 'Lipjan', 'Malishevë', 'Mamushë', 'Mitrovicë',
+  'Mitrovicë e Veriut', 'Novobërdë', 'Obiliq', 'Partesh', 'Pejë', 'Podujevë', 'Prishtinë', 'Prizren', 'Rahovec', 'Ranillug',
+  'Shtërpcë', 'Shtime', 'Skënderaj', 'Suharekë', 'Viti', 'Vushtrri', 'Zubin Potok', 'Zveçan',
+];
+
+/** Kinds of items. Keys are stored in the database; old keys stay valid. */
 export const CATEGORIES: { key: string; label: string }[] = [
   { key: 'dokumente', label: 'Dokumente' },
-  { key: 'celesa', label: 'Çelësa' },
   { key: 'portofol', label: 'Portofol' },
-  { key: 'telefon', label: 'Telefon / Elektronikë' },
+  { key: 'kartela', label: 'Kartela bankare' },
+  { key: 'celesa', label: 'Çelësa' },
+  { key: 'telefon', label: 'Telefon' },
+  { key: 'kompjuter', label: 'Laptop / Tablet' },
+  { key: 'canta', label: 'Çanta' },
+  { key: 'veshje', label: 'Veshje' },
+  { key: 'bizhuteri', label: 'Bizhuteri / Ora' },
+  { key: 'syze', label: 'Syze' },
   { key: 'kafshe', label: 'Kafshë' },
-  { key: 'canta', label: 'Çanta / Veshje' },
+  { key: 'femije', label: 'Gjëra fëmijësh' },
+  { key: 'biciklete', label: 'Biçikletë / Skuter' },
+  { key: 'libra', label: 'Libra / Shkollë' },
+  { key: 'cader', label: 'Çadër' },
   { key: 'tjeter', label: 'Tjetër' },
 ];

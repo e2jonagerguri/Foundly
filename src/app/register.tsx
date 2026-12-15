@@ -5,11 +5,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AuthShell } from '@/components/auth-shell';
 import { Button } from '@/components/button';
-import { Chip, Field } from '@/components/form';
+import { CityPicker } from '@/components/city-picker';
+import { Field } from '@/components/form';
 import { useAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { isDemo, supabase } from '@/lib/supabase';
-import { CITIES, colors, font } from '@/theme';
+import { colors, font } from '@/theme';
 
 export default function Register() {
   const { signUp } = useAuth();
@@ -51,14 +52,7 @@ export default function Register() {
       <Field label="Emri dhe mbiemri" placeholder="p.sh. Arta Krasniqi" autoComplete="name" value={fullName} onChangeText={setFullName} />
       <Field label="Email" placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <Field label="Fjalëkalimi" placeholder="Të paktën 8 shkronja" secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
-      <View style={{ gap: 8 }}>
-        <Text style={styles.label}>Qyteti</Text>
-        <View role="radiogroup" style={styles.chips}>
-          {CITIES.map((c) => (
-            <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
-          ))}
-        </View>
-      </View>
+      <CityPicker value={city} onChange={(c) => c && setCity(c)} />
       <Pressable style={styles.terms} onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }}>
         <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Check size={14} color={colors.onPrimary} />}</View>
         <Text style={styles.termsText}>Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë</Text>

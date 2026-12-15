@@ -1,5 +1,5 @@
 import { Check, LocateFixed, MapPin, Search } from 'lucide-react-native';
-import { useState } from 'react';
+import { useImperativeHandle, useState, type Ref } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Field } from '@/components/form';
@@ -10,6 +10,9 @@ import { colors, font } from '@/theme';
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 export type PlaceValue = { text: string; point: LatLng | null };
+
+/** Lets the form move the map when the person picks a city. */
+export type LocationPickerHandle = { focusCity: (city: string) => void };
 
 /**
  * "Where": a text field that stays, plus a small map that opens on click.
@@ -23,7 +26,9 @@ export function LocationPicker({
   value,
   onChange,
   onCity,
+  ref,
 }: {
+  ref?: Ref<LocationPickerHandle>;
   label: string;
   placeholder: string;
   city: string | null;
@@ -38,19 +43,25 @@ export function LocationPicker({
   );
   const [busy, setBusy] = useState<'search' | 'locate' | 'name' | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [lastCity, setLastCity] = useState(city);
-
-  // follow the city chips until a point is saved
-  if (city !== lastCity) {
-    setLastCity(city);
-    if (!value.point && city && CITY_CENTERS[city]) setView({ ...CITY_CENTERS[city], zoom: 13 });
-  }
+  // Picking a city in the form opens the map on that city (called by the form, not on every render).
+  useImperativeHandle(ref, () => ({
+    focusCity(c: string) {
+      const center = CITY_CENTERS[c];
+      if (!center) return;
+      setView({ ...center, zoom: 13 });
+      setOpen(true);
+      if (value.point && nearestCity(value.point) !== c) {
+        onChange({ text: value.text, point: null });
+        setNote(`Harta kaloi në ${c}. Kliko vendin e saktë atje.`);
+      } else setNote(null);
+    },
+  }));
 
   async function save(p: LatLng, fillName: boolean) {
     onChange({ text: value.text, point: p });
     setNote(null);
     const near = nearestCity(p);
-    if (near && near !== city) onCity?.(near);
+    if (near && near !== city) onCity?.(near); // the pin is in another city: update the city, keep the map on the pin
     if (!fillName) return;
     setBusy('name');
     const name = await placeName(p);

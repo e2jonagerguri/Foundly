@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { Check, EyeOff } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
 import { Dialog } from '@/components/dialog';
-import { LocationPicker, type PlaceValue } from '@/components/location-picker';
+import { CategoryPicker } from '@/components/category-picker';
+import { CityPicker } from '@/components/city-picker';
+import { LocationPicker, type LocationPickerHandle, type PlaceValue } from '@/components/location-picker';
 import { PhotoPicker } from '@/components/photo-picker';
 import { PageHeader, Screen } from '@/components/screen';
 import { nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
@@ -15,7 +17,7 @@ import { createItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
 import type { Holder, ItemKind } from '@/lib/types';
-import { font, CATEGORIES, CITIES, colors } from '@/theme';
+import { colors, font } from '@/theme';
 
 const HOLDERS: { value: Holder; label: string }[] = [
   { value: 'finder', label: 'Me mua' },
@@ -34,6 +36,7 @@ export default function PostScreen() {
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
   const [sent, setSent] = useState(false);
+  const where = useRef<LocationPickerHandle>(null);
   const [holder, setHolder] = useState<Holder>('finder');
   const [question, setQuestion] = useState('');
   const [hidePersonal, setHidePersonal] = useState(true);
@@ -120,14 +123,7 @@ export default function PostScreen() {
               value={title}
               onChangeText={setTitle}
             />
-            <View style={styles.group}>
-              <Text style={styles.label}>Kategoria</Text>
-              <View role="radiogroup" style={styles.chips}>
-                {CATEGORIES.map((c) => (
-                  <Chip key={c.key} label={c.label} selected={category === c.key} onPress={() => setCategory(c.key)} />
-                ))}
-              </View>
-            </View>
+            <CategoryPicker value={category} onChange={setCategory} />
             <PhotoPicker
               value={photos}
               onChange={setPhotos}
@@ -142,15 +138,16 @@ export default function PostScreen() {
         </View>
         <View style={[styles.col, wide && styles.colWide]}>
           <FormSection title="Vendi dhe koha">
-            <View style={styles.group}>
-              <Text style={styles.label}>Qyteti</Text>
-              <View role="radiogroup" style={styles.chips}>
-                {CITIES.map((c) => (
-                  <Chip key={c} label={c} selected={city === c} onPress={() => setCity(c)} />
-                ))}
-              </View>
-            </View>
+            <CityPicker
+              value={city}
+              onChange={(c) => {
+                if (!c) return;
+                setCity(c);
+                where.current?.focusCity(c);
+              }}
+            />
             <LocationPicker
+              ref={where}
               label={found ? 'Ku e ke gjetur?' : 'Ku e ke humbur?'}
               placeholder="p.sh. Rr. Nëna Terezë, pranë parkut"
               city={city}

@@ -6,14 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ground, LogoLink } from '@/components/brand';
 import { Button } from '@/components/button';
-import { Chip, Segmented } from '@/components/form';
+import { CityPicker } from '@/components/city-picker';
+import { Segmented } from '@/components/form';
 import { ItemCard } from '@/components/item-card';
 import { useQuery } from '@/hooks/use-query';
 import { listItems } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import type { ItemKind } from '@/lib/types';
-import { CITIES, colors, font, panel } from '@/theme';
+import { colors, font, panel } from '@/theme';
 
 type Filter = 'all' | ItemKind;
 
@@ -38,26 +39,16 @@ export default function HomeScreen() {
     </Pressable>
   );
   const cityChips = cityOpen && (
-    <View role="radiogroup" style={styles.chips}>
-      <Chip
-        label="Gjithë Kosova"
-        selected={!city}
-        onPress={() => {
-          setCity(null);
+    <View style={styles.cityPanel}>
+      <CityPicker
+        label="Shfaq postimet nga"
+        allowAll
+        value={city}
+        onChange={(c) => {
+          setCity(c);
           setCityOpen(false);
         }}
       />
-      {CITIES.map((c) => (
-        <Chip
-          key={c}
-          label={c}
-          selected={city === c}
-          onPress={() => {
-            setCity(c);
-            setCityOpen(false);
-          }}
-        />
-      ))}
     </View>
   );
 
@@ -159,6 +150,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  cityPanel: { ...panel, padding: 16, borderRadius: 20 },
   safe: { flex: 1, backgroundColor: colors.bg },
   wrap: { flex: 1, width: '100%' },
   list: { padding: 20, paddingBottom: 32 },

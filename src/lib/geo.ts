@@ -6,7 +6,7 @@ export type LatLng = { lat: number; lng: number };
 /** Whole of Kosovo, for the map's first view. */
 export const KOSOVO: LatLng & { zoom: number } = { lat: 42.58, lng: 20.9, zoom: 8 };
 
-/** City centres, so the map opens on the city picked in the form. */
+/** Centres of Kosovo's municipalities, so the map can fly to the city picked in the form. */
 export const CITY_CENTERS: Record<string, LatLng> = {
   Prishtinë: { lat: 42.6629, lng: 21.1655 },
   Prizren: { lat: 42.2139, lng: 20.7397 },
@@ -15,6 +15,37 @@ export const CITY_CENTERS: Record<string, LatLng> = {
   Ferizaj: { lat: 42.3702, lng: 21.1553 },
   Gjilan: { lat: 42.4635, lng: 21.4694 },
   Mitrovicë: { lat: 42.8914, lng: 20.866 },
+  Podujevë: { lat: 42.9106, lng: 21.1931 },
+  Vushtrri: { lat: 42.8231, lng: 20.9675 },
+  Suharekë: { lat: 42.3586, lng: 20.825 },
+  Rahovec: { lat: 42.3994, lng: 20.6547 },
+  Drenas: { lat: 42.6261, lng: 20.8939 },
+  Lipjan: { lat: 42.5217, lng: 21.1258 },
+  Malishevë: { lat: 42.4831, lng: 20.7458 },
+  Kamenicë: { lat: 42.5781, lng: 21.5803 },
+  Viti: { lat: 42.3214, lng: 21.3581 },
+  Deçan: { lat: 42.5402, lng: 20.2878 },
+  Istog: { lat: 42.7808, lng: 20.4875 },
+  Klinë: { lat: 42.6203, lng: 20.5778 },
+  Skënderaj: { lat: 42.7381, lng: 20.7889 },
+  Dragash: { lat: 42.0625, lng: 20.6533 },
+  'Fushë Kosovë': { lat: 42.6381, lng: 21.0961 },
+  Kaçanik: { lat: 42.2317, lng: 21.2589 },
+  Shtime: { lat: 42.4331, lng: 21.0397 },
+  Obiliq: { lat: 42.6869, lng: 21.0703 },
+  Novobërdë: { lat: 42.6164, lng: 21.4339 },
+  Graçanicë: { lat: 42.5986, lng: 21.1936 },
+  'Han i Elezit': { lat: 42.1503, lng: 21.2964 },
+  Junik: { lat: 42.4761, lng: 20.2775 },
+  Mamushë: { lat: 42.3253, lng: 20.7244 },
+  Shtërpcë: { lat: 42.2394, lng: 21.0272 },
+  Kllokot: { lat: 42.37, lng: 21.3753 },
+  Partesh: { lat: 42.4019, lng: 21.4336 },
+  Ranillug: { lat: 42.4919, lng: 21.5986 },
+  'Zubin Potok': { lat: 42.9144, lng: 20.6897 },
+  Zveçan: { lat: 42.9075, lng: 20.8403 },
+  Leposaviq: { lat: 43.1036, lng: 20.8028 },
+  'Mitrovicë e Veriut': { lat: 42.895, lng: 20.865 },
 };
 
 // OpenStreetMap's free search (Nominatim). Fair use: one request at a time, only when the user asks.
@@ -78,5 +109,5 @@ export function nearestCity(p: LatLng): string | null {
       best = name;
     }
   }
-  return bestD < 0.03 ? best : null; // ~15 km
+  return bestD < 0.012 ? best : null; // within ~10 km of a municipality centre
 }
