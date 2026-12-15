@@ -58,7 +58,8 @@ export type Report = {
   comment: string | null;
   status: 'open' | 'closed';
   created_at: string;
-  item?: { title: string; kind: ItemKind } | null;
+  item?: { title: string; kind: ItemKind; status?: ItemStatus; photos?: string[]; owner_id?: string; category?: string } | null;
+  reporter?: { full_name: string } | null;
 };
 
 export type AdminStats = { pending: number; openReports: number; live: number; returned: number };

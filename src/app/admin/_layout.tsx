@@ -1,5 +1,5 @@
 import { Redirect, Slot, router, usePathname } from 'expo-router';
-import { Flag, LayoutDashboard, LogOut, Smartphone, Users } from 'lucide-react-native';
+import { FileText, Flag, LayoutDashboard, LogOut, Smartphone, Users } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 const NAV = [
   { href: '/admin', label: 'Paneli', icon: LayoutDashboard },
+  { href: '/admin/posts', label: 'Postimet', icon: FileText },
   { href: '/admin/reports', label: 'Raportimet', icon: Flag },
   { href: '/admin/users', label: 'Përdoruesit', icon: Users },
 ] as const;
@@ -74,8 +75,8 @@ export default function AdminLayout() {
         links={NAV.map((n) => ({ key: n.href, label: n.label, on: path === n.href, onPress: () => router.push(n.href) }))}
         right={
           <>
-            <Button small variant="secondary" label="Shiko aplikacionin" onPress={() => router.push('/home')} />
-            <Button small variant="secondary" label="Dil" onPress={logout} />
+            <Button small variant="secondary" icon={<Smartphone size={16} color={colors.text} />} label="Shiko aplikacionin" onPress={() => router.push('/home')} />
+            <Button small variant="secondary" icon={<LogOut size={16} color={colors.text} />} label="Dil" onPress={logout} />
           </>
         }
       />

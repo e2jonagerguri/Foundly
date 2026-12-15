@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Clock, Flag, KeyRound, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { CalendarDays, Check, Clock, EyeOff, Flag, KeyRound, MapPin, Package, RotateCcw, ShieldCheck, Trash2 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { describeWhen } from '@/components/when-picker';
 import { useQuery } from '@/hooks/use-query';
-import { getItem, markReturned, reportItem, startConversation } from '@/lib/api';
+import { closeReportsForItem, deleteItem, getItem, markReturned, reportItem, setItemStatus, startConversation } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -26,7 +26,7 @@ const HOLDER_TEXT = { finder: 'Sendi është te personi që e gjeti', police: 'S
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useAuth();
-  const { data: item, loading } = useQuery(`item|${id}`, () => getItem(Number(id)));
+  const { data: item, loading, reload } = useQuery(`item|${id}`, () => getItem(Number(id)));
   const { wide, tablet, pad } = useLayout();
   const [opening, setOpening] = useState(false);
 
@@ -46,6 +46,17 @@ export default function ItemScreen() {
   const lost = item.kind === 'lost';
   const mine = profile?.id === item.owner_id;
   const ownerName = item.owner?.full_name ?? 'Përdorues';
+  const admin = profile?.role === 'admin';
+
+  const adminDo = async (action: () => Promise<void>, done: string) => {
+    try {
+      await action();
+      notify(done, undefined, 'success');
+      reload();
+    } catch (e) {
+      notify('Veprimi dështoi', (e as Error).message, 'error');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -71,11 +82,58 @@ export default function ItemScreen() {
             <View style={[styles.body, wide && styles.bodyWide]}>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 <KindTag kind={item.kind} />
-                {mine && <StatusTag status={item.status} />}
+                {(mine || admin) && <StatusTag status={item.status} />}
               </View>
               <Text style={type.title} accessibilityRole="header">
                 {item.title}
               </Text>
+
+              {admin && (
+                <View style={styles.adminBar} aria-label="Veprimet e adminit">
+                  <Text style={styles.adminLabel}>Admin</Text>
+                  {item.status === 'pending' && (
+                    <>
+                      <Button small icon={<Check size={15} color="#FFFFFF" />} label="Mirato" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
+                      <Button small variant="secondary" label="Refuzo" onPress={() => adminDo(() => setItemStatus(item.id, 'rejected'), 'Postimi u refuzua')} />
+                    </>
+                  )}
+                  {item.status === 'approved' && (
+                    <Button
+                      small
+                      variant="secondary"
+                      icon={<EyeOff size={15} color={colors.text} />}
+                      label="Hiq nga publiku"
+                      onPress={() =>
+                        confirm('Hiq postimin nga publiku?', 'Nuk do të duket më te postimet. Mund ta rikthesh kur të duash.', () =>
+                          adminDo(async () => {
+                            await setItemStatus(item.id, 'rejected');
+                            await closeReportsForItem(item.id);
+                          }, 'Postimi u hoq nga publiku'), 'Hiq nga publiku')
+                      }
+                    />
+                  )}
+                  {item.status === 'rejected' && (
+                    <Button small variant="secondary" icon={<RotateCcw size={15} color={colors.text} />} label="Rikthe" onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u rikthye')} />
+                  )}
+                  <Button
+                    small
+                    variant="dangerOutline"
+                    icon={<Trash2 size={15} color={colors.lost} />}
+                    label="Fshi"
+                    onPress={() =>
+                      confirm('Fshi postimin përgjithmonë?', 'Fshihet bashkë me fotot, bisedat dhe raportimet. Kjo nuk kthehet mbrapsht.', async () => {
+                        try {
+                          await deleteItem(item.id);
+                          notify('Postimi u fshi', undefined, 'success');
+                          router.replace('/admin/posts');
+                        } catch (e) {
+                          notify('Veprimi dështoi', (e as Error).message, 'error');
+                        }
+                      }, 'Fshi përgjithmonë')
+                    }
+                  />
+                </View>
+              )}
 
               <View style={styles.card}>
                 <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
@@ -154,7 +212,7 @@ export default function ItemScreen() {
                 <Text style={[styles.noteText, { color: colors.primary }]}>Mos dërgo para paraprakisht. Takohuni në një vend publik.</Text>
               </View>
 
-              {!mine && profile && (
+              {!mine && !admin && profile && (
                 <Pressable
                   style={styles.report}
                   accessibilityRole="button"
@@ -195,6 +253,8 @@ function Meta({ icon, text }: { icon: ReactNode; text: string }) {
 }
 
 const styles = StyleSheet.create({
+  adminBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: 10, paddingLeft: 14, borderRadius: 16, backgroundColor: colors.primaryLight },
+  adminLabel: { fontSize: 13, fontFamily: font.medium, color: colors.primary, marginRight: 'auto' },
   safe: { flex: 1, backgroundColor: colors.bg },
   wrap: { flex: 1, width: '100%' },
   hero: { height: 220, borderRadius: 24 },

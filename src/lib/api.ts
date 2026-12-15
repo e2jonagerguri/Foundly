@@ -1,5 +1,6 @@
 import { demo, emit } from './demo-store';
 import { cleanText } from './clean-text';
+import { removePhotos } from './photos';
 import { supabase } from './supabase';
 import type { AdminStats, ConversationSummary, Item, ItemKind, ItemStatus, Message, NewItem, Profile, Report } from './types';
 
@@ -90,15 +91,26 @@ export async function setItemStatus(itemId: number, status: ItemStatus): Promise
   fail(error);
 }
 
+/** Deletes a post for good: its chats and reports go with it (database cascade), and its photos are removed from storage. */
 export async function deleteItem(itemId: number): Promise<void> {
   if (!supabase) {
     demo.items.splice(demo.items.findIndex((i) => i.id === itemId), 1);
-    demo.reports.forEach((r) => { if (r.item_id === itemId) r.status = 'closed'; });
+    demo.reports.splice(0, demo.reports.length, ...demo.reports.filter((r) => r.item_id !== itemId));
     emit();
     return;
   }
+  const { data: item } = await supabase.from('items').select('photos').eq('id', itemId).maybeSingle();
   const { error } = await supabase.from('items').delete().eq('id', itemId);
   fail(error);
+  if (item?.photos?.length) await removePhotos(item.photos).catch(() => undefined); // the post is gone either way
+}
+
+/** Admin: every post in any status, newest first. */
+export async function allItems(): Promise<Item[]> {
+  if (!supabase) return [...demo.items].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(withOwner);
+  const { data, error } = await supabase.from('items').select(ITEM_SELECT).order('created_at', { ascending: false }).limit(500);
+  fail(error);
+  return (data ?? []) as Item[];
 }
 
 export async function pendingItems(): Promise<Item[]> {
@@ -108,19 +120,31 @@ export async function pendingItems(): Promise<Item[]> {
   return (data ?? []) as Item[];
 }
 
-export async function openReports(): Promise<Report[]> {
+export async function listReports(status: 'open' | 'closed' = 'open'): Promise<Report[]> {
   if (!supabase) {
     return demo.reports
-      .filter((r) => r.status === 'open')
+      .filter((r) => r.status === status)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((r) => {
         const it = demo.items.find((i) => i.id === r.item_id);
-        return { ...r, item: it ? { title: it.title, kind: it.kind } : null };
+        const by = demo.profiles.find((p) => p.id === r.reporter_id);
+        return {
+          ...r,
+          item: it ? { title: it.title, kind: it.kind, status: it.status, photos: it.photos, owner_id: it.owner_id, category: it.category } : null,
+          reporter: by ? { full_name: by.full_name } : null,
+        };
       });
   }
-  const { data, error } = await supabase.from('reports').select('*, item:items(title, kind)').eq('status', 'open').order('created_at', { ascending: false });
+  const { data, error } = await supabase
+    .from('reports')
+    .select('*, item:items(title, kind, status, photos, owner_id, category), reporter:profiles(full_name)')
+    .eq('status', status)
+    .order('created_at', { ascending: false })
+    .limit(200);
   fail(error);
   return (data ?? []) as Report[];
 }
+export const openReports = () => listReports('open');
 
 export async function closeReport(reportId: number): Promise<void> {
   if (!supabase) {
@@ -130,6 +154,19 @@ export async function closeReport(reportId: number): Promise<void> {
     return;
   }
   const { error } = await supabase.from('reports').update({ status: 'closed' }).eq('id', reportId);
+  fail(error);
+}
+
+/** Closes every open report about one post (after the admin acted on it). */
+export async function closeReportsForItem(itemId: number): Promise<void> {
+  if (!supabase) {
+    demo.reports.forEach((r) => {
+      if (r.item_id === itemId) r.status = 'closed';
+    });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('reports').update({ status: 'closed' }).eq('item_id', itemId).eq('status', 'open');
   fail(error);
 }
 
