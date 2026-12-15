@@ -8,7 +8,11 @@ export const MAX_PHOTOS = 3;
 const BUCKET = 'item-photos';
 const MAX_SIDE = 1600; // px, longest side after resizing
 
-export type LocalPhoto = { uri: string; width: number; height: number };
+/** A photo in the form. `path` is set for one already stored with the post (editing). */
+export type LocalPhoto = { uri: string; width: number; height: number; path?: string };
+
+/** The stored photos of a post, ready for the photo picker. */
+export const storedPhotos = (paths: string[]): LocalPhoto[] => paths.map((p) => ({ uri: photoUrl(p), width: 0, height: 0, path: p }));
 
 /** Opens the photo library (several at once) or, on phones, the camera. Returns at most `room` photos. */
 export async function pickPhotos(room: number, source: 'library' | 'camera' = 'library'): Promise<LocalPhoto[]> {
@@ -50,6 +54,10 @@ export async function uploadPhotos(userId: string, photos: LocalPhoto[]): Promis
   const done: string[] = [];
   try {
     for (const p of photos) {
+      if (p.path) {
+        done.push(p.path); // already stored: keep it as it is
+        continue;
+      }
       const uri = await shrink(p);
       if (!supabase) {
         done.push(uri);
@@ -63,7 +71,7 @@ export async function uploadPhotos(userId: string, photos: LocalPhoto[]): Promis
     }
     return done;
   } catch (e) {
-    await removePhotos(done); // don't leave half an upload behind
+    await removePhotos(done.filter((d) => !photos.some((p) => p.path === d))); // don't leave half an upload behind
     throw e;
   }
 }

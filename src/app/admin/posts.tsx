@@ -22,12 +22,12 @@ export default function AdminPosts() {
   const { owner, name, status } = useLocalSearchParams<{ owner?: string; name?: string; status?: string }>();
   const items = useQuery('admin-items', allItems);
   const reports = useQuery('reports', openReports);
-  const [tab, setTab] = useState<Tab>(() => (['pending', 'approved', 'returned', 'rejected'].includes(status ?? '') ? (status as Tab) : 'all'));
+  const [tab, setTab] = useState<Tab>(() => (['pending', 'approved', 'returned', 'closed', 'rejected'].includes(status ?? '') ? (status as Tab) : 'all'));
   // opened again from a dashboard tile with another status: follow it ("adjust state during render")
   const [seen, setSeen] = useState(status);
   if (status !== seen) {
     setSeen(status);
-    if (['pending', 'approved', 'returned', 'rejected'].includes(status ?? '')) setTab(status as Tab);
+    if (['pending', 'approved', 'returned', 'closed', 'rejected'].includes(status ?? '')) setTab(status as Tab);
   }
   const [kind, setKind] = useState<'all' | ItemKind>('all');
   const [q, setQ] = useState('');
@@ -109,6 +109,7 @@ export default function AdminPosts() {
           { key: 'pending', label: t('Në pritje'), count: count('pending') },
           { key: 'approved', label: t('Aktive'), count: count('approved') },
           { key: 'returned', label: t('U kthyen'), count: count('returned') },
+          { key: 'closed', label: t('Mbyllur'), count: count('closed') },
           { key: 'rejected', label: t('Jo publike'), count: count('rejected') },
         ]}
       />

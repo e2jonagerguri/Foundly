@@ -8,6 +8,7 @@ import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
 import { Button } from '@/components/button';
 import { ItemCard } from '@/components/item-card';
+import { OwnerActions } from '@/components/owner-actions';
 import { Screen } from '@/components/screen';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
@@ -28,7 +29,7 @@ export default function ProfileScreen() {
   const { unread } = useConversations();
   const { wide, tablet } = useLayout();
   const [tab, setTab] = useState<Tab>('all');
-  const { data } = useQuery(`mine|${profile?.id}`, () => (profile ? myItems(profile.id) : Promise.resolve([])));
+  const { data, reload } = useQuery(`mine|${profile?.id}`, () => (profile ? myItems(profile.id) : Promise.resolve([])));
   if (!profile) return null;
 
   const items = data ?? [];
@@ -93,6 +94,7 @@ export default function ProfileScreen() {
             { key: 'approved', label: t('Aktive'), count: count('approved') },
             { key: 'pending', label: t('Në pritje'), count: count('pending') },
             { key: 'returned', label: t('U kthyen'), count: count('returned') },
+            ...(count('closed') ? [{ key: 'closed' as Tab, label: t('Mbyllur'), count: count('closed') }] : []),
             ...(rejected ? [{ key: 'rejected' as Tab, label: t('Jo publike'), count: rejected }] : []),
           ]}
         />
@@ -112,6 +114,7 @@ export default function ProfileScreen() {
         {shown.map((i) => (
           <View key={i.id} style={wide ? styles.cell2 : styles.cell1}>
             <ItemCard item={i} showStatus onPress={() => router.push(`/item/${i.id}`)} />
+            <OwnerActions item={i} variant="compact" onChanged={reload} onDeleted={reload} />
           </View>
         ))}
       </View>

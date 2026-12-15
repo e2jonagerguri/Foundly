@@ -15,6 +15,7 @@ const STATUS: Record<ItemStatus, { label: string; bg: string; color: string }> =
   approved: { label: t('Aktiv'), bg: colors.foundBg, color: colors.found },
   rejected: { label: t('Refuzuar'), bg: colors.lostBg, color: colors.lost },
   returned: { label: t('U kthye'), bg: colors.primaryLight, color: colors.primary },
+  closed: { label: t('Mbyllur'), bg: colors.bg, color: colors.muted },
 };
 
 export function StatusTag({ status }: { status: ItemStatus }) {

@@ -118,6 +118,8 @@ export function LockedComposer({ c, s }: { c: ConversationSummary; s: ClaimState
   const text =
     s.item?.status === 'returned'
       ? t('Sendi u kthye te pronari')
+      : s.item?.status === 'closed'
+        ? t('Postimi u mbyll nga autori.')
       : c.i_am_owner
         ? t('Biseda hapet pasi t’i konfirmosh përgjigjet e {name}.', { name: other })
         : t('Biseda hapet pasi {name} t’i konfirmojë përgjigjet e tua.', { name: other });
@@ -153,7 +155,7 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
 
   if (!s.item || !s.locked) return null;
   const it = s.item;
-  if (it.status === 'returned') return null;
+  if (it.status === 'returned' || it.status === 'closed') return null;
   const other = c.other_name.split(' ')[0];
   const rejected = s.claims.filter((x) => x.status === 'rejected').length;
   const triesLeft = MAX_CLAIM_TRIES - rejected;

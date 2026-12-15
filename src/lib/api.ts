@@ -70,6 +70,34 @@ export async function markReturned(itemId: number): Promise<void> {
   await setItemStatus(itemId, 'returned');
 }
 
+/**
+ * The owner changes their post. An approved or rejected post goes back to review (the database does
+ * the same), so nothing new is public before an admin sees it. Photos taken out are removed from storage.
+ */
+export async function updateItem(itemId: number, input: Omit<NewItem, 'kind'>, removedPhotos: string[] = []): Promise<void> {
+  if (!supabase) {
+    const item = demo.items.find((i) => i.id === itemId);
+    if (!item) throw new Error(t('Postimi nuk u gjet'));
+    if (item.status === 'returned' || item.status === 'closed') throw new Error(t('Rihape postimin para se ta ndryshosh'));
+    Object.assign(item, input, { status: 'pending' });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('items').update(input).eq('id', itemId);
+  fail(error);
+  if (removedPhotos.length) await removePhotos(removedPhotos).catch(() => undefined);
+}
+
+/** The owner hides a post that isn't needed any more (not deleted; can be reopened). */
+export async function closeItem(itemId: number): Promise<void> {
+  await setItemStatus(itemId, 'closed');
+}
+
+/** The owner puts a closed or returned post back up. */
+export async function reopenItem(itemId: number): Promise<void> {
+  await setItemStatus(itemId, 'approved');
+}
+
 export async function reportItem(itemId: number, reporterId: string, reason: string, comment?: string): Promise<void> {
   if (!supabase) {
     demo.reports.push({ id: demo.reports.length + 1, item_id: itemId, reporter_id: reporterId, reason, comment: comment ?? null, status: 'open', created_at: new Date().toISOString() });
@@ -89,6 +117,7 @@ export async function setItemStatus(itemId: number, status: ItemStatus): Promise
     return;
   }
   const { error } = await supabase.from('items').update({ status }).eq('id', itemId);
+  if (error && /invalid input value for enum/i.test(error.message)) throw new Error(t('Mungon ndryshimi për postimet. Ekzekuto migrimin 20261215100000_my_posts.sql në Supabase.'));
   fail(error);
 }
 

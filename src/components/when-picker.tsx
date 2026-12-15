@@ -49,6 +49,14 @@ export function whenToDate(v: WhenValue): Date {
   return d;
 }
 
+/** A saved date back into the picker's value (for editing a post). */
+export function dateToWhen(iso: string | null | undefined): WhenValue {
+  if (!iso) return nowWhen();
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return nowWhen();
+  return { dayOffset: Math.max(0, offsetOf(d)), minutes: Math.floor((d.getHours() * 60 + d.getMinutes()) / STEP) * STEP };
+}
+
 const periodOf = (minutes: number) => PERIODS.find((p) => minutes >= p.from * 60 && minutes < p.from * 60 + 360) ?? PERIODS[0];
 
 const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

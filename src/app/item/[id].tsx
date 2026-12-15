@@ -14,7 +14,8 @@ import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { describeWhen } from '@/components/when-picker';
 import { useQuery } from '@/hooks/use-query';
-import { closeReportsForItem, deleteItem, getItem, markReturned, reportItem, setItemStatus, startConversation } from '@/lib/api';
+import { closeReportsForItem, deleteItem, getItem, reportItem, setItemStatus, startConversation } from '@/lib/api';
+import { OwnerActions } from '@/components/owner-actions';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -89,6 +90,8 @@ export default function ItemScreen() {
                 {item.title}
               </Text>
 
+              {mine && <OwnerActions item={item} onChanged={reload} onDeleted={() => router.replace('/profile')} />}
+
               {admin && (
                 <View style={styles.adminBar} aria-label={t('Veprimet e adminit')}>
                   <Text style={styles.adminLabel}>{t('Admin')}</Text>
@@ -157,15 +160,7 @@ export default function ItemScreen() {
                   style={{ flex: 1 }}
                   onPress={() => Share.share({ message: t('{kind}: {title} – {city}. Shiko në Foundly.', { kind: lost ? t('Humbur') : t('Gjetur'), title: item.title, city: item.city }) })}
                 />
-                {mine ? (
-                  item.status === 'approved' && (
-                    <Button
-                      label={t('U kthye te pronari')}
-                      style={{ flex: 1 }}
-                      onPress={() => confirm(t('E shënon si të kthyer?'), t('Postimi do të shfaqet si i zgjidhur.'), () => markReturned(item.id), t('Po, u kthye'), false)}
-                    />
-                  )
-                ) : (
+                {mine ? null : (
                   <Button
                     label={!profile ? t('Hyr për të shkruar') : lost ? t('E kam gjetur, kontakto') : t('Është i imi, kërko sendin')}
                     style={{ flex: 1 }}

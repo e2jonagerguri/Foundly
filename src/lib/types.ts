@@ -1,6 +1,6 @@
 export type Role = 'user' | 'admin';
 export type ItemKind = 'lost' | 'found';
-export type ItemStatus = 'pending' | 'approved' | 'rejected' | 'returned';
+export type ItemStatus = 'pending' | 'approved' | 'rejected' | 'returned' | 'closed';
 export type Holder = 'finder' | 'police' | 'business';
 
 export type Profile = {
