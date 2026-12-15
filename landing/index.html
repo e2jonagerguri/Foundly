@@ -150,6 +150,9 @@
 <style>
   /* the hero window: Foundly's feed, light, on the grain ground (fallback when WebGL is off: the brand's soft teal light) */
   .hero__window { background: radial-gradient(90% 70% at 20% 110%, #cfe5df 0 40%, transparent 41%), radial-gradient(80% 60% at 85% 0%, #f3e9d6 0 45%, transparent 46%), linear-gradient(#e7f1ee, #f4efe6); }
+  .footer__docs { display: flex; gap: 20px; flex-wrap: wrap; }
+  .footer__docs a { color: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: .8; }
+  .footer__docs a:hover { opacity: 1; }
   .mark[data-mark="pin"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' rx='7' fill='white'/%3E%3Cpath d='M12 4.2c-3.3 0-5.9 2.5-5.9 5.8 0 4 4.6 8.4 5.3 9.1.3.3.8.3 1.1 0 .7-.7 5.4-5.1 5.4-9.1 0-3.3-2.6-5.8-5.9-5.8z' fill='black'/%3E%3Cpath d='M9.6 10.1l1.6 1.6 3.2-3.3' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='24' height='24' rx='7' fill='black' mask='url%28%23m%29'/%3E%3C/svg%3E"); }
   .hero--centred h1 .mark { width: .8em; height: .8em; vertical-align: -.06em; }
   .d-win { background: #fff; color: #2b2f36; border-radius: 16px; overflow: hidden; font: 400 14px/1.4 var(--font-text); box-shadow: 0 0 0 1px rgb(43 47 54 / .08), 0 30px 60px -30px rgb(43 47 54 / .35); }
@@ -549,7 +552,7 @@
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Foundly</span>
-        <div class="socials"></div>
+        <nav class="footer__docs" aria-label="Dokumente ligjore"><a href="/terms">Kushtet e përdorimit</a><a href="/privacy">Privatësia</a></nav>
       </div>
     </div>
   </div>

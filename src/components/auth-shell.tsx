@@ -1,3 +1,4 @@
+import { LegalLinks } from '@/components/legal-page';
 import { ArrowRight, LogOut, MapPin, Package, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
@@ -75,6 +76,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
       </View>
       {children}
       {below}
+      <LegalLinks />
     </View>
   );
 

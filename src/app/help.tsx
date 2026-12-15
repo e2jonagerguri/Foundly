@@ -23,6 +23,7 @@ import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ground } from '@/components/brand';
+import { LegalLinks } from '@/components/legal-page';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/form';
 import { BackButton } from '@/components/screen';
@@ -142,6 +143,9 @@ export default function HelpScreen() {
             {right}
           </>
         )}
+        <View style={{ paddingVertical: 24 }}>
+          <LegalLinks center />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

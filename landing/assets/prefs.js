@@ -205,6 +205,9 @@
     Posto: 'Post',
     Llogaria: 'Account',
     Faqja: 'This page',
+    'Kushtet e përdorimit': 'Terms of use',
+    'Privatësia': 'Privacy',
+    'Dokumente ligjore': 'Legal documents',
     'Ndihmë': 'Help',
     // attributes
     Kryesore: 'Main',

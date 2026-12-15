@@ -1,3 +1,4 @@
+import { LegalLinks } from '@/components/legal-page';
 import { Redirect, router } from 'expo-router';
 import { Check, Eye, EyeOff, Globe, KeyRound, Lock, LogOut, Mail, Monitor, Moon, Palette, Sun, Trash2, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -139,6 +140,7 @@ export default function SettingsScreen() {
             <Text style={styles.foot}>
               Foundly · {profile.full_name} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
             </Text>
+            <LegalLinks center />
           </View>
         </View>
       </ScrollView>

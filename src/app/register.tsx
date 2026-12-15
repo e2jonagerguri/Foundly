@@ -54,10 +54,21 @@ export default function Register() {
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <Field label={t('Fjalëkalimi')} placeholder={t('Të paktën 8 shkronja')} secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
       <CityPicker value={city} onChange={(c) => c && setCity(c)} />
-      <Pressable style={styles.terms} onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }}>
-        <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Check size={14} color={colors.onPrimary} />}</View>
-        <Text style={styles.termsText}>{t('Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë')}</Text>
-      </Pressable>
+      <View style={styles.terms}>
+        <Pressable onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-label={t('Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë')} hitSlop={8}>
+          <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Check size={14} color={colors.onPrimary} />}</View>
+        </Pressable>
+        <Text style={styles.termsText}>
+          <Text onPress={() => setAgreed((a) => !a)}>{t('Pajtohem me')} </Text>
+          <Text style={styles.termsLink} onPress={() => router.push('/terms')}>
+            {t('Kushtet e përdorimit')}
+          </Text>
+          <Text onPress={() => setAgreed((a) => !a)}> {t('dhe')} </Text>
+          <Text style={styles.termsLink} onPress={() => router.push('/privacy')}>
+            {t('Politikën e privatësisë')}
+          </Text>
+        </Text>
+      </View>
       {error && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -74,6 +85,7 @@ const styles = StyleSheet.create({
   terms: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  termsLink: { color: colors.primary, fontFamily: font.medium, textDecorationLine: 'underline' },
   termsText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
   error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
   switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
