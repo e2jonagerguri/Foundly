@@ -106,7 +106,18 @@
   .nav.is-open .nav__prefs { order: 3; justify-content: center; }
   .nav.is-open .prefs__pop { top: auto; bottom: calc(100% + 10px); right: 50%; transform: translateX(50%); animation: none; }
 }
-@media (max-width: 639px) { .prefs__btn { width: 44px; height: 44px; } }
+@media (max-width: 639px) {
+  .prefs__btn { width: 44px; height: 44px; }
+  /* phones: the panel spans the screen under the bar instead of hanging off the left edge */
+  .nav:not(.is-open) .prefs__pop { position: fixed; top: 72px; left: 16px; right: 16px; width: auto; }
+  /* footer: closer link rows, smaller gaps between groups */
+  .footer .grid { row-gap: var(--s-5); }
+  .footer .footer__col h3 { margin: 0 0 2px; }
+  .footer .footer__col ul { margin-top: 0; gap: 0; }
+  .footer__legal { flex-direction: column; align-items: flex-start !important; gap: 6px; }
+  .footer ul:has(> li > a) > li > a:not(.btn) { min-height: 36px; }
+  .footer__docs { gap: 4px 20px; }
+}
 /* small laptops: tighten the bar so the centred words never touch the buttons */
 @media (min-width: 1024px) and (max-width: 1199px) {
   .nav__links { gap: 0; }
