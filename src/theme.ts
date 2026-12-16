@@ -1,9 +1,12 @@
-import { Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
+
+import { getItemSync } from '@/lib/device-store';
 
 // Foundly design tokens – same values as the "Foundly Colors" variables in Figma and the landing page.
 // On the web every colour is a CSS variable (`var(--fx-…)`), so light/dark mode and the accent colour
 // change instantly without re-rendering; the values live in LIGHT / DARK / ACCENTS below and are written
-// to the page by lib/appearance.ts. On phones the light values are used directly.
+// to the page by lib/appearance.ts. On phones the chosen mode and accent are read once at launch
+// (synchronously, before any style is made) and the app reloads when they change.
 
 const LIGHT = {
   lost: '#B04A3F',
@@ -96,27 +99,52 @@ const KEYS = [...Object.keys(LIGHT), 'primary', 'primaryHover', 'primaryLight', 
 const WEB = Platform.OS === 'web';
 const cssName = (k: string) => '--fx-' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
-export const colors = Object.fromEntries(
-  KEYS.map((k) => [k, WEB ? `var(${cssName(k)})` : ({ ...LIGHT, ...ACCENTS.teal.light } as Record<string, string>)[k]]),
-) as Record<ColorKey, string>;
-
-/** Hairlines and shadows in the ink colour at a given strength (0–1). */
-export const ink = (a: number) => (WEB ? `var(--fx-ink-${Math.round(a * 100)})` : `rgba(43,47,54,${a})`);
-/** The accent colour at a given strength (0–1), e.g. focus glows and selected borders. */
-export const tint = (a: number) => (WEB ? `var(--fx-tint-${Math.round(a * 100)})` : `rgba(40,112,106,${a})`);
-
-/** CSS custom properties for one mode + accent (used by lib/appearance.ts on the web). */
-export function themeVars(mode: 'light' | 'dark', accent: AccentKey): string {
+/** The full set of colours for one mode + accent (accent decides the "teal" ground too). */
+function palette(mode: 'light' | 'dark', accent: AccentKey): Record<string, string> {
   const base = mode === 'dark' ? DARK : LIGHT;
   const a = (ACCENTS[accent] ?? ACCENTS.teal)[mode];
-  const inkRgb = mode === 'dark' ? '233,235,238' : '43,47,54';
-  const lines: string[] = [];
-  // The "teal" ground (welcome cards, profile header) follows the accent colour.
   const ground =
     mode === 'dark'
       ? { gTealTop: a.primaryLight, gTealBottom: '#17191D', gTealLow: `rgba(${a.rgb},0.34)`, gTealHigh: `rgba(${a.rgb},0.14)` }
       : { gTealTop: a.primaryLight, gTealBottom: '#F4F1EA', gTealLow: `rgba(${a.rgb},0.22)`, gTealHigh: '#F3E7D2' };
-  for (const [k, v] of Object.entries({ ...base, ...a, ...ground })) if (k !== 'rgb') lines.push(`${cssName(k)}:${v}`);
+  return { ...base, ...a, ...ground };
+}
+
+/** Phones: what the person chose (Settings → Pamja), read before any style exists. */
+function nativeChoice(): { mode: 'light' | 'dark'; accent: AccentKey } {
+  let theme = 'light';
+  let accent: string = 'teal';
+  try {
+    const p = JSON.parse(getItemSync('foundly.prefs') ?? '{}') as { theme?: string; accent?: string };
+    theme = p.theme ?? 'light';
+    accent = p.accent ?? 'teal';
+  } catch {
+    // nothing saved yet
+  }
+  const dark = theme === 'dark' || (theme === 'system' && Appearance.getColorScheme() === 'dark');
+  return { mode: dark ? 'dark' : 'light', accent: (accent in ACCENTS ? accent : 'teal') as AccentKey };
+}
+
+const NATIVE = WEB ? null : nativeChoice();
+/** Phones: the mode the app started in (status bar, maps, keyboard). Web: always 'light' here; CSS decides. */
+export const nativeMode: 'light' | 'dark' = NATIVE?.mode ?? 'light';
+const NATIVE_PALETTE = NATIVE ? palette(NATIVE.mode, NATIVE.accent) : null;
+const INK_RGB = nativeMode === 'dark' ? '233,235,238' : '43,47,54';
+const TINT_RGB = NATIVE ? ACCENTS[NATIVE.accent][NATIVE.mode].rgb : '40,112,106';
+
+export const colors = Object.fromEntries(KEYS.map((k) => [k, WEB ? `var(${cssName(k)})` : NATIVE_PALETTE![k]])) as Record<ColorKey, string>;
+
+/** Hairlines and shadows in the ink colour at a given strength (0–1). */
+export const ink = (a: number) => (WEB ? `var(--fx-ink-${Math.round(a * 100)})` : `rgba(${INK_RGB},${a})`);
+/** The accent colour at a given strength (0–1), e.g. focus glows and selected borders. */
+export const tint = (a: number) => (WEB ? `var(--fx-tint-${Math.round(a * 100)})` : `rgba(${TINT_RGB},${a})`);
+
+/** CSS custom properties for one mode + accent (used by lib/appearance.ts on the web). */
+export function themeVars(mode: 'light' | 'dark', accent: AccentKey): string {
+  const a = (ACCENTS[accent] ?? ACCENTS.teal)[mode];
+  const inkRgb = mode === 'dark' ? '233,235,238' : '43,47,54';
+  const lines: string[] = [];
+  for (const [k, v] of Object.entries(palette(mode, accent))) if (k !== 'rgb') lines.push(`${cssName(k)}:${v}`);
   for (let i = 1; i <= 95; i++) {
     lines.push(`--fx-ink-${i}:rgba(${inkRgb},${i / 100})`, `--fx-tint-${i}:rgba(${a.rgb},${i / 100})`);
   }

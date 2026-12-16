@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   title: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32 },
-  side: { width: 220, gap: 2, position: 'sticky' as 'relative', top: 96 },
+  side: { width: 220, gap: 2, ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 96 } as object) : null) },
   pill: { position: 'absolute', left: 0, right: 0, top: 0, height: 44, borderRadius: 12, backgroundColor: colors.primaryLight, overflow: 'hidden' },
   pillLine: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2, backgroundColor: colors.primary },
   sideLink: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 12 },

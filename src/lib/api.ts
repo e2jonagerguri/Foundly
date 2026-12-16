@@ -1,4 +1,5 @@
 import { DEMO_USER_ID, demo, emit } from './demo-store';
+import * as Linking from 'expo-linking';
 import { Platform, Share } from 'react-native';
 import { cleanText } from './clean-text';
 import { removePhotos } from './photos';
@@ -444,8 +445,9 @@ export function watchClaims(conversationId: number | null, onChange: () => void)
 }
 
 // ---------- Forgot password ----------
-/** Where the reset email's link opens: this site's /reset-password page. */
+/** Where the reset email's link opens: this site's /reset-password page, or the app (foundly://reset-password) on a phone. */
 function resetUrl(): string | undefined {
+  if (Platform.OS !== 'web') return Linking.createURL('/reset-password');
   if (typeof window !== 'undefined' && window.location?.origin) return `${window.location.origin}/reset-password`;
   return undefined;
 }

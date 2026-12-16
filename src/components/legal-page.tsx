@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { FileText, LifeBuoy, ShieldCheck } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type PressableStateCallbackType, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ground, LogoLink } from '@/components/brand';
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   switchTextOn: { color: colors.text },
   cols: { gap: 20 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 28 },
-  toc: { width: 260, gap: 2, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: ink(0.07), position: 'sticky', top: 16 } as object,
+  toc: { width: 260, gap: 2, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: ink(0.07), ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 16 } as object) : null) },
   tocHead: { fontSize: 12, fontFamily: font.medium, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6, paddingHorizontal: 10, paddingVertical: 6 },
   tocItem: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10 },
   tocNum: { width: 18, fontSize: 12.5, fontFamily: font.medium, color: colors.muted },

@@ -1,6 +1,6 @@
 import { Eye, EyeOff, RefreshCw, ShieldCheck, UserRound, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+import { Platform, Modal, Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Tabs } from '@/components/admin-ui';
 import { Button } from '@/components/button';
@@ -158,7 +158,7 @@ export function UserForm({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: ink(0.42), alignItems: 'center', justifyContent: 'center', padding: 16, backdropFilter: 'blur(6px)' } as object,
+  backdrop: { flex: 1, backgroundColor: ink(0.42), alignItems: 'center', justifyContent: 'center', padding: 16, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null) },
   card: {
     width: '100%',
     maxWidth: 520,

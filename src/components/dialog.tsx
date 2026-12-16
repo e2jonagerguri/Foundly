@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-    backdropFilter: 'blur(6px)',
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null),
   } as object,
   card: {
     width: '100%',
