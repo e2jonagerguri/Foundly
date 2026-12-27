@@ -91,7 +91,6 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
         </Pressable>
       )}
 
-      <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Një foto e qartë e ndihmon pronarin ta njohë sendin menjëherë.')}</Text>
       {warning && <Text className="text-[14px] leading-[20px] font-strong text-text p-3 rounded-[12px] bg-sunken">{warning}</Text>}
       {error && <Text className="text-[14px] font-body text-lost">{error}</Text>}
     </View>

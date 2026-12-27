@@ -41,7 +41,6 @@ export default function Register() {
   return (
     <AuthShell
       title={t('Krijo llogari')}
-      subtitle={t('Me llogari poston sende, raporton postime dhe sheh statusin e postimeve të tua.')}
       below={
         <View className="flex-row items-center gap-1.5">
           <Text className="text-[15px] font-body text-text">{t('Ke llogari?')}</Text>

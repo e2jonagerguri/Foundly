@@ -113,11 +113,6 @@ export function PostWizard() {
     2: found ? t('Ku dhe kur e gjete?') : t('Ku dhe kur e humbe?'),
     3: t('Shto detaje'),
   };
-  const subs: Record<Step, string> = {
-    1: t('Zgjidh llojin e sendit. Një prekje mjafton.'),
-    2: t('Qyteti dhe dita mjaftojnë. Vendi i saktë është opsional.'),
-    3: t('Të gjitha opsionale, por një foto dhe një pyetje verifikimi ndihmojnë shumë.'),
-  };
 
   const footer =
     step === 1 ? (
@@ -157,7 +152,6 @@ export function PostWizard() {
           <Text className="text-[26px] leading-[32px] tracking-[-0.4px] font-strong text-text" accessibilityRole="header">
             {titles[step]}
           </Text>
-          <Text className="text-[15px] leading-[21px] font-body text-muted">{subs[step]}</Text>
         </View>
 
         {step === 1 && (
@@ -200,8 +194,7 @@ export function PostWizard() {
               <Pressable role="button" onPress={() => setShowMap(true)} style={(s: Hover) => [styles.optional, s.hovered && { borderColor: colors.primary }]}>
                 <MapPin size={18} color={colors.primary} />
                 <View style={{ flex: 1 }}>
-                  <Text className="text-[14.5px] font-strong text-text">{t('Shto vendin e saktë')}</Text>
-                  <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Opsionale. Rruga ose një pikë në hartë.')}</Text>
+                  <Text className="text-[14.5px] font-strong text-text">{t('Shto vendin e saktë (opsionale)')}</Text>
                 </View>
                 <ChevronDown size={18} color={colors.muted} />
               </Pressable>
@@ -224,7 +217,6 @@ export function PostWizard() {
           <>
             <Field
               label={t('Emri i sendit (opsional)')}
-              hint={t('Nëse e lë bosh, përdorim “{name}”.', { name: t(catLabel ?? 'Tjetër') })}
               placeholder={t('p.sh. Portofol i zi lëkure')}
               value={title}
               onChangeText={setTitle}
@@ -240,7 +232,6 @@ export function PostWizard() {
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
             <Field
               label={t('Pyetje verifikimi')}
-              hint={found ? t('Vetëm pronari duhet ta dijë përgjigjen.') : t('Diçka që e di vetëm kush e ka sendin në dorë. Mos e shkruaj përgjigjen në përshkrim.')}
               placeholder={found ? t('p.sh. Çfarë ngjyre ka varësja?') : t('p.sh. Çfarë shkruan në pjesën e pasme?')}
               value={question}
               onChangeText={setQuestion}

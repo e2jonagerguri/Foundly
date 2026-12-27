@@ -402,7 +402,6 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
 
       <View style={{ gap: 4, marginTop: 4 }}>
         <Text className="text-[14px] font-strong text-text">{t('Ngjyra kryesore')}</Text>
-        <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Ngjyra e butonave, lidhjeve dhe zgjedhjeve.')}</Text>
       </View>
       <View className="flex-row flex-wrap gap-2.5" role="radiogroup" aria-label={t('Ngjyra kryesore')}>
         {(Object.keys(ACCENTS) as AccentKey[]).map((k) => {
@@ -415,7 +414,6 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
           );
         })}
       </View>
-      {!WEB && <Text className="text-[13px] leading-[18px] font-body text-text p-3 rounded-[12px] bg-sunken">{t('Tema e errët dhe ngjyrat vlejnë tani në web. Në aplikacionin e telefonit vijnë së shpejti.')}</Text>}
     </Card>
   );
 }

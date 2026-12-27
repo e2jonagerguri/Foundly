@@ -229,7 +229,6 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           );
         })}
       </View>
-      {isToday && <Text className="text-[13px] font-body text-muted">{t('Orët që s’kanë ardhur ende nuk zgjidhen.')}</Text>}
     </View>
   );
 }

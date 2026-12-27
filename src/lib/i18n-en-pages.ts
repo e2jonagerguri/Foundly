@@ -761,4 +761,6 @@ export const EN_CLAIM: Record<string, string> = {
   "Skedari u shkarkua": "File downloaded",
   "Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.": "Documents don't get photos, so names and personal numbers are never shown. Just write the type of document, e.g. “ID card”.",
   "GjejSendin": "Foundly",
+  "Vendi u ruajt në hartë.": "Place saved on the map.",
+  "Shto vendin e saktë (opsionale)": "Add the exact place (optional)",
 };

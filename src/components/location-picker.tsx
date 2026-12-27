@@ -72,7 +72,7 @@ export function LocationPicker({
 
   async function find() {
     const q = value.text.trim();
-    if (q.length < 3) return setNote(t('Shkruaj emrin e rrugës ose të vendit, pastaj shtyp Enter.'));
+    if (q.length < 3) return;
     setOpen(true);
     setBusy('search');
     setNote(null);
@@ -141,12 +141,10 @@ export function LocationPicker({
               <>
                 <Check size={16} color={colors.found} />
                 <Text className="flex-1 text-[14px] font-body text-text">
-                  {busy === 'name' ? t('Vendi u ruajt. Po gjej emrin e rrugës…') : t('Vendi u ruajt në hartë. Mund ta ndryshosh duke klikuar diku tjetër.')}
+                  {busy === 'name' ? t('Vendi u ruajt. Po gjej emrin e rrugës…') : t('Vendi u ruajt në hartë.')}
                 </Text>
               </>
-            ) : (
-              <Text className="flex-1 text-[14px] font-body text-text">{t('Ende pa vend në hartë. Është opsionale, por ndihmon shumë.')}</Text>
-            )}
+            ) : null}
           </View>
           {note && <Text className="text-[14px] font-strong text-text">{note}</Text>}
           {value.point && (

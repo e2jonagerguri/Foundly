@@ -40,6 +40,7 @@ revoke all on function private.is_blocked() from public, anon;
 grant execute on function private.is_blocked() to authenticated;
 
 -- Photo uploads: own folder, not when blocked (same rule as before, using the helper).
+-- (The 60-photos limit is added by 20261215130000_fix_photo_upload.sql.)
 do $$
 begin
   if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'objects') then
@@ -51,10 +52,6 @@ begin
           bucket_id = 'item-photos'
           and (storage.foldername(name))[1] = (select auth.uid())::text
           and not (select private.is_blocked())
-          -- at most 60 photos per person (20 posts x 3), so nobody can fill the storage
-          and (select count(*) from storage.objects o
-                where o.bucket_id = 'item-photos'
-                  and (storage.foldername(o.name))[1] = (select auth.uid())::text) < 60
         )
     $p$;
   end if;

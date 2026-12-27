@@ -200,7 +200,6 @@ export function PostForm({ editing }: { editing?: Item }) {
             <FormSection title={t('Për gjetësin')} note={t('Kjo të mbron nga mashtrimet.')}>
               <Field
                 label={t('Pyetje verifikimi')}
-                hint={t('Diçka që e di vetëm kush e ka sendin në dorë. Mos e shkruaj përgjigjen në përshkrim.')}
                 placeholder={t('p.sh. Çfarë shkruan në pjesën e pasme?')}
                 value={question}
                 onChangeText={setQuestion}
@@ -220,7 +219,6 @@ export function PostForm({ editing }: { editing?: Item }) {
               </View>
               <Field
                 label={t('Pyetje verifikimi')}
-                hint={t('Vetëm pronari duhet ta dijë përgjigjen.')}
                 placeholder={t('p.sh. Çfarë ngjyre ka varësja?')}
                 value={question}
                 onChangeText={setQuestion}

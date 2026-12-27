@@ -26,7 +26,7 @@ const SAMPLE = [
  * Login / sign-up frame, after the landing page: the form on the page ground,
  * and the brand ground with a glimpse of the feed beside it (above it on phones).
  */
-export function AuthShell({ title, subtitle, children, below, keepForm }: { title: string; subtitle: string; children: ReactNode; below?: ReactNode; keepForm?: boolean }) {
+export function AuthShell({ title, subtitle, children, below, keepForm }: { title: string; subtitle?: string; children: ReactNode; below?: ReactNode; keepForm?: boolean }) {
   const { wide, tablet, pad } = useLayout();
   const { profile, signOut } = useAuth();
   // Came back here (browser Back) while still signed in: offer to continue or sign out instead of the form.
@@ -72,7 +72,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
         <Text style={type.title} accessibilityRole="header">
           {title}
         </Text>
-        <Text className="text-[16px] leading-[22px] font-body text-text">{subtitle}</Text>
+        {!!subtitle && <Text className="text-[16px] leading-[22px] font-body text-text">{subtitle}</Text>}
       </View>
       {children}
       {below}

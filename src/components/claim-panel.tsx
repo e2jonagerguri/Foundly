@@ -309,7 +309,6 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
       <Field
         n={1}
         label={qLabel}
-        help={question ? undefined : lostPost ? t('P.sh. një shenjë, një gërvishtje, çfarë ka brenda. Jo atë që shkruan në postim.') : t('P.sh. ngjyra, një shenjë, çfarë ka brenda.')}
         value={answer}
         onChange={setAnswer}
         multiline
