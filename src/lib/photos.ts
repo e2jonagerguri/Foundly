@@ -10,7 +10,7 @@ const BUCKET = 'item-photos';
 const MAX_SIDE = 1600; // px, longest side after resizing
 
 /** A photo in the form. `path` is set for one already stored with the post (editing). */
-export type LocalPhoto = { uri: string; width: number; height: number; path?: string };
+export type LocalPhoto = { uri: string; width: number; height: number; path?: string; redacted?: boolean };
 
 /** The stored photos of a post, ready for the photo picker. */
 export const storedPhotos = (paths: string[]): LocalPhoto[] => paths.map((p) => ({ uri: photoUrl(p), width: 0, height: 0, path: p }));

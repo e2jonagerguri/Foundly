@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { Camera, ImagePlus, Star, X } from 'lucide-react-native';
+import { Camera, EyeOff, ImagePlus, Star, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
+import { RedactEditor } from '@/components/redact-editor';
 import { MAX_PHOTOS, pickPhotos, type LocalPhoto } from '@/lib/photos';
 import { colors, ink, tint } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -13,9 +14,12 @@ type Hover = PressableStateCallbackType & { hovered?: boolean };
  * Up to 3 photos: add from the library (or the camera on phones), remove, and make one the main photo.
  * The first photo is the one shown on cards.
  */
-export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[]; onChange: (v: LocalPhoto[]) => void; warning?: string | null }) {
+export function PhotoPicker({ value, onChange, warning, redact }: { value: LocalPhoto[]; onChange: (v: LocalPhoto[]) => void; warning?: string | null; redact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // documents: each new photo opens the cover editor first; `queue` holds the ones still to cover
+  const [queue, setQueue] = useState<LocalPhoto[]>([]);
+  const [fixing, setFixing] = useState<number | null>(null); // an already added photo being covered
   const room = MAX_PHOTOS - value.length;
 
   async function add(source: 'library' | 'camera') {
@@ -23,7 +27,10 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
     setError(null);
     try {
       const picked = await pickPhotos(room, source);
-      if (picked.length) onChange([...value, ...picked].slice(0, MAX_PHOTOS));
+      if (picked.length) {
+        if (redact) setQueue(picked.slice(0, room));
+        else onChange([...value, ...picked].slice(0, MAX_PHOTOS));
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -59,6 +66,19 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
                 <Text className="text-[12px] font-strong text-text">{t('Bëje kryesore')}</Text>
               </Pressable>
             )}
+            {redact && !p.path && (
+              p.redacted ? (
+                <View className="absolute left-2 top-2 flex-row items-center gap-1 px-2 py-1 rounded-[99px] bg-found">
+                  <EyeOff size={12} color="#FFFFFF" />
+                  <Text className="text-[12px] font-strong text-[#FFFFFF]">{t('E mbuluar')}</Text>
+                </View>
+              ) : (
+                <Pressable role="button" onPress={() => setFixing(i)} style={(s: Hover) => [styles.cover, s.hovered && { opacity: 0.9 }]}>
+                  <EyeOff size={14} color="#FFFFFF" />
+                  <Text className="text-[13px] font-strong text-[#FFFFFF]">{t('Mbulo të dhënat')}</Text>
+                </Pressable>
+              )
+            )}
             <Pressable role="button" aria-label={`Hiq foton ${i + 1}`} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: ink(0.85) }]}>
               <X size={16} color="#FFFFFF" />
             </Pressable>
@@ -93,11 +113,34 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
 
       {warning && <Text className="text-[14px] leading-[20px] font-strong text-text p-3 rounded-[12px] bg-sunken">{warning}</Text>}
       {error && <Text className="text-[14px] font-body text-lost">{error}</Text>}
+
+      {queue.length > 0 && (
+        <RedactEditor
+          key={queue[0]!.uri}
+          photo={queue[0]!}
+          onDone={(covered) => {
+            onChange([...value, covered].slice(0, MAX_PHOTOS));
+            setQueue((q) => q.slice(1));
+          }}
+          onCancel={() => setQueue((q) => q.slice(1))} // not covered: not added
+        />
+      )}
+      {fixing !== null && value[fixing] && (
+        <RedactEditor
+          photo={value[fixing]!}
+          onDone={(covered) => {
+            onChange(value.map((p, j) => (j === fixing ? covered : p)));
+            setFixing(null);
+          }}
+          onCancel={() => setFixing(null)}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  cover: { position: 'absolute', left: 8, right: 8, top: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: 10, backgroundColor: colors.lost },
   tile: { flex: 1, aspectRatio: 1, maxWidth: 160, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.sunken },
   add: { alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
   addHover: { borderColor: colors.primary, backgroundColor: colors.primaryTint },

@@ -154,8 +154,8 @@
     'Në një letërnjoftim të gjetur, emri dhe numri nuk dalin në postim.': 'On a found ID card, the name and number do not appear in the post.',
     'Postimi yt': 'Your post',
     '3 nga 4 aktive': '3 of 4 on',
-    'Dokumente pa foto': 'Documents without photos',
-    'Emri dhe numri nuk shfaqen kurrë': 'The name and number are never shown',
+    'Mbulo të dhënat': 'Cover details',
+    'Emri dhe numri mbulohen në foto': 'The name and number are covered on the photo',
     'Emri dhe numri në dokument': 'Name and number on the document',
     'Pyetje verifikimi': 'Verification question',
     'Vetëm pronari e di përgjigjen': 'Only the owner knows the answer',
@@ -186,8 +186,8 @@
     'Pse postimi nuk shfaqet menjëherë?': "Why doesn't my post show right away?",
     'Një admin e lexon çdo postim. Deri atëherë e sheh vetëm ti, në profil, si “Në pritje”.': 'An admin reads every post. Until then only you see it, in your profile, as “Pending”.',
     'Gjeta një dokument. Çfarë bëj?': 'I found a document. What do I do?',
-    'Postoje te “E kam gjetur”, kategoria Dokumente. Për dokumente nuk ngarkohen foto, që emri dhe numrat të mos shihen. Mund ta dorëzosh edhe në Polici dhe ta shënosh në postim.':
-      'Post it under “I found it”, category Documents. Documents get no photos, so the name and numbers are never shown. You can also hand it in to the police and say so in the post.',
+    'Postoje te “E kam gjetur”, kategoria Dokumente. Foton e dokumentit mund ta ngarkosh vetëm pasi t’i mbulosh emrin, fotografinë dhe numrat. Mund ta dorëzosh edhe në Polici dhe ta shënosh në postim.':
+      'Post it under “I found it”, category Documents. You can add a photo only after covering the name, picture and numbers. You can also hand it in to the police and say so in the post.',
     'Në cilat qytete funksionon?': 'Which cities does it work in?',
     'Në gjithë Kosovën, nga Prishtina dhe Prizreni deri në Pejë, Gjakovë, Ferizaj, Gjilan e Mitrovicë.': 'All of Kosovo, from Prishtina and Prizren to Peja, Gjakova, Ferizaj, Gjilan and Mitrovica.',
     'A ka aplikacion për telefon?': 'Is there a phone app?',

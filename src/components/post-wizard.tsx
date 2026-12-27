@@ -77,12 +77,13 @@ export function PostWizard() {
 
   async function publish() {
     if (!profile || !category) return;
+    if (category === 'dokumente' && photos.some((p) => !p.redacted && !p.path)) return setError(t('Mbulo të dhënat personale në foton e dokumentit, ose hiqe foton.'));
     const name = title.trim() || t(catLabel ?? 'Tjetër');
     setError(null);
     setBusy(true);
     let paths: string[] = [];
     try {
-      paths = await uploadPhotos(profile.id, category === 'dokumente' ? [] : photos);
+      paths = await uploadPhotos(profile.id, category === 'dokumente' ? photos.filter((p) => p.redacted || p.path) : photos);
       await createItem(profile.id, {
         photos: paths,
         kind,
@@ -222,13 +223,7 @@ export function PostWizard() {
               onChangeText={setTitle}
               maxLength={120}
             />
-            {category === 'dokumente' ? (
-              <View className="p-3.5 rounded-[12px] bg-primary-light">
-                <Text className="text-[14px] leading-[20px] font-body text-text">{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
-              </View>
-            ) : (
-              <PhotoPicker value={photos} onChange={setPhotos} />
-            )}
+            <PhotoPicker value={photos} onChange={setPhotos} redact={category === 'dokumente'} />
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
             <Field
               label={t('Pyetje verifikimi')}
