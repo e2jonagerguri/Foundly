@@ -107,7 +107,7 @@ export default function ResetPassword() {
           <CircleCheck size={40} color={colors.found} />
           <Text className="text-[14px] leading-[20px] font-body text-text text-center max-w-[380px]">{t('Herën tjetër hyr me fjalëkalimin e ri. Nëse nuk e ndryshove ti, na shkruaj menjëherë te “Siguria dhe ndihma”.')}</Text>
         </View>
-        <Button label={profile ? t('Vazhdo te Foundly') : t('Hyr')} onPress={() => router.replace(profile ? '/home' : '/login')} />
+        <Button label={profile ? t('Vazhdo te GjejSendin') : t('Hyr')} onPress={() => router.replace(profile ? '/home' : '/login')} />
       </AuthShell>
     );
   }
@@ -116,7 +116,7 @@ export default function ResetPassword() {
     <AuthShell
       keepForm
       title={t('Zgjidh një fjalëkalim të ri')}
-      subtitle={profile ? t('Për llogarinë e {name}.', { name: profile.full_name }) : t('Për llogarinë tënde në Foundly.')}>
+      subtitle={profile ? t('Për llogarinë e {name}.', { name: profile.full_name }) : t('Për llogarinë tënde në GjejSendin.')}>
       <View style={{ gap: 8 }}>
         <Field label={t('Fjalëkalimi i ri')} value={pw} onChangeText={setPw} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" autoFocus />
         <View className="flex-row gap-1" aria-hidden>

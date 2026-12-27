@@ -138,7 +138,7 @@ export default function SettingsScreen() {
               />
             </View>
             <Text className="text-[13px] font-body text-muted text-center pt-2">
-              Foundly · {profile.full_name} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
+              {t('GjejSendin')} · {profile.full_name} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
             </Text>
             <LegalLinks center />
           </View>
@@ -349,7 +349,7 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text className="text-[15px] font-strong text-text">{t('Shkarko të dhënat e mia')}</Text>
-          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Një skedar me gjithçka që Foundly ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Një skedar me gjithçka që GjejSendin ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.')}</Text>
         </View>
         <Button
           small
@@ -423,7 +423,7 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
 function LanguageSection({ prefs: p }: { prefs: Prefs }) {
   const t = useT();
   const langs: { key: Prefs['lang']; label: string; native: string; flag: string }[] = [
-    { key: 'sq', label: t('Shqip'), native: t('Gjuha e Foundly-t'), flag: 'SQ' },
+    { key: 'sq', label: t('Shqip'), native: t('Gjuha e GjejSendin'), flag: 'SQ' },
     { key: 'en', label: t('English'), native: t('Beta'), flag: 'EN' },
   ];
   return (

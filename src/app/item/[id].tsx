@@ -158,7 +158,7 @@ export default function ItemScreen() {
                   label={t('Shpërndaj')}
                   variant="secondary"
                   style={{ flex: 1 }}
-                  onPress={() => Share.share({ message: t('{kind}: {title} – {city}. Shiko në Foundly.', { kind: lost ? t('Humbur') : t('Gjetur'), title: item.title, city: item.city }) })}
+                  onPress={() => Share.share({ message: t('{kind}: {title} – {city}. Shiko në GjejSendin.', { kind: lost ? t('Humbur') : t('Gjetur'), title: item.title, city: item.city }) })}
                 />
                 {mine ? null : (
                   <Button
@@ -219,7 +219,7 @@ export default function ItemScreen() {
                   onPress={() =>
                     confirm(
                       t('Raporto postimin'),
-                      t('Do ta raportosh këtë postim te ekipi i Foundly?'),
+                      t('Do ta raportosh këtë postim te ekipi i GjejSendin?'),
                       async () => {
                         try {
                           await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');

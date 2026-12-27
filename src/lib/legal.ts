@@ -10,19 +10,19 @@ export type LegalDoc = { title: string; intro: string; blocks: LegalBlock[] };
 export const LEGAL_UPDATED = { sq: '15 dhjetor 2026', en: '15 December 2026' };
 /** Saved with each account when the person accepts the terms at sign-up. Change it when the texts change. */
 export const TERMS_VERSION = '2026-12-15';
-/** Who is responsible for Foundly and the data (the "controller"). */
+/** Who is responsible for the service and the data (the "controller"). The name follows the language: GjejSendin in Albanian, Foundly in English. */
 export const OPERATOR = 'Foundly';
 /** Optional contact email; when null, the pages point to in-app support only. */
 export const CONTACT_EMAIL: string | null = null;
 
 const TERMS_SQ: LegalDoc = {
   title: 'Kushtet e përdorimit',
-  intro: 'Këto kushte vlejnë për këdo që përdor Foundly. Duke krijuar llogari, pajtohesh me to. I kemi shkruar shkurt dhe qartë.',
+  intro: 'Këto kushte vlejnë për këdo që përdor GjejSendin. Duke krijuar llogari, pajtohesh me to. I kemi shkruar shkurt dhe qartë.',
   blocks: [
     {
-      h: 'Çfarë është Foundly',
+      h: 'Çfarë është GjejSendin',
       p: [
-        'Foundly është një vend falas ku njerëzit në Kosovë postojnë sende që kanë humbur ose gjetur dhe lidhen me njëri-tjetrin për t’i kthyer.',
+        'GjejSendin është një vend falas ku njerëzit në Kosovë postojnë sende që kanë humbur ose gjetur dhe lidhen me njëri-tjetrin për t’i kthyer.',
         'Ne nuk i ruajmë, nuk i transportojmë dhe nuk i garantojmë sendet. Takimi dhe dorëzimi bëhen mes jush.',
       ],
     },
@@ -41,7 +41,7 @@ const TERMS_SQ: LegalDoc = {
         'Vetëm sende që i ke humbur ose gjetur vërtet.',
         'Foto që i ke bërë vetë. Për dokumente (letërnjoftim, pasaportë, patentë) nuk lejohen foto: shkruaj vetëm llojin e dokumentit.',
         'Mos e shkruaj në postim përgjigjen e pyetjes së verifikimit.',
-        'Foundly nuk është për shitje, reklama ose kafshë për birësim.',
+        'GjejSendin nuk është për shitje, reklama ose kafshë për birësim.',
       ],
     },
     {
@@ -71,13 +71,13 @@ const TERMS_SQ: LegalDoc = {
     {
       h: 'Përmbajtja jote',
       p: [
-        'Tekstet dhe fotot mbeten të tuat. Na jep leje t’i shfaqim në Foundly për qëllimin e postimit, derisa ta fshish postimin ose llogarinë.',
+        'Tekstet dhe fotot mbeten të tuat. Na jep leje t’i shfaqim në GjejSendin për qëllimin e postimit, derisa ta fshish postimin ose llogarinë.',
       ],
     },
     {
       h: 'Përgjegjësia',
       p: [
-        'Bëjmë maksimumin që Foundly të jetë i sigurt dhe të punojë mirë, por shërbimi ofrohet ashtu siç është. Nuk jemi palë në marrëveshjet, takimet ose dorëzimet mes përdoruesve dhe nuk përgjigjemi për sendet.',
+        'Bëjmë maksimumin që GjejSendin të jetë i sigurt dhe të punojë mirë, por shërbimi ofrohet ashtu siç është. Nuk jemi palë në marrëveshjet, takimet ose dorëzimet mes përdoruesve dhe nuk përgjigjemi për sendet.',
         'Asgjë në këto kushte nuk i kufizon të drejtat që të jep ligji.',
       ],
     },
@@ -172,12 +172,12 @@ const TERMS_EN: LegalDoc = {
 const PRIVACY_SQ: LegalDoc = {
   title: 'Politika e privatësisë',
   intro:
-    'Kjo faqe tregon cilat të dhëna mbledh Foundly, pse, kush i sheh dhe si i fshin. Shkurt: mbledhim vetëm atë që duhet që shërbimi të punojë, nuk i shesim të dhënat dhe nuk kemi reklama.',
+    'Kjo faqe tregon cilat të dhëna mbledh GjejSendin, pse, kush i sheh dhe si i fshin. Shkurt: mbledhim vetëm atë që duhet që shërbimi të punojë, nuk i shesim të dhënat dhe nuk kemi reklama.',
   blocks: [
     {
       h: 'Kush i përgjigjet',
       p: [
-        `${OPERATOR} është përgjegjës për të dhënat në këtë shërbim. Të dhënat përpunohen sipas Ligjit Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale të Republikës së Kosovës.`,
+        `GjejSendin është përgjegjës për të dhënat në këtë shërbim. Të dhënat përpunohen sipas Ligjit Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale të Republikës së Kosovës.`,
       ],
     },
     {
@@ -199,7 +199,7 @@ const PRIVACY_SQ: LegalDoc = {
         'Për siguri: moderimi, raportimet, mbrojtja nga mashtrimet dhe dalja automatike pas mosaktivitetit.',
         'Për t’iu përgjigjur kërkesave që na dërgon.',
       ],
-      p: ['Baza është marrëveshja jote me ne (këto kushte) dhe interesi ynë i ligjshëm për ta mbajtur Foundly të sigurt.'],
+      p: ['Baza është marrëveshja jote me ne (këto kushte) dhe interesi ynë i ligjshëm për ta mbajtur GjejSendin të sigurt.'],
     },
     {
       h: 'Kush i sheh',
@@ -250,7 +250,7 @@ const PRIVACY_SQ: LegalDoc = {
     },
     {
       h: 'Fëmijët',
-      p: ['Foundly nuk është për persona nën 16 vjeç.'],
+      p: ['GjejSendin nuk është për persona nën 16 vjeç.'],
     },
     {
       h: 'Ndryshimet',

@@ -49,7 +49,7 @@
 
   // ---------- English ----------
   var EN = {
-    'Foundly: sende të humbura dhe të gjetura në Kosovë': 'Foundly: lost and found items in Kosovo',
+    'GjejSendin: sende të humbura dhe të gjetura në Kosovë': 'Foundly: lost and found items in Kosovo',
     'Kalo te përmbajtja': 'Skip to content',
     Kontrolli: 'Checking',
     Siguria: 'Safety',
@@ -190,7 +190,7 @@
     'Në cilat qytete funksionon?': 'Which cities does it work in?',
     'Në gjithë Kosovën, nga Prishtina dhe Prizreni deri në Pejë, Gjakovë, Ferizaj, Gjilan e Mitrovicë.': 'All of Kosovo, from Prishtina and Prizren to Peja, Gjakova, Ferizaj, Gjilan and Mitrovica.',
     'A ka aplikacion për telefon?': 'Is there a phone app?',
-    'Foundly hapet në shfletuesin e çdo telefoni. Aplikacioni për Android dhe iPhone vjen më vonë.': 'Foundly opens in the browser of any phone. The Android and iPhone app comes later.',
+    'GjejSendin hapet në shfletuesin e çdo telefoni. Aplikacioni për Android dhe iPhone vjen më vonë.': 'Foundly opens in the browser of any phone. The Android and iPhone app comes later.',
     'Posto sendin që ke humbur ose gjetur': 'Post the item you lost or found',
     'Falas. Postimi del pasi ta kontrollojë një admin, zakonisht brenda pak orësh.': 'Free. Your post goes live once an admin has checked it, usually within a few hours.',
     'Ke llogari?': 'Have an account?',
@@ -205,6 +205,11 @@
     Posto: 'Post',
     Llogaria: 'Account',
     Faqja: 'This page',
+    GjejSendin: 'Foundly',
+    Posto: 'Post',
+    'një send': 'an item',
+    'GjejSendin · Admin': 'Foundly · Admin',
+    '© 2026 GjejSendin': '© 2026 Foundly',
     'Kushtet e përdorimit': 'Terms of use',
     'Privatësia': 'Privacy',
     'Dokumente ligjore': 'Legal documents',
@@ -212,9 +217,9 @@
     // attributes
     Kryesore: 'Main',
     Menyja: 'Menu',
-    'Foundly: lista e postimeve në Prishtinë dhe një postim i hapur për çelësa të gjetur, me pyetjen e verifikimit':
+    'GjejSendin: lista e postimeve në Prishtinë dhe një postim i hapur për çelësa të gjetur, me pyetjen e verifikimit':
       'Foundly: the list of posts in Prishtina and an open post for found keys, with the verification question',
-    'Paneli i adminit të Foundly: postimet në pritje dhe një postim i raportuar që kërkon 50 euro para kthimit':
+    'Paneli i adminit të GjejSendin: postimet në pritje dhe një postim i raportuar që kërkon 50 euro para kthimit':
       "Foundly's admin panel: pending posts and a reported post asking for 50 euros before returning the item",
     'Posto falas një send që ke humbur ose që ke gjetur, në Prishtinë dhe në gjithë Kosovën. Çdo postim kontrollohet para se të dalë publik.':
       'Post an item you lost or found for free, in Prishtina and all of Kosovo. Every post is checked before it goes public.',

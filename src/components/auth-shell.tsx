@@ -129,7 +129,7 @@ function Preview() {
           <View className="w-[9px] h-[9px] rounded-[5px] bg-track" />
           <View className="w-[9px] h-[9px] rounded-[5px] bg-track" />
         </View>
-        <Text className="text-[13px] font-body text-muted">{t('Foundly · Prishtinë')}</Text>
+        <Text className="text-[13px] font-body text-muted">{t('GjejSendin · Prishtinë')}</Text>
       </View>
       {SAMPLE.map((s) => {
         const lost = s.kind === 'lost';

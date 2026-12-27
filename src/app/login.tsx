@@ -31,7 +31,7 @@ export default function Login() {
 
   return (
     <AuthShell
-      title={t('Hyr në Foundly')}
+      title={t('Hyr në GjejSendin')}
       subtitle={t('Posto, kërko dhe ndiq sendet e tua. Adminët hyjnë nga i njëjti vend.')}
       below={
         <View className="flex-row items-center gap-1.5">

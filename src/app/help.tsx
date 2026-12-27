@@ -46,7 +46,7 @@ const CHECKS = [
   { key: 'public', text: 'Takohemi në një vend publik, gjatë ditës', icon: ShieldCheck },
   { key: 'money', text: 'Nuk kam dërguar dhe nuk do të dërgoj para', icon: CircleAlert },
   { key: 'told', text: 'I tregova dikujt ku po shkoj dhe kur', icon: MessageSquare },
-  { key: 'chat', text: 'Bisedën e mbaj brenda Foundly, jo në numër privat', icon: Phone },
+  { key: 'chat', text: 'Bisedën e mbaj brenda GjejSendin, jo në numër privat', icon: Phone },
 ] as const;
 
 const TOPICS: { key: SupportTopic; label: string }[] = [
@@ -330,7 +330,7 @@ function RequestRow({ r }: { r: SupportRequest }) {
       {!!r.admin_reply && (
         <View className="gap-1 p-3 rounded-[12px] bg-primary-light border-l-[3px] border-l-primary">
           <Text className="text-[12px] font-strong text-primary">
-            {t('Ekipi i Foundly')}
+            {t('Ekipi i GjejSendin')}
             {r.answered_at ? ` · ${timeAgo(r.answered_at)}` : ''}
           </Text>
           <Text className="text-[14px] leading-[20px] font-body text-text">{r.admin_reply}</Text>
@@ -376,7 +376,7 @@ function HowItWorks() {
   const steps = [
     { icon: Flag, text: 'Postoje sendin me qytetin, vendin dhe kohën' },
     { icon: Clock, text: 'Një admin e kontrollon, zakonisht brenda pak orësh' },
-    { icon: MessageSquare, text: 'Bisedoni në Foundly dhe bëni pyetjen e verifikimit' },
+    { icon: MessageSquare, text: 'Bisedoni në GjejSendin dhe bëni pyetjen e verifikimit' },
     { icon: ShieldCheck, text: 'Takohuni në një vend publik, pa asnjë pagesë' },
     { icon: BadgeCheck, text: 'Shëno “U kthye te pronari” te postimi' },
   ];

@@ -141,7 +141,7 @@ function Reply({ text, at }: { text: string; at: string | null }) {
   return (
     <View className="gap-1 p-3 rounded-[12px] bg-primary-light border-l-[3px] border-l-primary">
       <Text className="text-[12px] font-strong text-primary">
-        {t('Ekipi i Foundly')}
+        {t('Ekipi i GjejSendin')}
         {at ? ` · ${timeAgo(at)}` : ''}
       </Text>
       <Text className="text-[15px] leading-[22px] font-body text-text">{text}</Text>

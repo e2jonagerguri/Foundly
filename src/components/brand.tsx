@@ -27,17 +27,18 @@ function MarkShape({ color }: { color?: string }) {
 
 /** Mark + name, as in the landing page's nav, drawn as one picture so the name never drifts off the page's left line. */
 export function Logo({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+  const name = t('GjejSendin'); // GjejSendin in Albanian, Foundly in English
   const h = Math.round(size * 1.3);
-  const w = Math.round(size * 5.1);
+  const w = Math.round(size * (name === 'Foundly' ? 5.1 : 1.45 + 0.57 * name.length));
   const m = size * 1.05;
   return (
-    <View role="img" aria-label={t('Foundly')} style={{ width: w, height: h }}>
+    <View role="img" aria-label={name} style={{ width: w, height: h }}>
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <G transform={`translate(0 ${(h - m) / 2}) scale(${m / 24})`}>
           <MarkShape />
         </G>
         <SvgText x={m + size * 0.4} y={h / 2 + size * 0.36} fontSize={size} fontFamily={font.medium} letterSpacing={-0.5} fill={color}>
-          {t('Foundly')}
+          {name}
         </SvgText>
       </Svg>
     </View>
@@ -59,7 +60,7 @@ export function LogoLink({ to, size = 22 }: { to: Href | 'site'; size?: number }
   return (
     <Pressable
       role="link"
-      aria-label={to === 'site' ? t('Foundly, faqja kryesore') : t('Foundly, kthehu në fillim')}
+      aria-label={to === 'site' ? t('GjejSendin, faqja kryesore') : t('GjejSendin, kthehu në fillim')}
       onPress={go}
       style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.logoLink, s.hovered && { opacity: 0.75 }, s.pressed && { transform: [{ scale: 0.97 }] }]}>
       <Logo size={size} />
