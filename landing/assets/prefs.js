@@ -154,7 +154,8 @@
     'Në një letërnjoftim të gjetur, emri dhe numri nuk dalin në postim.': 'On a found ID card, the name and number do not appear in the post.',
     'Postimi yt': 'Your post',
     '3 nga 4 aktive': '3 of 4 on',
-    'Fshih detajet personale': 'Hide personal details',
+    'Dokumente pa foto': 'Documents without photos',
+    'Emri dhe numri nuk shfaqen kurrë': 'The name and number are never shown',
     'Emri dhe numri në dokument': 'Name and number on the document',
     'Pyetje verifikimi': 'Verification question',
     'Vetëm pronari e di përgjigjen': 'Only the owner knows the answer',
@@ -185,8 +186,8 @@
     'Pse postimi nuk shfaqet menjëherë?': "Why doesn't my post show right away?",
     'Një admin e lexon çdo postim. Deri atëherë e sheh vetëm ti, në profil, si “Në pritje”.': 'An admin reads every post. Until then only you see it, in your profile, as “Pending”.',
     'Gjeta një dokument. Çfarë bëj?': 'I found a document. What do I do?',
-    'Postoje te “E kam gjetur” me “Fshih detajet personale” të ndezur, dhe shëno nëse e dorëzove në Polici.':
-      'Post it under “I found it” with “Hide personal details” on, and note if you handed it to the police.',
+    'Postoje te “E kam gjetur”, kategoria Dokumente. Për dokumente nuk ngarkohen foto, që emri dhe numrat të mos shihen. Mund ta dorëzosh edhe në Polici dhe ta shënosh në postim.':
+      'Post it under “I found it”, category Documents. Documents get no photos, so the name and numbers are never shown. You can also hand it in to the police and say so in the post.',
     'Në cilat qytete funksionon?': 'Which cities does it work in?',
     'Në gjithë Kosovën, nga Prishtina dhe Prizreni deri në Pejë, Gjakovë, Ferizaj, Gjilan e Mitrovicë.': 'All of Kosovo, from Prishtina and Prizren to Peja, Gjakova, Ferizaj, Gjilan and Mitrovica.',
     'A ka aplikacion për telefon?': 'Is there a phone app?',
