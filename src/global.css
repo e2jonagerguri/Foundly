@@ -1,0 +1,3 @@
+/* Tailwind (NativeWind). No `@tailwind base`: its page reset would change how the website already looks. */
+@tailwind components;
+@tailwind utilities;

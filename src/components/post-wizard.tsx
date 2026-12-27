@@ -18,7 +18,7 @@ import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
 import type { Holder, ItemKind } from '@/lib/types';
-import { CATEGORIES, colors, font, ink } from '@/theme';
+import { CATEGORIES, colors, ink } from '@/theme';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
 type Step = 1 | 2 | 3;
@@ -123,7 +123,7 @@ export function PostWizard() {
     step === 1 ? (
       category ? <Button label={t('Vazhdo')} onPress={() => setStep(2)} style={wide ? { minWidth: 260 } : { flex: 1 }} /> : null
     ) : step === 2 ? (
-      <View style={[styles.footerRow, wide && { justifyContent: 'flex-end' }]}>
+      <View className="flex-row gap-2.5 flex-1" style={wide && { justifyContent: 'flex-end' }}>
         <Button variant="secondary" label={t('Publiko tani')} loading={busy} onPress={publish} style={wide ? { minWidth: 180 } : { flex: 1 }} />
         <Button label={t('Shto foto dhe detaje')} disabled={busy} onPress={() => setStep(3)} style={wide ? { minWidth: 220 } : { flex: 1.3 }} />
       </View>
@@ -133,19 +133,19 @@ export function PostWizard() {
 
   return (
     <Screen>
-      <View style={styles.wrap}>
+      <View className="w-full max-w-[680px] self-center gap-5">
         {/* progress */}
-        <View style={styles.top}>
+        <View className="flex-row items-center gap-3">
           {step > 1 ? (
             <Pressable role="button" aria-label={t('Hapi i mëparshëm')} onPress={() => setStep((s) => (s - 1) as Step)} style={(s: Hover) => [styles.back, s.hovered && { backgroundColor: ink(0.06) }]}>
               <ArrowLeft size={18} color={colors.text} />
             </Pressable>
           ) : (
-            <View style={styles.back} />
+            <View className="w-[38px] h-[38px] rounded-[19px] items-center justify-center" />
           )}
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.stepText}>{t('Hapi {n} nga 3', { n: step })}</Text>
-            <View style={styles.bars} aria-hidden>
+            <Text className="text-[12.5px] font-strong text-muted">{t('Hapi {n} nga 3', { n: step })}</Text>
+            <View className="flex-row gap-1.5" aria-hidden>
               {[1, 2, 3].map((n) => (
                 <View key={n} style={[styles.barSeg, n <= step && styles.barOn]} />
               ))}
@@ -154,15 +154,15 @@ export function PostWizard() {
         </View>
 
         <View style={{ gap: 4 }}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text className="text-[26px] leading-[32px] tracking-[-0.4px] font-strong text-text" accessibilityRole="header">
             {titles[step]}
           </Text>
-          <Text style={styles.sub}>{subs[step]}</Text>
+          <Text className="text-[15px] leading-[21px] font-body text-muted">{subs[step]}</Text>
         </View>
 
         {step === 1 && (
           <>
-            <View style={styles.kinds} role="radiogroup">
+            <View className="flex-row flex-wrap gap-2.5" role="radiogroup">
               <KindCard on={!found} onPress={() => setKind('lost')} icon={<SearchX size={22} color={colors.lost} />} label={t('E kam humbur')} sub={t('Kërkoj një send')} tone="lost" />
               <KindCard on={found} onPress={() => setKind('found')} icon={<HandHeart size={22} color={colors.found} />} label={t('E kam gjetur')} sub={t('Dua ta kthej')} tone="found" />
             </View>
@@ -187,8 +187,8 @@ export function PostWizard() {
               }}
             />
             <View style={{ gap: 10 }}>
-              <Text style={styles.label}>{found ? t('Kur e gjete?') : t('Kur e humbe?')}</Text>
-              <View style={styles.chips} role="radiogroup">
+              <Text className="text-[14px] font-strong text-text">{found ? t('Kur e gjete?') : t('Kur e humbe?')}</Text>
+              <View className="flex-row flex-wrap gap-2" role="radiogroup">
                 <Chip label={t('Sot')} selected={quick === 'today'} onPress={() => pickQuick('today')} />
                 <Chip label={t('Dje')} selected={quick === 'yesterday'} onPress={() => pickQuick('yesterday')} />
                 <Chip label={t('Disa ditë më parë')} selected={quick === 'days'} onPress={() => pickQuick('days')} />
@@ -200,8 +200,8 @@ export function PostWizard() {
               <Pressable role="button" onPress={() => setShowMap(true)} style={(s: Hover) => [styles.optional, s.hovered && { borderColor: colors.primary }]}>
                 <MapPin size={18} color={colors.primary} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.optionalTitle}>{t('Shto vendin e saktë')}</Text>
-                  <Text style={styles.optionalSub}>{t('Opsionale. Rruga ose një pikë në hartë.')}</Text>
+                  <Text className="text-[14.5px] font-strong text-text">{t('Shto vendin e saktë')}</Text>
+                  <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Opsionale. Rruga ose një pikë në hartë.')}</Text>
                 </View>
                 <ChevronDown size={18} color={colors.muted} />
               </Pressable>
@@ -231,8 +231,8 @@ export function PostWizard() {
               maxLength={120}
             />
             {category === 'dokumente' ? (
-              <View style={styles.docNote}>
-                <Text style={styles.docNoteText}>{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
+              <View className="p-3.5 rounded-[12px] bg-primary-light">
+                <Text className="text-[14px] leading-[20px] font-body text-text">{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
               </View>
             ) : (
               <PhotoPicker value={photos} onChange={setPhotos} />
@@ -248,8 +248,8 @@ export function PostWizard() {
             {found && (
               <>
                 <View style={{ gap: 8 }}>
-                  <Text style={styles.label}>{t('Ku ndodhet sendi tani?')}</Text>
-                  <View style={styles.chips} role="radiogroup">
+                  <Text className="text-[14px] font-strong text-text">{t('Ku ndodhet sendi tani?')}</Text>
+                  <View className="flex-row flex-wrap gap-2" role="radiogroup">
                     <Chip label={t('Me mua')} selected={holder === 'finder'} onPress={() => setHolder('finder')} />
                     <Chip label={t('Te Policia')} selected={holder === 'police'} onPress={() => setHolder('police')} />
                     <Chip label={t('Te një biznes')} selected={holder === 'business'} onPress={() => setHolder('business')} />
@@ -261,17 +261,17 @@ export function PostWizard() {
         )}
 
         {error && (
-          <Text style={styles.error} accessibilityLiveRegion="polite">
+          <Text className="text-lost font-body text-[15px]" accessibilityLiveRegion="polite">
             {error}
           </Text>
         )}
-        {footer && <View style={[styles.actions, wide && { justifyContent: 'flex-end' }]}>{footer}</View>}
+        {footer && <View className="flex-row pt-1" style={wide && { justifyContent: 'flex-end' }}>{footer}</View>}
       </View>
 
       {sent && (
         <Dialog
           visual={
-            <View style={styles.sentIcon}>
+            <View className="w-[72px] h-[72px] rounded-[36px] bg-found items-center justify-center">
               <Check size={34} color={colors.onPrimary} strokeWidth={2.5} />
             </View>
           }
@@ -301,10 +301,10 @@ function KindCard({ on, onPress, icon, label, sub, tone }: { on: boolean; onPres
       aria-checked={on}
       onPress={onPress}
       style={(s: Hover) => [styles.kind, on && { borderColor: color, backgroundColor: bg }, !on && s.hovered && { borderColor: ink(0.2) }, s.pressed && { transform: [{ scale: 0.98 }] }]}>
-      <View style={[styles.kindIcon, { backgroundColor: on ? colors.card : bg }]}>{icon}</View>
+      <View className="w-11 h-11 rounded-[13px] items-center justify-center" style={{ backgroundColor: on ? colors.card : bg }}>{icon}</View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.kindLabel}>{label}</Text>
-        <Text style={styles.kindSub}>{sub}</Text>
+        <Text className="text-[16px] font-strong text-text">{label}</Text>
+        <Text className="text-[13px] font-body text-muted">{sub}</Text>
       </View>
       <View style={[styles.radio, on && { borderColor: color, backgroundColor: color }]}>{on && <Check size={12} color={colors.card} strokeWidth={3} />}</View>
     </Pressable>
@@ -315,9 +315,9 @@ function Summary({ kind, what, city, quick }: { kind: ItemKind; what: string; ci
   const t = useT();
   const day = { today: t('sot'), yesterday: t('dje'), days: t('disa ditë më parë'), pick: t('në datën që zgjodhe') }[quick];
   return (
-    <View style={styles.summary}>
+    <View className="flex-row items-center gap-2 py-2.5 px-3 rounded-[12px] bg-ink-4">
       <CalendarDays size={16} color={colors.muted} />
-      <Text style={styles.summaryText}>
+      <Text className="flex-1 text-[13.5px] leading-[19px] font-body text-text-soft">
         {kind === 'lost' ? t('Humbur: {what}, {city}, {day}.', { what, city, day }) : t('Gjetur: {what}, {city}, {day}.', { what, city, day })}
       </Text>
     </View>
@@ -325,33 +325,11 @@ function Summary({ kind, what, city, quick }: { kind: ItemKind; what: string; ci
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', maxWidth: 680, alignSelf: 'center', gap: 20 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  stepText: { fontSize: 12.5, fontFamily: font.medium, color: colors.muted },
-  bars: { flexDirection: 'row', gap: 6 },
   barSeg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: ink(0.08) },
   barOn: { backgroundColor: colors.primary },
-  title: { fontSize: 26, lineHeight: 32, letterSpacing: -0.4, fontFamily: font.medium, color: colors.text },
-  sub: { fontSize: 15, lineHeight: 21, fontFamily: font.regular, color: colors.muted },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kind: { flexGrow: 1, flexBasis: 240, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: ink(0.1), backgroundColor: colors.card },
-  kindIcon: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  kindLabel: { fontSize: 16, fontFamily: font.medium, color: colors.text },
-  kindSub: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   optional: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: ink(0.18), backgroundColor: colors.card },
-  optionalTitle: { fontSize: 14.5, fontFamily: font.medium, color: colors.text },
-  optionalSub: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: ink(0.04) },
-  summaryText: { flex: 1, fontSize: 13.5, lineHeight: 19, fontFamily: font.regular, color: colors.textSoft },
-  docNote: { padding: 14, borderRadius: 12, backgroundColor: colors.primaryLight },
-  docNoteText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, backgroundColor: colors.card },
-  footerRow: { flexDirection: 'row', gap: 10, flex: 1 },
-  actions: { flexDirection: 'row', paddingTop: 4 },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
-  sentIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.found, alignItems: 'center', justifyContent: 'center' },
 });

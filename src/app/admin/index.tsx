@@ -3,6 +3,7 @@ import { ChevronRight, CircleCheck, Clock, Flag, Inbox, MapPin, Package, ShieldC
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
+import { cn } from '@/lib/cn';
 import { AdminPage, EmptyState, ItemThumb, Panel, Row } from '@/components/admin-ui';
 import { Button } from '@/components/button';
 import { KindTag, Pill, StatusTag } from '@/components/tag';
@@ -12,7 +13,7 @@ import { allItems, openReports, setItemStatus } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
-import { colors, font, ink, panel } from '@/theme';
+import { colors, ink, panel } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -54,14 +55,14 @@ export default function AdminDashboard() {
       subtitle={`${formatDate(new Date().toISOString()).split(',')[0]} · ${
         !loaded ? '…' : todo === 0 ? t('Gjithçka është në rregull, asgjë nuk pret ty.') : t('{n} gjëra presin vendimin tënd.', { n: todo })
       }`}>
-      <View style={[styles.strip, !wide && styles.stripCompact]}>
+      <View className={cn('flex-row overflow-hidden', !wide && 'flex-wrap')} style={styles.strip}>
         <Stat first compact={!wide} value={loaded ? pending.length : undefined} label={t('Në pritje')} hint={t('presin miratimin')} icon={<Clock size={18} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} alert={pending.length > 0} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
         <Stat compact={!wide} value={reports.data?.length} label={t('Raportime')} hint={t('të hapura')} icon={<Flag size={18} color={colors.lost} />} bg={colors.lostBg} alert={!!reports.data?.length} onPress={() => router.push('/admin/reports')} />
         <Stat compact={!wide} value={loaded ? live.length : undefined} label={t('Aktive')} hint={t('postime publike')} icon={<Package size={18} color={colors.primary} />} bg={colors.primaryLight} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'approved' } })} />
         <Stat compact={!wide} value={loaded ? returned : undefined} label={t('U kthyen')} hint={t('te pronari')} icon={<CircleCheck size={18} color={colors.found} />} bg={colors.foundBg} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'returned' } })} />
       </View>
 
-      <View style={styles.cols}>
+      <View className="flex-row flex-wrap gap-4 items-stretch">
         <Panel title={t('Në pritje të miratimit')} grow={2} right={pending.length > 0 ? <Pill label={`${pending.length}`} bg={colors.bg} color={colors.text} /> : undefined}>
           {loaded && pending.length === 0 && (
             <EmptyState inline icon={<CircleCheck size={16} color={colors.found} />} title={t('Radha është bosh')} text={t('Postimet e reja dalin këtu para se të bëhen publike.')} />
@@ -69,24 +70,24 @@ export default function AdminDashboard() {
           {pending.slice(0, 6).map((i) => (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
               <ItemThumb kind={i.kind} photos={i.photos} category={i.category} />
-              <View style={styles.info}>
-                <View style={styles.titleRow}>
-                  <Text style={styles.itemTitle}>{i.title}</Text>
+              <View className="flex-1 min-w-[160px] gap-[3px]">
+                <View className="flex-row items-center gap-2 flex-wrap">
+                  <Text className="text-[15px] font-strong text-text">{i.title}</Text>
                   <KindTag kind={i.kind} />
                 </View>
-                <View style={styles.meta}>
+                <View className="flex-row items-center gap-1">
                   <MapPin size={12} color={colors.muted} />
-                  <Text style={styles.muted}>
+                  <Text className="font-body text-[13px] text-muted">
                     {i.city} · {i.owner?.full_name ?? t('Përdorues')} · {timeAgo(i.created_at)}
                   </Text>
                 </View>
                 {!!i.description && (
-                  <Text style={styles.muted} numberOfLines={2}>
+                  <Text className="font-body text-[13px] text-muted" numberOfLines={2}>
                     {i.description}
                   </Text>
                 )}
               </View>
-              <View style={styles.actions}>
+              <View className="flex-row gap-2 ml-auto">
                 <Button small variant="secondary" label={t('Refuzo')} onPress={() => decide(i.id, 'rejected')} />
                 <Button small label={t('Mirato')} onPress={() => decide(i.id, 'approved')} />
               </View>
@@ -99,12 +100,12 @@ export default function AdminDashboard() {
             {reports.data?.length === 0 && <EmptyState inline icon={<ShieldCheck size={16} color={colors.found} />} title={t('Asnjë raportim i hapur')} text={t('Gjithçka në rregull.')} />}
             {reports.data?.slice(0, 4).map((r) => (
               <Row key={r.id} onPress={() => router.push('/admin/reports')}>
-                <View style={styles.flag}>
+                <View className="w-10 h-10 rounded-[12px] bg-lost-bg items-center justify-center">
                   <Flag size={16} color={colors.lost} />
                 </View>
-                <View style={styles.info}>
-                  <Text style={styles.itemTitle} numberOfLines={1}>{r.reason}</Text>
-                  <Text style={styles.muted} numberOfLines={1}>
+                <View className="flex-1 min-w-[160px] gap-[3px]">
+                  <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{r.reason}</Text>
+                  <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
                     “{r.item?.title ?? t('Postim i fshirë')}” · {timeAgo(r.created_at)}
                   </Text>
                 </View>
@@ -120,9 +121,9 @@ export default function AdminDashboard() {
           {all.slice(0, 6).map((i) => (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
               <ItemThumb kind={i.kind} photos={i.photos} category={i.category} size={44} />
-              <View style={styles.info}>
-                <Text style={styles.itemTitle} numberOfLines={1}>{i.title}</Text>
-                <Text style={styles.muted} numberOfLines={1}>
+              <View className="flex-1 min-w-[160px] gap-[3px]">
+                <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{i.title}</Text>
+                <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
                   {i.city} · {i.owner?.full_name ?? t('Përdorues')} · {timeAgo(i.created_at)}
                 </Text>
               </View>
@@ -134,14 +135,14 @@ export default function AdminDashboard() {
           <Panel grow={1} title={t('Postime aktive sipas qytetit')}>
             {loaded && cities.length === 0 && <EmptyState inline icon={<MapPin size={16} color={colors.muted} />} title={t('Ende pa postime aktive')} text={t('Grafiku mbushet kur miratohen postimet e para.')} />}
             {cities.length > 0 && (
-              <View style={styles.bars}>
+              <View className="gap-3 px-5 pt-1 pb-5">
                 {cities.map(([city, n]) => (
-                  <View key={city} style={styles.barRow}>
-                    <Text style={styles.barCity} numberOfLines={1}>{city}</Text>
-                    <View style={styles.barTrack}>
-                      <View style={[styles.barFill, { width: `${Math.max(6, (n / top) * 100)}%` }]} />
+                  <View key={city} className="flex-row items-center gap-3">
+                    <Text className="w-[92px] text-[14px] font-body text-text" numberOfLines={1}>{city}</Text>
+                    <View className="flex-1 h-2.5 rounded-[5px] bg-bg overflow-hidden">
+                      <View className="h-2.5 rounded-[5px] bg-primary" style={{ width: `${Math.max(6, (n / top) * 100)}%` }} />
                     </View>
-                    <Text style={styles.barN}>{n}</Text>
+                    <Text className="w-6 text-right text-[14px] font-strong text-text">{n}</Text>
                   </View>
                 ))}
               </View>
@@ -159,14 +160,14 @@ function Stat({ icon, bg, value, label, hint, compact, first, alert, onPress }: 
       aria-label={`${label}: ${value ?? ''} ${hint}`}
       onPress={onPress}
       style={(s: Hover) => [styles.stat, compact ? styles.statCompact : !first && styles.statDivider, s.hovered && styles.statHover]}>
-      <View style={styles.statTop}>
-        <View style={[styles.statIcon, { backgroundColor: bg }]}>{icon}</View>
-        <Text style={styles.statLabel}>{label}</Text>
-        {alert && <View style={styles.statDot} />}
+      <View className="flex-row items-center gap-2.5">
+        <View className="w-8 h-8 rounded-[10px] items-center justify-center" style={{ backgroundColor: bg }}>{icon}</View>
+        <Text className="text-[14px] font-strong text-text">{label}</Text>
+        {alert && <View className="w-2 h-2 rounded-[4px] bg-lost ml-auto" />}
       </View>
-      <View style={styles.statBottom}>
-        <Text style={styles.statValue}>{value ?? '–'}</Text>
-        <Text style={styles.statHint} numberOfLines={1}>{hint}</Text>
+      <View className="flex-row items-baseline gap-2">
+        <Text className="text-[34px] leading-[38px] font-strong tracking-[-1px] text-text">{value ?? '–'}</Text>
+        <Text className="shrink text-[13px] font-body text-muted" numberOfLines={1}>{hint}</Text>
       </View>
     </Pressable>
   );
@@ -175,7 +176,7 @@ function Stat({ icon, bg, value, label, hint, compact, first, alert, onPress }: 
 function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable role="link" onPress={onPress} hitSlop={8} style={(s: Hover) => [styles.linkBox, s.hovered && { backgroundColor: colors.primaryLight }]}>
-      <Text style={styles.link}>{label}</Text>
+      <Text className="text-[14px] font-strong text-primary">{label}</Text>
     </Pressable>
   );
 }
@@ -183,42 +184,20 @@ function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
 function FooterLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable role="link" onPress={onPress} style={(s: Hover) => [styles.footer, s.hovered && { backgroundColor: colors.surfaceHover }]}>
-      <Text style={styles.link}>{label}</Text>
+      <Text className="text-[14px] font-strong text-primary">{label}</Text>
       <ChevronRight size={16} color={colors.primary} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  strip: { ...panel, flexDirection: 'row', overflow: 'hidden' },
-  stripCompact: { flexWrap: 'wrap' },
+  strip: { ...panel },
   stat: { flexGrow: 1, flexBasis: 0, gap: 14, paddingHorizontal: 20, paddingVertical: 18 },
   statDivider: { borderLeftWidth: 1, borderLeftColor: ink(0.07) },
   statCompact: { flexBasis: '50%', borderTopWidth: 1, borderTopColor: ink(0.07), marginTop: -1 },
   statHover: { backgroundColor: colors.surfaceHover },
-  statTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  statLabel: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  statDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.lost, marginLeft: 'auto' },
-  statBottom: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  statValue: { fontSize: 34, lineHeight: 38, fontFamily: font.medium, letterSpacing: -1, color: colors.text },
-  statHint: { flexShrink: 1, fontSize: 13, fontFamily: font.regular, color: colors.muted },
   cols: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' },
   side: { flexGrow: 1, flexShrink: 1, flexBasis: 320, minWidth: 0, gap: 16 },
-  info: { flex: 1, minWidth: 160, gap: 3 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  actions: { flexDirection: 'row', gap: 8, marginLeft: 'auto' },
-  itemTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  flag: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lostBg, alignItems: 'center', justifyContent: 'center' },
   linkBox: { paddingHorizontal: 10, paddingVertical: 6, marginVertical: -6, marginRight: -10, borderRadius: 99 },
-  link: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48, borderTopWidth: 1, borderTopColor: ink(0.06) },
-  bars: { gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 20 },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  barCity: { width: 92, fontSize: 14, fontFamily: font.regular, color: colors.text },
-  barTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.bg, overflow: 'hidden' },
-  barFill: { height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  barN: { width: 24, textAlign: 'right', fontSize: 14, fontFamily: font.medium, color: colors.text },
 });

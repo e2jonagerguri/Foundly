@@ -43,8 +43,8 @@ export default function Register() {
       title={t('Krijo llogari')}
       subtitle={t('Me llogari poston sende, raporton postime dhe sheh statusin e postimeve të tua.')}
       below={
-        <View style={styles.switch}>
-          <Text style={styles.muted}>{t('Ke llogari?')}</Text>
+        <View className="flex-row items-center gap-1.5">
+          <Text className="text-[15px] font-body text-text">{t('Ke llogari?')}</Text>
           <Link href="/login" style={styles.link}>
             {t('Hyr')}
           </Link>
@@ -54,23 +54,23 @@ export default function Register() {
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <Field label={t('Fjalëkalimi')} placeholder={t('Të paktën 8 shkronja')} secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
       <CityPicker value={city} onChange={(c) => c && setCity(c)} />
-      <View style={styles.terms}>
+      <View className="flex-row items-center gap-2.5">
         <Pressable onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-label={t('Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë')} hitSlop={8}>
           <View style={[styles.box, agreed && styles.boxOn]}>{agreed && <Check size={14} color={colors.onPrimary} />}</View>
         </Pressable>
-        <Text style={styles.termsText}>
+        <Text className="flex-1 text-[14px] font-body text-text">
           <Text onPress={() => setAgreed((a) => !a)}>{t('Pajtohem me')} </Text>
-          <Text style={styles.termsLink} onPress={() => router.push('/terms')}>
+          <Text className="text-primary font-strong underline" onPress={() => router.push('/terms')}>
             {t('Kushtet e përdorimit')}
           </Text>
           <Text onPress={() => setAgreed((a) => !a)}> {t('dhe')} </Text>
-          <Text style={styles.termsLink} onPress={() => router.push('/privacy')}>
+          <Text className="text-primary font-strong underline" onPress={() => router.push('/privacy')}>
             {t('Politikën e privatësisë')}
           </Text>
         </Text>
       </View>
       {error && (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
+        <Text className="text-lost text-[15px] font-body" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
@@ -82,13 +82,7 @@ export default function Register() {
 const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  terms: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  termsLink: { color: colors.primary, fontFamily: font.medium, textDecorationLine: 'underline' },
-  termsText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
-  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
 });

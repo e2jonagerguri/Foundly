@@ -3,6 +3,7 @@ import { Check } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { cn } from '@/lib/cn';
 import { Button } from '@/components/button';
 import { Chip, Field, FormSection, Segmented } from '@/components/form';
 import { Dialog } from '@/components/dialog';
@@ -19,7 +20,7 @@ import { KindTag } from '@/components/tag';
 import { useAuth } from '@/lib/auth';
 import { removePhotos, storedPhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
 import type { Holder, Item, ItemKind } from '@/lib/types';
-import { colors, font } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const HOLDERS: { value: Holder; label: string }[] = [
@@ -113,7 +114,7 @@ export function PostForm({ editing }: { editing?: Item }) {
     <Screen
       footer={
         e0 ? (
-          <View style={[styles.footerRow, wide && { justifyContent: 'flex-end' }]}>
+          <View className="flex-row gap-2.5 flex-1" style={wide && { justifyContent: 'flex-end' }}>
             <Button variant="secondary" label={t('Anulo')} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/item/${e0.id}`))} style={wide ? { minWidth: 140 } : { flex: 1 }} />
             <Button label={t('Ruaj ndryshimet')} onPress={submit} loading={busy} style={wide ? { minWidth: 220 } : { flex: 1 }} />
           </View>
@@ -136,9 +137,9 @@ export function PostForm({ editing }: { editing?: Item }) {
         }
       />
       {e0 ? (
-        <View style={styles.kindRow}>
+        <View className="flex-row items-center gap-2.5">
           <KindTag kind={e0.kind} />
-          <Text style={styles.help}>{t('Lloji i postimit nuk ndryshohet.')}</Text>
+          <Text className="font-body text-[13px] text-muted">{t('Lloji i postimit nuk ndryshohet.')}</Text>
         </View>
       ) : (
         <View style={wide ? { maxWidth: 420 } : undefined}>
@@ -154,7 +155,7 @@ export function PostForm({ editing }: { editing?: Item }) {
       )}
 
       <View style={[styles.cols, wide && styles.colsWide]}>
-        <View style={[styles.col, wide && styles.colWide]}>
+        <View className={cn('gap-4', wide && 'flex-1')}>
           <FormSection title={t('Sendi')}>
             <Field
               label={found ? t('Çfarë ke gjetur?') : t('Çfarë ke humbur?')}
@@ -164,8 +165,8 @@ export function PostForm({ editing }: { editing?: Item }) {
             />
             <CategoryPicker value={category} onChange={setCategory} />
             {category === 'dokumente' ? (
-              <View style={styles.docNote}>
-                <Text style={styles.docNoteText}>{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
+              <View className="p-3.5 rounded-[12px] bg-primary-light">
+                <Text className="text-[14px] leading-[20px] font-body text-text">{t('Për dokumente nuk ngarkohen foto, që të mos shihen emri dhe numrat personalë. Shkruaj vetëm llojin e dokumentit, p.sh. “letërnjoftim”.')}</Text>
               </View>
             ) : (
               <PhotoPicker value={photos} onChange={setPhotos} />
@@ -173,7 +174,7 @@ export function PostForm({ editing }: { editing?: Item }) {
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
           </FormSection>
         </View>
-        <View style={[styles.col, wide && styles.colWide]}>
+        <View className={cn('gap-4', wide && 'flex-1')}>
           <FormSection title={t('Vendi dhe koha')}>
             <CityPicker
               value={city}
@@ -209,9 +210,9 @@ export function PostForm({ editing }: { editing?: Item }) {
 
           {found && (
             <FormSection title={t('Për pronarin')} note={t('Këto e mbrojnë pronarin dhe ty.')}>
-              <View style={styles.group}>
-                <Text style={styles.label}>{t('Ku ndodhet sendi tani?')}</Text>
-                <View role="radiogroup" style={styles.chips}>
+              <View className="gap-2">
+                <Text className="text-[14px] font-strong text-text">{t('Ku ndodhet sendi tani?')}</Text>
+                <View role="radiogroup" className="flex-row flex-wrap gap-2">
                   {HOLDERS.map((h) => (
                     <Chip key={h.value} label={h.label} selected={holder === h.value} onPress={() => setHolder(h.value)} />
                   ))}
@@ -229,14 +230,14 @@ export function PostForm({ editing }: { editing?: Item }) {
         </View>
       </View>
       {error && (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
+        <Text className="text-lost font-body text-[15px]" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
       {sent && (
         <Dialog
           visual={
-            <View style={styles.sentIcon}>
+            <View className="w-[72px] h-[72px] rounded-[36px] bg-found items-center justify-center" style={styles.sentIcon}>
               <Check size={34} color={colors.onPrimary} strokeWidth={2.5} />
             </View>
           }
@@ -258,12 +259,6 @@ export function PostForm({ editing }: { editing?: Item }) {
 }
 
 const styles = StyleSheet.create({
-  help: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  group: { gap: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  docNote: { padding: 14, borderRadius: 12, backgroundColor: colors.primaryLight },
-  docNoteText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -272,12 +267,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.bg,
   },
-  sentIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.found, alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 8px #EAF5EE' } as object,
+  sentIcon: { boxShadow: '0 0 0 8px #EAF5EE' } as object,
   cols: { gap: 16 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
-  col: { gap: 16 },
-  colWide: { flex: 1 },
-  footerRow: { flexDirection: 'row', gap: 10, flex: 1 },
-  kindRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
 });

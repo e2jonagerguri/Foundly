@@ -3,6 +3,7 @@ import { ChevronRight, LayoutDashboard, LogOut, MapPin, MessageSquare, PackageSe
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
+import { cn } from '@/lib/cn';
 import { Tabs } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
@@ -46,29 +47,29 @@ export default function ProfileScreen() {
   const hero = (
     <Ground style={styles.hero}>
       <View style={[styles.heroInner, !two && { flexDirection: 'column', alignItems: 'flex-start' }]}>
-        <View style={styles.avatarRing}>
+        <View className="p-1 rounded-full bg-card">
           <Avatar name={profile.full_name} size={two ? 84 : 72} />
         </View>
         <View style={{ flex: 1, gap: 6, minWidth: 0 }}>
-          <View style={styles.nameRow}>
-            <Text style={styles.name} accessibilityRole="header">
+          <View className="flex-row items-center gap-2.5 flex-wrap">
+            <Text className="text-[28px] leading-[32px] font-strong tracking-[-0.8px] text-text" accessibilityRole="header">
               {profile.full_name}
             </Text>
-            {profile.role === 'admin' && <Text style={styles.badge}>{t('Admin')}</Text>}
+            {profile.role === 'admin' && <Text className="text-[12px] font-strong text-primary bg-primary-light px-[9px] py-[3px] rounded-[99px] overflow-hidden">{t('Admin')}</Text>}
           </View>
-          <View style={styles.metaRow}>
+          <View className="flex-row items-center gap-1.5">
             <MapPin size={14} color={colors.textSoft} />
-            <Text style={styles.meta}>
+            <Text className="text-[14px] font-body text-text-soft">
               {profile.city ?? t('Kosovë')} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
             </Text>
           </View>
-          <View style={styles.facts}>
+          <View className="flex-row flex-wrap gap-2 mt-1.5">
             <Fact n={items.length} label={t('postime gjithsej')} />
             {count('pending') > 0 && <Fact n={count('pending')} label={t('presin miratimin')} />}
             <Fact n={count('returned')} label={t('sende u kthyen')} good />
           </View>
         </View>
-        <View style={[styles.heroActions, !two && { alignSelf: 'stretch' }]}>
+        <View className="flex-row items-center gap-2" style={!two && { alignSelf: 'stretch' }}>
           <Button variant="secondary" label={t('Ndrysho profilin')} icon={<Pencil size={16} color={colors.text} />} onPress={() => router.push('/settings')} style={!two ? { flex: 1 } : undefined} />
           <IconButton icon={Settings} label={t('Cilësimet')} onPress={() => router.push('/settings')} />
         </View>
@@ -78,8 +79,8 @@ export default function ProfileScreen() {
 
   const posts = (
     <View style={{ gap: 14, flex: 1, minWidth: 0 }}>
-      <View style={styles.sectionRow}>
-        <Text style={styles.section} accessibilityRole="header">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="text-[20px] font-strong tracking-[-0.4px] text-text" accessibilityRole="header">
           {t('Postimet e mia')}
         </Text>
         <Button small label={t('Posto një send')} icon={<Plus size={16} color={colors.onPrimary} />} onPress={() => router.push('/post')} />
@@ -100,19 +101,19 @@ export default function ProfileScreen() {
         />
       )}
       {data && items.length === 0 && (
-        <View style={styles.empty}>
-          <View style={styles.emptyIcon}>
+        <View className="items-center gap-2 py-8 px-6 rounded-[20px]" style={styles.empty}>
+          <View className="w-14 h-14 rounded-[28px] bg-primary-light items-center justify-center mb-1">
             <PackageSearch size={26} color={colors.primary} />
           </View>
-          <Text style={styles.emptyTitle}>{t('Asnjë postim këtu ende')}</Text>
-          <Text style={styles.emptyText}>{t('Kur poston një send që ke humbur ose gjetur, e sheh këtu dhe e ndjek deri sa të kthehet.')}</Text>
+          <Text className="text-[17px] font-strong text-text text-center">{t('Asnjë postim këtu ende')}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-muted text-center max-w-[380px] mb-2">{t('Kur poston një send që ke humbur ose gjetur, e sheh këtu dhe e ndjek deri sa të kthehet.')}</Text>
           <Button label={t('Posto një send')} icon={<Plus size={16} color={colors.onPrimary} />} onPress={() => router.push('/post')} />
         </View>
       )}
-      {items.length > 0 && shown.length === 0 && <Text style={styles.none}>{t('Asnjë postim në këtë grup.')}</Text>}
-      <View style={styles.grid}>
+      {items.length > 0 && shown.length === 0 && <Text className="text-[14px] font-body text-muted py-2">{t('Asnjë postim në këtë grup.')}</Text>}
+      <View className="flex-row flex-wrap gap-3">
         {shown.map((i) => (
-          <View key={i.id} style={wide ? styles.cell2 : styles.cell1}>
+          <View key={i.id} className={cn(wide ? 'grow basis-[300px] max-w-full' : 'w-full')}>
             <ItemCard item={i} showStatus onPress={() => router.push(`/item/${i.id}`)} />
             <OwnerActions item={i} variant="compact" onChanged={reload} onDeleted={reload} />
           </View>
@@ -122,7 +123,7 @@ export default function ProfileScreen() {
   );
 
   const menu = (
-    <View style={[styles.menu, wide && { width: 340 }]}>
+    <View className="rounded-[20px] overflow-hidden" style={[styles.menu, wide && { width: 340 }]}>
       <MenuRow icon={MessageSquare} label={t('Mesazhet')} sub={t('Bisedat për sendet e tua')} badge={unread} onPress={() => router.push('/messages')} />
       <MenuRow icon={Settings} label={t('Cilësimet')} sub={t('Llogaria, fjalëkalimi, pamja dhe gjuha')} onPress={() => router.push('/settings')} />
       <MenuRow icon={ShieldCheck} label={t('Siguria dhe ndihma')} sub={t('Lista para takimit, numrat e emergjencës dhe ndihma nga ekipi')} onPress={() => router.push('/help')} />
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
     <Screen>
       {hero}
       {wide ? (
-        <View style={styles.cols}>
+        <View className="flex-row items-start gap-6">
           {posts}
           {menu}
         </View>
@@ -151,9 +152,9 @@ export default function ProfileScreen() {
 
 function Fact({ n, label, good }: { n: number; label: string; good?: boolean }) {
   return (
-    <View style={styles.fact}>
+    <View className="flex-row items-baseline gap-1.5 px-3 py-1.5 rounded-[99px] bg-glass-card border border-ink-6">
       <Text style={[styles.factN, good && n > 0 && { color: colors.found }]}>{n}</Text>
-      <Text style={styles.factLabel}>{label}</Text>
+      <Text className="text-[13px] font-body text-text-soft">{label}</Text>
     </View>
   );
 }
@@ -174,11 +175,11 @@ function MenuRow({ icon: Icon, label, sub, onPress, danger, badge }: { icon: Luc
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.rowText, danger && { color: colors.lost }]}>{label}</Text>
-        {!!sub && <Text style={styles.rowSub}>{sub}</Text>}
+        {!!sub && <Text className="text-[13px] leading-[18px] font-body text-muted">{sub}</Text>}
       </View>
       {!!badge && (
-        <View style={styles.rowBadge}>
-          <Text style={styles.rowBadgeText}>{badge}</Text>
+        <View className="min-w-[22px] h-[22px] px-1.5 rounded-[11px] bg-primary items-center justify-center">
+          <Text className="text-[12px] font-strong text-on-primary">{badge}</Text>
         </View>
       )}
       {!danger && <ChevronRight size={18} color={colors.muted} />}
@@ -189,34 +190,11 @@ function MenuRow({ icon: Icon, label, sub, onPress, danger, badge }: { icon: Luc
 const styles = StyleSheet.create({
   hero: { borderRadius: 24 },
   heroInner: { flexDirection: 'row', alignItems: 'center', gap: 20, padding: 24 },
-  avatarRing: { padding: 4, borderRadius: 999, backgroundColor: colors.card },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  name: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
-  badge: { fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { fontSize: 14, fontFamily: font.regular, color: colors.textSoft },
-  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
-  fact: { flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: colors.glassCard, borderWidth: 1, borderColor: ink(0.06) },
   factN: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  factLabel: { fontSize: 13, fontFamily: font.regular, color: colors.textSoft },
-  heroActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  cols: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  section: { fontSize: 20, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  cell1: { width: '100%' },
-  cell2: { flexGrow: 1, flexBasis: 300, maxWidth: '100%' },
-  empty: { ...panel, alignItems: 'center', gap: 8, paddingVertical: 32, paddingHorizontal: 24, borderRadius: 20 },
-  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  emptyTitle: { fontSize: 17, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
-  emptyText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.muted, textAlign: 'center', maxWidth: 380, marginBottom: 8 },
-  none: { fontSize: 14, fontFamily: font.regular, color: colors.muted, paddingVertical: 8 },
-  menu: { ...panel, borderRadius: 20, overflow: 'hidden' },
+  empty: { ...panel },
+  menu: { ...panel },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: ink(0.05) },
   rowIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.hover, alignItems: 'center', justifyContent: 'center' },
   rowText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  rowSub: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  rowBadge: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  rowBadgeText: { fontSize: 12, fontFamily: font.medium, color: colors.onPrimary },
 });

@@ -47,7 +47,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={v.text} />
       ) : (
-        <View style={styles.row}>
+        <View className="flex-row items-center gap-2">
           {icon}
           <Text numberOfLines={1} style={[styles.label, small && styles.smallLabel, { color: v.text }]}>
             {label}
@@ -68,7 +68,6 @@ const VARIANTS: Record<Variant, { bg: string; border: string; text: string; hove
 const styles = StyleSheet.create({
   base: { height: 52, borderRadius: radius.pill, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
   small: { height: 44, borderWidth: 1, paddingHorizontal: 18 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { fontSize: 16, fontFamily: font.medium },
   smallLabel: { fontSize: 13, fontFamily: font.medium },
 });

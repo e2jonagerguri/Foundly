@@ -94,13 +94,13 @@ export default function HelpScreen() {
   const two = wide || tablet;
 
   const left = (
-    <View style={styles.col}>
+    <View className="flex-1 gap-5 min-w-0">
       <MeetChecklist userId={profile.id} />
       <AskTeam userId={profile.id} />
     </View>
   );
   const right = (
-    <View style={[styles.col, wide && { maxWidth: 400 }]}>
+    <View className="flex-1 gap-5 min-w-0" style={wide && { maxWidth: 400 }}>
       <Emergency />
       <HowItWorks />
       <Faq />
@@ -112,14 +112,14 @@ export default function HelpScreen() {
       {wide && <UserTopNav />}
       <ScrollView contentContainerStyle={[styles.page, { paddingHorizontal: pad }, wide && styles.pageWide]} keyboardShouldPersistTaps="handled">
         <Ground style={styles.hero}>
-          <View style={styles.heroInner}>
+          <View className="flex-row items-start gap-4 p-6 flex-wrap">
             <BackButton />
             <View style={{ gap: 6, flex: 1, minWidth: 240 }}>
-              <Text style={styles.title} accessibilityRole="header">
+              <Text className="text-[28px] leading-[32px] font-strong tracking-[-0.8px] text-text" accessibilityRole="header">
                 {t('Siguria dhe ndihma')}
               </Text>
-              <Text style={styles.lead}>{t('Gjithçka që të duhet për ta kthyer një send pa rrezik, dhe ekipi kur të duhet.')}</Text>
-              <View style={styles.status}>
+              <Text className="text-[15px] leading-[22px] font-body text-text-soft max-w-[560px]">{t('Gjithçka që të duhet për ta kthyer një send pa rrezik, dhe ekipi kur të duhet.')}</Text>
+              <View className="flex-row flex-wrap gap-2 mt-1.5">
                 <StatusPill
                   icon={BadgeCheck}
                   good={!profile.is_blocked}
@@ -133,7 +133,7 @@ export default function HelpScreen() {
         </Ground>
 
         {two ? (
-          <View style={styles.cols}>
+          <View className="flex-row items-start gap-5">
             {left}
             {right}
           </View>
@@ -158,7 +158,7 @@ function StatusPill({ icon: Icon, label, good, onPress }: { icon: LucideIcon; la
       <Text style={[styles.pillText, good && { color: colors.found }]}>{label}</Text>
     </>
   );
-  if (!onPress) return <View style={styles.pill}>{body}</View>;
+  if (!onPress) return <View className="flex-row items-center gap-1.5 px-3 min-h-[34px] rounded-[99px] bg-glass-card border border-ink-6">{body}</View>;
   return (
     <Pressable role="link" onPress={onPress} style={(s: Hover) => [styles.pill, s.hovered && { borderColor: ink(0.2) }]}>
       {body}
@@ -168,20 +168,20 @@ function StatusPill({ icon: Icon, label, good, onPress }: { icon: LucideIcon; la
 
 function Card({ icon: Icon, title, sub, right, children, tone }: { icon: LucideIcon; title: string; sub?: string; right?: ReactNode; children: ReactNode; tone?: 'lost' }) {
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHead}>
+    <View className="rounded-[20px] overflow-hidden" style={styles.card}>
+      <View className="flex-row items-center gap-3 px-5 pt-[18px]">
         <View style={[styles.cardIcon, tone === 'lost' && { backgroundColor: colors.lostBg }]}>
           <Icon size={18} color={tone === 'lost' ? colors.lost : colors.primary} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.cardTitle} accessibilityRole="header">
+          <Text className="text-[17px] font-strong tracking-[-0.3px] text-text" accessibilityRole="header">
             {title}
           </Text>
-          {!!sub && <Text style={styles.muted}>{sub}</Text>}
+          {!!sub && <Text className="text-[13px] leading-[18px] font-body text-muted">{sub}</Text>}
         </View>
         {right}
       </View>
-      <View style={styles.cardBody}>{children}</View>
+      <View className="p-5 gap-3.5">{children}</View>
     </View>
   );
 }
@@ -214,11 +214,11 @@ function MeetChecklist({ userId }: { userId: string }) {
           </Pressable>
         ) : undefined
       }>
-      <View style={styles.progressRow}>
-        <View style={styles.progressTrack}>
+      <View className="flex-row items-center gap-2.5">
+        <View className="flex-1 h-1.5 rounded-[3px] bg-track overflow-hidden">
           <View style={[styles.progressFill, { width: `${(done.length / CHECKS.length) * 100}%` }, all && { backgroundColor: colors.found }]} />
         </View>
-        <Text style={styles.progressText}>
+        <Text className="text-[13px] font-strong text-muted min-w-7 text-right">
           {done.length}/{CHECKS.length}
         </Text>
       </View>
@@ -239,9 +239,9 @@ function MeetChecklist({ userId }: { userId: string }) {
         })}
       </View>
       {all && (
-        <View style={styles.ready} role="status">
+        <View className="flex-row items-center gap-2.5 p-3 rounded-[12px] bg-found-bg" role="status">
           <ShieldCheck size={18} color={colors.found} />
-          <Text style={styles.readyText}>{t('Gati për takim. Nëse diçka nuk të duket në rregull, ndalo dhe na shkruaj.')}</Text>
+          <Text className="flex-1 text-[14px] leading-[20px] font-strong text-found">{t('Gati për takim. Nëse diçka nuk të duket në rregull, ndalo dhe na shkruaj.')}</Text>
         </View>
       )}
     </Card>
@@ -273,7 +273,7 @@ function AskTeam({ userId }: { userId: string }) {
 
   return (
     <Card icon={LifeBuoy} title={t('Kërko ndihmë nga ekipi')} sub={t('Na shkruaj për një problem; përgjigja vjen këtu.')}>
-      <View style={styles.topics} role="radiogroup" aria-label={t('Tema')}>
+      <View className="flex-row flex-wrap gap-2" role="radiogroup" aria-label={t('Tema')}>
         {TOPICS.map((x) => (
           <Chip key={x.key} label={t(x.label)} selected={topic === x.key} onPress={() => setTopic(x.key)} />
         ))}
@@ -291,16 +291,16 @@ function AskTeam({ userId }: { userId: string }) {
           aria-label={t('Mesazhi për ekipin')}
           style={[styles.textarea, focus && styles.textareaFocus]}
         />
-        <Text style={styles.counter}>{message.length}/2000</Text>
+        <Text className="absolute right-3 bottom-2 text-[12px] font-body text-muted">{message.length}/2000</Text>
       </View>
-      <View style={styles.rowEnd}>
+      <View className="flex-row justify-end">
         <Button label={t('Dërgo te ekipi')} icon={<Send size={16} color={colors.onPrimary} />} loading={busy} disabled={message.trim().length < 5} onPress={send} />
       </View>
 
-      {error && <Text style={styles.err}>{error}</Text>}
+      {error && <Text className="text-[13px] font-body text-lost">{error}</Text>}
       {!!data?.length && (
         <View style={{ gap: 10 }}>
-          <Text style={styles.label}>{t('Kërkesat e mia')}</Text>
+          <Text className="text-[14px] font-strong text-text">{t('Kërkesat e mia')}</Text>
           {data.map((r) => (
             <RequestRow key={r.id} r={r} />
           ))}
@@ -320,20 +320,20 @@ function RequestRow({ r }: { r: SupportRequest }) {
         ? { label: t('U përgjigj'), bg: colors.foundBg, fg: colors.found }
         : { label: t('Mbyllur'), bg: colors.sunken, fg: colors.muted };
   return (
-    <View style={styles.req}>
-      <View style={styles.reqHead}>
-        <Text style={styles.reqTopic}>{t(topic)}</Text>
-        <Text style={[styles.reqStatus, { backgroundColor: st.bg, color: st.fg }]}>{st.label}</Text>
-        <Text style={[styles.muted, { marginLeft: 'auto' }]}>{timeAgo(r.created_at)}</Text>
+    <View className="gap-2 p-3.5 rounded-[14px] bg-surface-hover border border-ink-6">
+      <View className="flex-row items-center gap-2 flex-wrap">
+        <Text className="text-[14px] font-strong text-text">{t(topic)}</Text>
+        <Text className="text-[12px] font-strong px-[9px] py-0.5 rounded-[99px] overflow-hidden" style={{ backgroundColor: st.bg, color: st.fg }}>{st.label}</Text>
+        <Text className="text-[13px] leading-[18px] font-body text-muted" style={{ marginLeft: 'auto' }}>{timeAgo(r.created_at)}</Text>
       </View>
-      <Text style={styles.reqText}>{r.message}</Text>
+      <Text className="text-[14px] leading-[20px] font-body text-text">{r.message}</Text>
       {!!r.admin_reply && (
-        <View style={styles.reply}>
-          <Text style={styles.replyWho}>
+        <View className="gap-1 p-3 rounded-[12px] bg-primary-light border-l-[3px] border-l-primary">
+          <Text className="text-[12px] font-strong text-primary">
             {t('Ekipi i Foundly')}
             {r.answered_at ? ` · ${timeAgo(r.answered_at)}` : ''}
           </Text>
-          <Text style={styles.reqText}>{r.admin_reply}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text">{r.admin_reply}</Text>
         </View>
       )}
     </View>
@@ -349,7 +349,7 @@ function Emergency() {
   ];
   return (
     <Card icon={Siren} title={t('Numrat e emergjencës')} sub={t('Nëse je në rrezik, telefono menjëherë.')} tone="lost">
-      <View style={styles.nums}>
+      <View className="flex-row gap-2">
         {nums.map((x) => {
           const Icon = x.icon;
           return (
@@ -360,13 +360,13 @@ function Emergency() {
               onPress={() => Linking.openURL(`tel:${x.n}`)}
               style={(s: Hover) => [styles.num, s.hovered && { borderColor: ink(0.2), transform: [{ translateY: -1 }] }]}>
               <Icon size={18} color={colors.lost} />
-              <Text style={styles.numN}>{x.n}</Text>
-              <Text style={styles.muted}>{x.label}</Text>
+              <Text className="text-[22px] font-strong tracking-[-0.5px] text-text">{x.n}</Text>
+              <Text className="text-[13px] leading-[18px] font-body text-muted">{x.label}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text style={styles.muted}>{t('Një dokument të gjetur mund ta dorëzosh në stacionin më të afërt të Policisë.')}</Text>
+      <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Një dokument të gjetur mund ta dorëzosh në stacionin më të afërt të Policisë.')}</Text>
     </Card>
   );
 }
@@ -386,14 +386,14 @@ function HowItWorks() {
         {steps.map((s, i) => {
           const Icon = s.icon;
           return (
-            <View key={s.text} style={styles.step}>
-              <View style={styles.stepRail}>
-                <View style={styles.stepDot}>
+            <View key={s.text} className="flex-row gap-3">
+              <View className="items-center w-8">
+                <View className="w-8 h-8 rounded-[16px] bg-primary-light items-center justify-center">
                   <Icon size={15} color={colors.primary} />
                 </View>
-                {i < steps.length - 1 && <View style={styles.stepLine} />}
+                {i < steps.length - 1 && <View className="flex-1 w-0.5 min-h-3.5 bg-primary-tint my-0.5" />}
               </View>
-              <Text style={styles.stepText}>{t(s.text)}</Text>
+              <Text className="flex-1 text-[14px] leading-[20px] font-body text-text pt-1.5 pb-3.5">{t(s.text)}</Text>
             </View>
           );
         })}
@@ -411,12 +411,12 @@ function Faq() {
         {FAQ.map((f, i) => {
           const on = open === i;
           return (
-            <View key={f.q} style={styles.faq}>
+            <View key={f.q} className="border-t border-t-ink-6">
               <Pressable aria-expanded={on} onPress={() => setOpen(on ? null : i)} style={(s: Hover) => [styles.faqQ, s.hovered && { backgroundColor: colors.surfaceHover }]}>
-                <Text style={styles.faqQText}>{t(f.q)}</Text>
+                <Text className="flex-1 text-[14px] leading-[20px] font-strong text-text">{t(f.q)}</Text>
                 <ChevronDown size={18} color={colors.muted} style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }} />
               </Pressable>
-              {on && <Text style={styles.faqA}>{t(f.a)}</Text>}
+              {on && <Text className="text-[14px] leading-[21px] font-body text-text-soft px-5 pb-4">{t(f.a)}</Text>}
             </View>
           );
         })}
@@ -430,36 +430,17 @@ const styles = StyleSheet.create({
   page: { paddingTop: 16, paddingBottom: 48, gap: 20 },
   pageWide: { paddingTop: 32, paddingBottom: 72, gap: 24 },
   hero: { borderRadius: 24 },
-  heroInner: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, padding: 24, flexWrap: 'wrap' },
-  title: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
-  lead: { fontSize: 15, lineHeight: 22, fontFamily: font.regular, color: colors.textSoft, maxWidth: 560 },
-  status: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 34, borderRadius: 99, backgroundColor: colors.glassCard, borderWidth: 1, borderColor: ink(0.06) },
   pillText: { fontSize: 13, fontFamily: font.medium, color: colors.text },
-  cols: { flexDirection: 'row', alignItems: 'flex-start', gap: 20 },
-  col: { flex: 1, gap: 20, minWidth: 0 },
-  card: { ...panel, borderRadius: 20, overflow: 'hidden' },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 18 },
+  card: { ...panel },
   cardIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  cardBody: { padding: 20, gap: 14 },
-  muted: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  err: { fontSize: 13, fontFamily: font.regular, color: colors.lost },
-  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
   reset: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  progressTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.track, overflow: 'hidden' },
   progressFill: { height: 6, borderRadius: 3, backgroundColor: colors.primary },
-  progressText: { fontSize: 13, fontFamily: font.medium, color: colors.muted, minWidth: 28, textAlign: 'right' },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: ink(0.07) },
   checkOn: { backgroundColor: colors.primaryLight, borderColor: 'transparent' },
   box: { width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: ink(0.3), alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  ready: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.foundBg },
-  readyText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.found },
-  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   textarea: {
     minHeight: 110,
     padding: 14,
@@ -475,24 +456,6 @@ const styles = StyleSheet.create({
     outlineStyle: 'none',
   } as object,
   textareaFocus: { borderColor: colors.primary },
-  counter: { position: 'absolute', right: 12, bottom: 8, fontSize: 12, fontFamily: font.regular, color: colors.muted },
-  req: { gap: 8, padding: 14, borderRadius: 14, backgroundColor: colors.surfaceHover, borderWidth: 1, borderColor: ink(0.06) },
-  reqHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  reqTopic: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  reqStatus: { fontSize: 12, fontFamily: font.medium, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 99, overflow: 'hidden' },
-  reqText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  reply: { gap: 4, padding: 12, borderRadius: 12, backgroundColor: colors.primaryLight, borderLeftWidth: 3, borderLeftColor: colors.primary },
-  replyWho: { fontSize: 12, fontFamily: font.medium, color: colors.primary },
-  nums: { flexDirection: 'row', gap: 8 },
   num: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: ink(0.08), backgroundColor: colors.card },
-  numN: { fontSize: 22, fontFamily: font.medium, letterSpacing: -0.5, color: colors.text },
-  step: { flexDirection: 'row', gap: 12 },
-  stepRail: { alignItems: 'center', width: 32 },
-  stepDot: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  stepLine: { flex: 1, width: 2, minHeight: 14, backgroundColor: colors.primaryTint, marginVertical: 2 },
-  stepText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text, paddingTop: 6, paddingBottom: 14 },
-  faq: { borderTopWidth: 1, borderTopColor: ink(0.06) },
   faqQ: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 20, paddingVertical: 12 },
-  faqQText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
-  faqA: { fontSize: 14, lineHeight: 21, fontFamily: font.regular, color: colors.textSoft, paddingHorizontal: 20, paddingBottom: 16 },
 });

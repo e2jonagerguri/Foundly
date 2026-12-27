@@ -6,7 +6,7 @@ import MapView, { Marker, type MapPressEvent } from 'react-native-maps';
 
 import type { LatLng } from '@/lib/geo';
 import { t } from '@/lib/i18n';
-import { colors, font, ink } from '@/theme';
+import { colors } from '@/theme';
 
 // Android's map needs a Google Maps key in the build (app.config.js reads GOOGLE_MAPS_API_KEY).
 // Without one the map would crash, so the app shows a simple card that opens the phone's map app instead.
@@ -31,9 +31,9 @@ export function MapPicker(props: MapPickerProps) {
 function NoMap({ center, marker, height = 240 }: MapPickerProps) {
   const p = marker ?? center;
   return (
-    <Pressable role="link" onPress={() => Linking.openURL(`geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}`)} style={[styles.box, styles.noMap, { height: Math.min(height, 140) }]}>
+    <Pressable role="link" onPress={() => Linking.openURL(`geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}`)} className="rounded-[16px] overflow-hidden border border-ink-12 items-center justify-center gap-2 p-4 bg-card" style={{ height: Math.min(height, 140) }}>
       <MapPin size={22} color={colors.primary} />
-      <Text style={styles.noMapText}>{marker ? t('Hape vendin në aplikacionin e hartës') : t('Harta nuk është e disponueshme këtu. Shkruaj vendin ose përdor vendndodhjen tënde.')}</Text>
+      <Text className="text-[14px] leading-[20px] font-strong text-text text-center">{marker ? t('Hape vendin në aplikacionin e hartës') : t('Harta nuk është e disponueshme këtu. Shkruaj vendin ose përdor vendndodhjen tënde.')}</Text>
     </Pressable>
   );
 }
@@ -48,7 +48,7 @@ function NativeMap({ center, marker, onPick, height = 240 }: MapPickerProps) {
 
   const d = zoomToDelta(center.zoom);
   return (
-    <View style={[styles.box, { height }]}>
+    <View className="rounded-[16px] overflow-hidden border border-ink-12" style={{ height }}>
       <MapView
         ref={map}
         style={StyleSheet.absoluteFill}
@@ -62,8 +62,3 @@ function NativeMap({ center, marker, onPick, height = 240 }: MapPickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: ink(0.12) },
-  noMap: { alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, backgroundColor: colors.card },
-  noMapText: { fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
-});

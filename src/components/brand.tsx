@@ -79,7 +79,7 @@ export function Ground({ style, children, tone = 'teal' }: { style?: ViewStyle; 
     return <View style={[styles.ground, { backgroundImage } as ViewStyle, style]}>{children}</View>;
   }
   return (
-    <View style={[styles.ground, style]}>
+    <View className="overflow-hidden" style={style}>
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
         <Defs>
           <LinearGradient id={`base-${tone}`} x1="0" y1="0" x2="0" y2="1">

@@ -137,25 +137,25 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   if (convo.loading || msgs.loading || !claim.ready) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!c) {
     return (
-      <View style={styles.missing}>
-        <Text style={styles.missingTitle}>{t('Biseda nuk u gjet')}</Text>
-        <Text style={styles.body}>{t('Mund të jetë fshirë bashkë me postimin.')}</Text>
+      <View className="flex-1 items-center justify-center gap-1.5 p-6">
+        <Text className="text-[19px] font-strong text-text">{t('Biseda nuk u gjet')}</Text>
+        <Text className="text-[16px] leading-[22px] font-body text-text">{t('Mund të jetë fshirë bashkë me postimin.')}</Text>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={styles.wrap} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={8}>
-      <View style={styles.head}>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={8}>
+      <View className="flex-row items-center gap-3 py-3 px-4 border-b border-b-ink-8 bg-glass-card">
         {showBack && <BackButton />}
         <Avatar name={c.other_name} size={40} />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text className="text-[17px] font-strong tracking-[-0.3px] text-text" numberOfLines={1}>
             {c.other_name}
           </Text>
-          <Pressable role="link" onPress={() => router.push(`/item/${c.item_id}`)} style={styles.itemLink}>
+          <Pressable role="link" onPress={() => router.push(`/item/${c.item_id}`)} className="flex-row items-center gap-1.5 self-start max-w-full">
             {c.item_kind && <KindTag kind={c.item_kind} />}
-            <Text style={styles.itemTitle} numberOfLines={1}>
+            <Text className="shrink text-[14px] font-body text-text underline" style={styles.itemTitle} numberOfLines={1}>
               {c.item_title}
             </Text>
           </Pressable>
@@ -169,9 +169,9 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
         contentContainerStyle={styles.list}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
         keyboardShouldPersistTaps="handled">
-        <View style={styles.safety}>
+        <View className="flex-row items-center gap-2.5 p-3 rounded-[14px] bg-primary-light mb-1.5">
           <ShieldCheck size={18} color={colors.primary} />
-          <Text style={styles.safetyText}>
+          <Text className="flex-1 text-[14px] leading-[20px] font-body text-text">
             {c.i_am_owner && c.item_kind === 'found'
               ? t('Mos kërko shpërblim. Jepe sendin vetëm pasi ta konfirmosh pronarin, në një vend publik.')
               : c.i_am_owner
@@ -179,7 +179,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                 : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>
-        {all.length === 0 && !claim.locked && <Text style={styles.empty}>Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
+        {all.length === 0 && !claim.locked && <Text className="text-center text-[15px] font-body text-text mt-6">Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
         {all.map((m, i) => {
           const mine = m.sender_id === me;
           const prev = all[i - 1];
@@ -187,11 +187,11 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           const grouped = !newDay && prev?.sender_id === m.sender_id;
           return (
             <View key={m.id}>
-              {newDay && <Text style={styles.day}>{dayLabel(m.created_at)}</Text>}
+              {newDay && <Text className="self-center text-[13px] font-strong text-muted my-1.5">{dayLabel(m.created_at)}</Text>}
               <View style={[styles.row, mine && styles.rowMine, grouped && { marginTop: -6 }]}>
                 <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
                   <Text style={[styles.body, mine && styles.bodyMine, onlyEmoji(m.body) && styles.bigEmoji]}>{cleanText(m.body)}</Text>
-                  <View style={styles.meta}>
+                  <View className="flex-row items-center justify-end gap-1">
                     <Text style={[styles.time, mine && styles.timeMine]}>{clock(m.created_at)}</Text>
                     {/* both sides: mine show where they are for the other person; theirs were received and read by me here */}
                     <Ticks state={mine ? tickState(m.created_at, c) : 'read'} size={mine ? 16 : 15} />
@@ -202,18 +202,18 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           );
         })}
         {otherTyping && (
-          <View style={styles.row} aria-live="polite">
+          <View className="flex-row justify-start" aria-live="polite">
             <View style={[styles.bubble, styles.bubbleTheirs, styles.typingBubble]}>
               <TypingDots />
-              <Text style={styles.typingText}>{c.other_name.split(' ')[0]} po shkruan…</Text>
+              <Text className="text-[14px] font-body text-muted">{c.other_name.split(' ')[0]} po shkruan…</Text>
             </View>
           </View>
         )}
         {claim.locked && <ClaimSteps c={c} me={me} s={claim} />}
         {!claim.locked && !all.some((m) => m.sender_id === me) && (
-          <View style={styles.starters}>
-            <Text style={styles.startersLabel}>{t('Fillo me një pyetje')}</Text>
-            <View style={styles.startersRow}>
+          <View className="gap-2 mt-2">
+            <Text className="text-[13px] font-strong text-muted">{t('Fillo me një pyetje')}</Text>
+            <View className="flex-row flex-wrap gap-2">
               {starterQuestions(c.i_am_owner, c.item_kind).map((q) => (
                 <Pressable
                   key={q}
@@ -223,7 +223,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                     input.current?.focus();
                   }}
                   style={(st: Hover) => [styles.starter, st.hovered && styles.starterHover, st.pressed && { transform: [{ scale: 0.97 }] }]}>
-                  <Text style={styles.starterText}>{q}</Text>
+                  <Text className="text-[14px] font-strong text-primary">{q}</Text>
                 </Pressable>
               ))}
             </View>
@@ -232,11 +232,11 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
       </ScrollView>
 
       {claim.locked ? (
-        <View style={styles.composer}>
+        <View className="p-3 pb-4 gap-1.5 border-t border-t-ink-8 bg-glass-card">
           <LockedComposer c={c} s={claim} />
         </View>
       ) : (
-      <View style={styles.composer}>
+      <View className="p-3 pb-4 gap-1.5 border-t border-t-ink-8 bg-glass-card">
         {emojis && (
           <EmojiPanel
             onPick={(e) => {
@@ -249,9 +249,9 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             }}
           />
         )}
-        {hasRudeWords(text) && <Text style={styles.rude}>{t('Disa fjalë do të fshihen me yje. Le ta mbajmë bisedën me respekt 🙏')}</Text>}
-        {error && <Text style={styles.error}>{error}</Text>}
-        <View style={styles.inputRow}>
+        {hasRudeWords(text) && <Text className="text-[13px] font-strong text-lost">{t('Disa fjalë do të fshihen me yje. Le ta mbajmë bisedën me respekt 🙏')}</Text>}
+        {error && <Text className="text-lost font-body text-[14px]">{error}</Text>}
+        <View className="flex-row items-end gap-2.5">
           <Pressable
             role="button"
             aria-label={emojis ? t('Mbyll emoji-t') : t('Shto emoji')}
@@ -260,7 +260,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             style={(s: Hover) => [styles.emojiBtn, (emojis || s.hovered) && { backgroundColor: colors.primaryLight }]}>
             <Smile size={22} color={emojis ? colors.primary : colors.muted} />
           </Pressable>
-          <Text nativeID={`chat-label-${conversationId}`} style={styles.srOnly}>
+          <Text nativeID={`chat-label-${conversationId}`} className="absolute w-px h-px overflow-hidden opacity-[0]">
             {t('Mesazhi për {name}', { name: c.other_name })}
           </Text>
           <TextInput
@@ -323,16 +323,8 @@ function mergeById(a: Message[], b: Message[]): Message[] {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: ink(0.08), backgroundColor: colors.glassCard },
-  name: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  itemLink: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
-  itemTitle: { flexShrink: 1, fontSize: 14, fontFamily: font.regular, color: colors.text, textDecorationLine: 'underline', textDecorationColor: ink(0.25) },
+  itemTitle: { textDecorationColor: ink(0.25) },
   list: { padding: 16, gap: 10, flexGrow: 1 },
-  safety: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.primaryLight, marginBottom: 6 },
-  safetyText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  empty: { textAlign: 'center', fontSize: 15, fontFamily: font.regular, color: colors.text, marginTop: 24 },
-  day: { alignSelf: 'center', fontSize: 13, fontFamily: font.medium, color: colors.muted, marginVertical: 6 },
   row: { flexDirection: 'row', justifyContent: 'flex-start' },
   rowMine: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '82%', paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7, borderRadius: 18, gap: 2 },
@@ -341,15 +333,10 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
   bodyMine: { color: colors.text },
   bigEmoji: { fontSize: 36, lineHeight: 44 },
-  meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   typingBubble: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
-  typingText: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
   emojiBtn: { width: 44, height: 48, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  rude: { fontSize: 13, fontFamily: font.medium, color: colors.lost },
   time: { alignSelf: 'flex-end', fontSize: 12, fontFamily: font.regular, color: colors.muted },
   timeMine: { color: colors.textSoft },
-  composer: { padding: 12, paddingBottom: 16, gap: 6, borderTopWidth: 1, borderTopColor: ink(0.08), backgroundColor: colors.glassCard },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   input: {
     flex: 1,
     minHeight: 48,
@@ -369,14 +356,6 @@ const styles = StyleSheet.create({
   inputFocus: { borderColor: colors.primary, boxShadow: `0 0 0 3px ${tint(0.18)}` } as object,
   send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   sendOff: { backgroundColor: colors.disabled },
-  starters: { gap: 8, marginTop: 8 },
-  startersLabel: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
-  startersRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   starter: { minHeight: 44, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: tint(0.35), backgroundColor: colors.primaryLight },
   starterHover: { borderColor: colors.primary },
-  starterText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 14 },
-  srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
-  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, padding: 24 },
-  missingTitle: { fontSize: 19, fontFamily: font.medium, color: colors.text },
 });

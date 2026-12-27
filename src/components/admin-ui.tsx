@@ -17,12 +17,12 @@ export function AdminPage({ title, subtitle, right, children }: { title: string;
   const { wide, pad } = useLayout();
   return (
     <ScrollView contentContainerStyle={[styles.page, { paddingHorizontal: pad }, !wide && { paddingTop: 16, gap: 16 }]}>
-      <View style={styles.head}>
+      <View className="flex-row flex-wrap items-end gap-3">
         <View style={{ flex: 1, gap: 4, minWidth: 220 }}>
           <Text style={type.title} accessibilityRole="header">
             {title}
           </Text>
-          {subtitle && <Text style={styles.lead}>{subtitle}</Text>}
+          {subtitle && <Text className="text-[15px] font-body text-text">{subtitle}</Text>}
         </View>
         {right}
       </View>
@@ -34,9 +34,9 @@ export function AdminPage({ title, subtitle, right, children }: { title: string;
 /** White panel with a header. `grow` is only for panels placed side by side in a row. */
 export function Panel({ title, right, children, grow }: { title: string; right?: ReactNode; children: ReactNode; grow?: number }) {
   return (
-    <View style={[styles.panel, grow ? { flexGrow: grow, flexShrink: 1, flexBasis: 320, minWidth: 0 } : null]}>
-      <View style={styles.panelHead}>
-        <Text style={styles.panelTitle}>{title}</Text>
+    <View className="overflow-hidden" style={[styles.panel, grow ? { flexGrow: grow, flexShrink: 1, flexBasis: 320, minWidth: 0 } : null]}>
+      <View className="flex-row items-center justify-between px-5 py-4">
+        <Text className="text-[17px] font-strong tracking-[-0.3px] text-text">{title}</Text>
         {right}
       </View>
       {children}
@@ -47,9 +47,9 @@ export function Panel({ title, right, children, grow }: { title: string; right?:
 /** Column labels above table rows (sentence case, muted). */
 export function Cols({ labels }: { labels: { text: string; width?: number; flex?: number }[] }) {
   return (
-    <View style={styles.cols}>
+    <View className="flex-row gap-3 px-5 py-2.5 bg-surface-hover border-t border-t-ink-6">
       {labels.map((l) => (
-        <Text key={l.text} style={[styles.colText, l.width ? { width: l.width } : { flex: l.flex ?? 1 }]}>
+        <Text key={l.text} className="text-[13px] font-strong text-muted" style={l.width ? { width: l.width } : { flex: l.flex ?? 1 }}>
           {l.text}
         </Text>
       ))}
@@ -58,7 +58,7 @@ export function Cols({ labels }: { labels: { text: string; width?: number; flex?
 }
 
 export function Row({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
-  if (!onPress) return <View style={styles.row}>{children}</View>;
+  if (!onPress) return <View className="flex-row items-center flex-wrap gap-3 px-5 py-[13px] border-t border-t-ink-6">{children}</View>;
   return (
     <Pressable onPress={onPress} style={(s: Hover) => [styles.row, s.hovered && styles.rowHover]}>
       {children}
@@ -68,8 +68,8 @@ export function Row({ children, onPress }: { children: ReactNode; onPress?: () =
 
 export function EmptyRow({ text }: { text: string }) {
   return (
-    <View style={styles.row}>
-      <Text style={styles.subtitle}>{text}</Text>
+    <View className="flex-row items-center flex-wrap gap-3 px-5 py-[13px] border-t border-t-ink-6">
+      <Text className="text-[14px] font-body text-muted">{text}</Text>
     </View>
   );
 }
@@ -79,20 +79,20 @@ export function EmptyState({ icon, title, text, action, inline }: { icon: ReactN
   if (inline) {
     // quiet one-line version for small dashboard panels
     return (
-      <View style={styles.emptyInline}>
-        <View style={styles.emptyInlineIcon}>{icon}</View>
+      <View className="flex-row items-center gap-3 px-5 py-4 border-t border-t-ink-6">
+        <View className="w-8 h-8 rounded-[16px] bg-bg items-center justify-center">{icon}</View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.emptyInlineTitle}>{title}</Text>
-          {!!text && <Text style={styles.emptyInlineText}>{text}</Text>}
+          <Text className="text-[14px] font-strong text-text">{title}</Text>
+          {!!text && <Text className="text-[13px] leading-[18px] font-body text-muted">{text}</Text>}
         </View>
       </View>
     );
   }
   return (
-    <View style={styles.empty}>
-      <View style={styles.emptyIcon}>{icon}</View>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      {!!text && <Text style={styles.emptyText}>{text}</Text>}
+    <View className="items-center gap-1.5 px-6 pt-7 pb-8 border-t border-t-ink-6">
+      <View className="w-12 h-12 rounded-[24px] bg-primary-light items-center justify-center mb-1.5">{icon}</View>
+      <Text className="text-[15px] font-strong text-text text-center">{title}</Text>
+      {!!text && <Text className="text-[14px] leading-[20px] font-body text-muted text-center max-w-[360px]">{text}</Text>}
       {action}
     </View>
   );
@@ -103,11 +103,11 @@ export function ItemThumb({ kind, photos, category, size = 56 }: { kind: ItemKin
   const lost = kind === 'lost';
   const Icon = (category && CATEGORY_ICONS[category]) || Package;
   return (
-    <View style={[styles.thumb, { width: size, height: size, backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+    <View className="rounded-[12px] overflow-hidden items-center justify-center" style={{ width: size, height: size, backgroundColor: lost ? colors.lostBg : colors.foundBg }}>
       {photos?.[0] ? <PhotoThumb path={photos[0]} size={size} /> : <Icon size={Math.round(size * 0.38)} color={lost ? colors.lost : colors.found} />}
       {!!photos && photos.length > 1 && (
-        <View style={styles.more}>
-          <Text style={styles.moreText}>+{photos.length - 1}</Text>
+        <View className="absolute right-1 bottom-1 px-1.5 rounded-[99px] bg-ink-75">
+          <Text className="text-[11px] font-strong text-[#FFFFFF]">+{photos.length - 1}</Text>
         </View>
       )}
     </View>
@@ -143,7 +143,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: { value
 /** Search box with a clear button. */
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <View style={styles.search}>
+    <View className="flex-row items-center gap-2.5 min-h-12 px-4 rounded-[99px] bg-card border border-ink-12">
       <Search size={18} color={colors.muted} />
       <TextInput
         value={value}
@@ -154,7 +154,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         style={[styles.searchInput, { outlineStyle: 'none' } as object]}
       />
       {!!value && (
-        <Pressable onPress={() => onChange('')} aria-label={t('Pastro kërkimin')} hitSlop={10} style={styles.clear}>
+        <Pressable onPress={() => onChange('')} aria-label={t('Pastro kërkimin')} hitSlop={10} className="w-7 h-7 rounded-[14px] items-center justify-center">
           <X size={16} color={colors.muted} />
         </Pressable>
       )}
@@ -178,11 +178,11 @@ export function TrashButton({ onPress, label = t('Fshi postimin përgjithmonë')
 /** Number tile for the dashboard. */
 export function StatTile({ icon, tint, value, label }: { icon: ReactNode; tint: string; value?: number; label: string }) {
   return (
-    <View style={styles.stat}>
-      <View style={[styles.statIcon, { backgroundColor: tint }]}>{icon}</View>
+    <View className="grow basis-[200px] flex-row items-center gap-3.5 p-[18px]" style={styles.stat}>
+      <View className="w-11 h-11 rounded-[12px] items-center justify-center" style={{ backgroundColor: tint }}>{icon}</View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.statValue}>{value ?? '–'}</Text>
-        <Text style={styles.subtitle}>{label}</Text>
+        <Text className="text-[28px] leading-[32px] font-strong tracking-[-0.8px] text-text">{value ?? '–'}</Text>
+        <Text className="text-[14px] font-body text-muted">{label}</Text>
       </View>
     </View>
   );
@@ -190,29 +190,10 @@ export function StatTile({ icon, tint, value, label }: { icon: ReactNode; tint: 
 
 const styles = StyleSheet.create({
   page: { paddingTop: 40, paddingBottom: 64, gap: 24 },
-  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 },
-  lead: { fontSize: 15, fontFamily: font.regular, color: colors.text },
-  subtitle: { fontSize: 14, fontFamily: font.regular, color: colors.muted },
-  panel: { ...panel, overflow: 'hidden' },
-  panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },
-  panelTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  cols: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.surfaceHover, borderTopWidth: 1, borderTopColor: ink(0.06) },
-  colText: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
+  panel: { ...panel },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, paddingHorizontal: 20, paddingVertical: 13, borderTopWidth: 1, borderTopColor: ink(0.06) },
   rowHover: { backgroundColor: colors.surfaceHover },
-  stat: { ...panel, flexGrow: 1, flexBasis: 200, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
-  statIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  empty: { alignItems: 'center', gap: 6, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 32, borderTopWidth: 1, borderTopColor: ink(0.06) },
-  emptyInline: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: ink(0.06) },
-  emptyInlineIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
-  emptyInlineTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  emptyInlineText: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  emptyIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  emptyTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
-  emptyText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.muted, textAlign: 'center', maxWidth: 360 },
-  thumb: { borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  more: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 6, borderRadius: 99, backgroundColor: ink(0.75) },
-  moreText: { fontSize: 11, fontFamily: font.medium, color: '#FFFFFF' },
+  stat: { ...panel },
   tabs: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 99, backgroundColor: colors.track },
   tab: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 16, borderRadius: 99 },
   tabOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.10), 0 4px 12px rgba(43,47,54,0.06)' } as object,
@@ -223,10 +204,7 @@ const styles = StyleSheet.create({
   countOn: { backgroundColor: colors.primaryLight },
   countText: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
   countTextOn: { color: colors.primary },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 16, borderRadius: 99, backgroundColor: colors.card, borderWidth: 1, borderColor: ink(0.12) },
   searchInput: { flex: 1, minWidth: 0, fontSize: 15, fontFamily: font.regular, color: colors.text, paddingVertical: 12 },
-  clear: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   trash: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: ink(0.12), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   trashHover: { backgroundColor: colors.lostBg, borderColor: colors.lostBg },
-  statValue: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
 });

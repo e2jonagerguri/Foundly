@@ -3,6 +3,7 @@ import { Check, CircleCheck, Clock, KeyRound, LifeBuoy, Lock, PartyPopper, Rotat
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
+import { cn } from '@/lib/cn';
 import { Button } from '@/components/button';
 import { useQuery } from '@/hooks/use-query';
 import { MAX_CLAIM_TRIES, chatClaims, chatLocked, decideClaim, getItem, markReturned, rejectClaim, submitClaim, watchClaims, withdrawClaim } from '@/lib/api';
@@ -71,9 +72,9 @@ export function ClaimBar({ c, s }: { c: ConversationSummary; s: ClaimState }) {
   const other = c.other_name.split(' ')[0];
   if (s.item.status === 'returned') {
     return (
-      <View style={[styles.bar, { backgroundColor: colors.foundBg }]} role="status">
+      <View className="flex-row items-center gap-2.5 mx-3 mt-2.5 px-3.5 py-[9px] rounded-[12px] flex-wrap" style={{ backgroundColor: colors.foundBg }} role="status">
         <PartyPopper size={17} color={colors.found} />
-        <Text style={styles.barText}>{t('Sendi u kthye te pronari')}</Text>
+        <Text className="flex-1 min-w-[180px] text-[13.5px] leading-[19px] font-strong text-text">{t('Sendi u kthye te pronari')}</Text>
       </View>
     );
   }
@@ -87,9 +88,9 @@ export function ClaimBar({ c, s }: { c: ConversationSummary; s: ClaimState }) {
       ? t('{name} konfirmoi që ky është sendi që humbi. Takohuni në një vend publik dhe mos kërko shpërblim.', { name: other })
       : t('{name} konfirmoi që sendi është i yti. Takohuni në një vend publik, mos paguaj asgjë.', { name: other });
   return (
-    <View style={[styles.bar, { backgroundColor: colors.foundBg }]} role="status">
+    <View className="flex-row items-center gap-2.5 mx-3 mt-2.5 px-3.5 py-[9px] rounded-[12px] flex-wrap" style={{ backgroundColor: colors.foundBg }} role="status">
       <CircleCheck size={17} color={colors.found} />
-      <Text style={styles.barText}>{text}</Text>
+      <Text className="flex-1 min-w-[180px] text-[13.5px] leading-[19px] font-strong text-text">{text}</Text>
       {c.i_am_owner && (
         <Button
           small
@@ -124,9 +125,9 @@ export function LockedComposer({ c, s }: { c: ConversationSummary; s: ClaimState
         ? t('Biseda hapet pasi t’i konfirmosh përgjigjet e {name}.', { name: other })
         : t('Biseda hapet pasi {name} t’i konfirmojë përgjigjet e tua.', { name: other });
   return (
-    <View style={styles.locked} role="status">
+    <View className="flex-row items-center justify-center gap-2 py-3.5 px-4" role="status">
       <Lock size={16} color={colors.muted} />
-      <Text style={styles.lockedText}>{text}</Text>
+      <Text className="text-[13.5px] leading-[19px] font-strong text-muted text-center shrink">{text}</Text>
     </View>
   );
 }
@@ -182,11 +183,11 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
           <Answers claim={latest} labels={labels} marked={rejecting ? wrong : undefined} onToggle={rejecting ? toggle : undefined} />
           {!rejecting ? (
             <>
-              <Text style={styles.hint}>
+              <Text className="flex-1 min-w-[180px] text-[13px] leading-[18px] font-body text-muted">
                 {lostPost ? t('Krahasoji me sendin tënd dhe me vendin e kohën ku e humbe.') : t('Krahasoji me sendin dhe me vendin e kohën ku e gjete.')}{' '}
                 {t('Nëse përputhen, biseda hapet dhe caktoni takimin.')}
               </Text>
-              <View style={styles.actions}>
+              <View className="flex-row justify-end gap-2 flex-wrap">
                 <Button small variant="secondary" icon={<X size={15} color={colors.text} />} label={t('Nuk përputhen')} disabled={busy} onPress={() => setRejecting(true)} />
                 <Button
                   small
@@ -206,9 +207,9 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
               </View>
             </>
           ) : (
-            <View style={styles.reject}>
-              <Text style={styles.rejectTitle}>{t('Shëno lart cilat nuk përputhen')}</Text>
-              <Text style={styles.hint}>{t('{name} e sheh këtë dhe mund t’i ndreqë. I kanë mbetur {n} prova.', { name: other, n: triesLeft })}</Text>
+            <View className="gap-2.5">
+              <Text className="text-[14.5px] font-strong text-text">{t('Shëno lart cilat nuk përputhen')}</Text>
+              <Text className="flex-1 min-w-[180px] text-[13px] leading-[18px] font-body text-muted">{t('{name} e sheh këtë dhe mund t’i ndreqë. I kanë mbetur {n} prova.', { name: other, n: triesLeft })}</Text>
               <TextInput
                 value={note}
                 onChangeText={setNote}
@@ -216,10 +217,10 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
                 placeholder={t('Shënim për {name} (opsionale), p.sh. “Ngjyra nuk është ajo”', { name: other })}
                 placeholderTextColor={colors.muted}
                 aria-label={t('Shënim për {name}', { name: other })}
-                style={styles.input}
+                className="min-h-11 px-3 py-2.5 rounded-[12px] border border-ink-14 bg-bg text-[15px] leading-[21px] font-body text-text" style={styles.input}
               />
-              <Text style={styles.small}>{t('Mos e shkruaj përgjigjen e saktë.')}</Text>
-              <View style={styles.actions}>
+              <Text className="-mt-1 text-[12.5px] font-body text-muted">{t('Mos e shkruaj përgjigjen e saktë.')}</Text>
+              <View className="flex-row justify-end gap-2 flex-wrap">
                 <Button small variant="secondary" label={t('Anulo')} disabled={busy} onPress={cancel} />
                 <Button
                   small
@@ -244,7 +245,7 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
     if (latest?.status === 'rejected') {
       return triesLeft <= 0 ? (
         <Card tone="bad" icon={<X size={18} color={colors.lost} />} title={t('{name} i përdori të 3 provat', { name: other })} sub={t('Biseda mbetet e mbyllur. Nëse të duket mashtrim, na njofto.')}>
-          <View style={styles.actions}>
+          <View className="flex-row justify-end gap-2 flex-wrap">
             <Button small variant="secondary" icon={<LifeBuoy size={15} color={colors.text} />} label={t('Siguria dhe ndihma')} onPress={() => router.push('/help')} />
           </View>
         </Card>
@@ -276,9 +277,9 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
     return (
       <Card tone="neutral" icon={<Clock size={18} color={colors.primary} />} title={t('Përgjigjet u dërguan')} sub={t('Pret që {name} t’i krahasojë · {time}', { name: other, time: timeAgo(latest.created_at) })}>
         <Answers claim={latest} labels={labels} />
-        <View style={styles.actions}>
+        <View className="flex-row justify-end gap-2 flex-wrap">
           <Pressable onPress={() => run(() => withdrawClaim(latest.id))} style={(st: Hover) => [styles.link, st.hovered && { opacity: 0.7 }]} disabled={busy}>
-            <Text style={styles.linkText}>{t('Tërhiqi përgjigjet')}</Text>
+            <Text className="text-[13.5px] font-strong text-primary">{t('Tërhiqi përgjigjet')}</Text>
           </Pressable>
         </View>
       </Card>
@@ -288,7 +289,7 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
     return (
       <Card tone="bad" icon={<X size={18} color={colors.lost} />} title={t('Nuk ke më prova për këtë send')} sub={t('Nëse sendi është vërtet i yti, shko me një dokument te stacioni i policisë ose na shkruaj.')}>
         {latest && <WrongNotice claim={latest} other={other} partLabel={partLabel} />}
-        <View style={styles.actions}>
+        <View className="flex-row justify-end gap-2 flex-wrap">
           <Button small variant="secondary" icon={<LifeBuoy size={15} color={colors.text} />} label={t('Siguria dhe ndihma')} onPress={() => router.push('/help')} />
         </View>
       </Card>
@@ -325,8 +326,8 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
         wrong={wrongNow.includes('where')}
       />
       <Field n={3} label={labels[2]} placeholder={lostPost ? t('P.sh. sot në mëngjes') : t('P.sh. të shtunën pasdite')} value={when} onChange={setWhen} max={200} wrong={wrongNow.includes('when')} />
-      <View style={styles.footer}>
-        <Text style={styles.hint}>
+      <View className="flex-row items-center gap-3 flex-wrap">
+        <Text className="flex-1 min-w-[180px] text-[13px] leading-[18px] font-body text-muted">
           {t('Vetëm {name} i sheh përgjigjet.', { name: other })} {t('Prova {n} nga {max}', { n: rejected + 1, max: MAX_CLAIM_TRIES })}
         </Text>
         <Button
@@ -347,13 +348,13 @@ function WrongNotice({ claim, other, partLabel }: { claim: Claim; other: string;
   const t = useT();
   const parts = claim.wrong_parts ?? [];
   return (
-    <View style={styles.wrongBox}>
-      <Text style={styles.wrongTitle}>
+    <View className="p-3 rounded-[12px] bg-lost-bg gap-1">
+      <Text className="text-[14px] leading-[20px] font-strong text-text">
         {parts.length
           ? t('{name} tha që nuk përputhen: {parts}', { name: other, parts: parts.map((p) => partLabel[p]).join(', ') })
           : t('{name} tha që përgjigjet nuk përputhen', { name: other })}
       </Text>
-      {!!claim.reject_note && <Text style={styles.wrongNote}>“{claim.reject_note}”</Text>}
+      {!!claim.reject_note && <Text className="text-[14px] leading-[20px] font-body text-text-soft">“{claim.reject_note}”</Text>}
     </View>
   );
 }
@@ -366,7 +367,7 @@ function Answers({ claim, labels, marked, onToggle }: { claim: Claim; labels: [s
     ['when', labels[2], claim.answer_when],
   ];
   return (
-    <View style={styles.answers}>
+    <View className="rounded-[14px] border border-ink-7 px-3.5">
       {rows
         .filter(([, , v]) => !!v)
         .map(([part, label, value], i) => {
@@ -375,8 +376,8 @@ function Answers({ claim, labels, marked, onToggle }: { claim: Claim; labels: [s
             <>
               <Num n={i + 1} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.answerLabel}>{label}</Text>
-                <Text style={styles.answerValue}>{value}</Text>
+                <Text className="text-[12.5px] leading-[17px] font-strong text-muted">{label}</Text>
+                <Text className="text-[15px] leading-[21px] font-strong text-text">{value}</Text>
               </View>
               {onToggle && <View style={[styles.mark, on && styles.markOn]}>{on ? <X size={14} color={colors.onPrimary} /> : null}</View>}
             </>
@@ -392,7 +393,7 @@ function Answers({ claim, labels, marked, onToggle }: { claim: Claim; labels: [s
               {body}
             </Pressable>
           ) : (
-            <View key={part} style={[styles.answerRow, i > 0 && styles.answerRowLine]}>
+            <View key={part} className={cn('flex-row gap-3 py-3 items-start', i > 0 && 'border-t border-t-ink-7')}>
               {body}
             </View>
           );
@@ -405,13 +406,13 @@ function Field({ n, label, help, placeholder, value, onChange, multiline, max, w
   const t = useT();
   const [focus, setFocus] = useState(false);
   return (
-    <View style={styles.field}>
-      <View style={styles.fieldHead}>
+    <View className="gap-2">
+      <View className="flex-row items-center gap-2.5">
         <Num n={n} />
-        <Text style={styles.fieldLabel}>{label}</Text>
-        {wrong && <Text style={styles.wrongTag}>{t('Nuk përputhej')}</Text>}
+        <Text className="flex-1 text-[14.5px] leading-[20px] font-strong text-text">{label}</Text>
+        {wrong && <Text className="text-[12px] font-strong text-lost">{t('Nuk përputhej')}</Text>}
       </View>
-      {!!help && <Text style={styles.fieldHelp}>{help}</Text>}
+      {!!help && <Text className="ml-8 -mt-1 text-[12.5px] leading-[17px] font-body text-muted">{help}</Text>}
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -430,8 +431,8 @@ function Field({ n, label, help, placeholder, value, onChange, multiline, max, w
 
 function Num({ n }: { n: number }) {
   return (
-    <View style={styles.num}>
-      <Text style={styles.numText}>{n}</Text>
+    <View className="w-[22px] h-[22px] rounded-[11px] items-center justify-center bg-ink-7 mt-px">
+      <Text className="text-[12px] font-strong text-text-soft">{n}</Text>
     </View>
   );
 }
@@ -440,12 +441,12 @@ const CHIP: Record<Tone, string> = { neutral: colors.primaryLight, good: colors.
 
 function Card({ tone, icon, title, sub, children }: { tone: Tone; icon: ReactNode; title: string; sub?: string; children?: ReactNode }) {
   return (
-    <View style={styles.card} role="region" aria-label={title}>
-      <View style={styles.cardHead}>
-        <View style={[styles.chip, { backgroundColor: CHIP[tone] }]}>{icon}</View>
+    <View className="w-full max-w-[560px] self-center my-2 p-[18px] gap-4 rounded-[18px] border border-ink-8 bg-card" role="region" aria-label={title}>
+      <View className="flex-row items-start gap-3">
+        <View className="w-[38px] h-[38px] rounded-[11px] items-center justify-center" style={{ backgroundColor: CHIP[tone] }}>{icon}</View>
         <View style={{ flex: 1, gap: 3 }}>
-          <Text style={styles.cardTitle}>{title}</Text>
-          {!!sub && <Text style={styles.cardSub}>{sub}</Text>}
+          <Text className="text-[16px] leading-[22px] font-strong text-text tracking-[-0.2px]">{title}</Text>
+          {!!sub && <Text className="text-[13.5px] leading-[19px] font-body text-muted">{sub}</Text>}
         </View>
       </View>
       {children}
@@ -454,35 +455,8 @@ function Card({ tone, icon, title, sub, children }: { tone: Tone; icon: ReactNod
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 12, marginTop: 10, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, flexWrap: 'wrap' },
-  barText: { flex: 1, minWidth: 180, fontSize: 13.5, lineHeight: 19, fontFamily: font.medium, color: colors.text },
-  card: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    marginVertical: 8,
-    padding: 18,
-    gap: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: ink(0.08),
-    backgroundColor: colors.card,
-  },
-  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  chip: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: 16, lineHeight: 22, fontFamily: font.medium, color: colors.text, letterSpacing: -0.2 },
-  cardSub: { fontSize: 13.5, lineHeight: 19, fontFamily: font.regular, color: colors.muted },
-  answers: { borderRadius: 14, borderWidth: 1, borderColor: ink(0.07), paddingHorizontal: 14 },
   answerRow: { flexDirection: 'row', gap: 12, paddingVertical: 12, alignItems: 'flex-start' },
   answerRowLine: { borderTopWidth: 1, borderTopColor: ink(0.07) },
-  answerLabel: { fontSize: 12.5, lineHeight: 17, fontFamily: font.medium, color: colors.muted },
-  answerValue: { fontSize: 15, lineHeight: 21, fontFamily: font.medium, color: colors.text },
-  num: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: ink(0.07), marginTop: 1 },
-  numText: { fontSize: 12, fontFamily: font.medium, color: colors.textSoft },
-  field: { gap: 8 },
-  fieldHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  fieldLabel: { flex: 1, fontSize: 14.5, lineHeight: 20, fontFamily: font.medium, color: colors.text },
-  fieldHelp: { marginLeft: 32, marginTop: -4, fontSize: 12.5, lineHeight: 17, fontFamily: font.regular, color: colors.muted },
   input: {
     minHeight: 44,
     paddingHorizontal: 12,
@@ -500,21 +474,8 @@ const styles = StyleSheet.create({
   } as object,
   inputFocus: { borderColor: colors.primary },
   inputWrong: { borderColor: colors.lost },
-  wrongTag: { fontSize: 12, fontFamily: font.medium, color: colors.lost },
-  wrongBox: { padding: 12, borderRadius: 12, backgroundColor: colors.lostBg, gap: 4 },
-  wrongTitle: { fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
-  wrongNote: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.textSoft },
-  reject: { gap: 10 },
-  rejectTitle: { fontSize: 14.5, fontFamily: font.medium, color: colors.text },
-  small: { marginTop: -4, fontSize: 12.5, fontFamily: font.regular, color: colors.muted },
   answerRowWrong: { backgroundColor: colors.lostBg, marginHorizontal: -14, paddingHorizontal: 14 },
   mark: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   markOn: { backgroundColor: colors.lost, borderColor: colors.lost },
-  hint: { flex: 1, minWidth: 180, fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' },
   link: { minHeight: 32, justifyContent: 'center' },
-  linkText: { fontSize: 13.5, fontFamily: font.medium, color: colors.primary },
-  locked: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 16 },
-  lockedText: { fontSize: 13.5, lineHeight: 19, fontFamily: font.medium, color: colors.muted, textAlign: 'center', flexShrink: 1 },
 });

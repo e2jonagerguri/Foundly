@@ -9,7 +9,7 @@ import { Field } from '@/components/form';
 import { requestPasswordReset } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { isDemo } from '@/lib/supabase';
-import { colors, font } from '@/theme';
+import { colors } from '@/theme';
 
 const WAIT = 60; // Supabase sends at most one reset email a minute per address
 
@@ -46,27 +46,27 @@ export default function ForgotPassword() {
   const back = (
     <Link href="/login" style={styles.back}>
       <ArrowLeft size={16} color={colors.primary} />
-      <Text style={styles.backText}>{t('Kthehu te hyrja')}</Text>
+      <Text className="text-[15px] font-strong text-primary">{t('Kthehu te hyrja')}</Text>
     </Link>
   );
 
   if (sentTo) {
     return (
       <AuthShell title={t('Kontrollo email-in')} subtitle={t('Nëse ka llogari me këtë adresë, të dërguam një lidhje për ta ndryshuar fjalëkalimin.')} below={back}>
-        <View style={styles.sent} role="status">
-          <View style={styles.sentIcon}>
+        <View className="items-center gap-2 p-5 rounded-[20px] bg-primary-light" role="status">
+          <View className="w-14 h-14 rounded-[28px] bg-card items-center justify-center mb-1">
             <MailCheck size={26} color={colors.primary} />
           </View>
-          <Text style={styles.sentTo}>{sentTo}</Text>
-          <Text style={styles.sentText}>{t('Hape email-in dhe kliko “Reset password” ose “Ndrysho fjalëkalimin”. Lidhja skadon pas pak kohe.')}</Text>
+          <Text className="text-[16px] font-strong text-text">{sentTo}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text-soft text-center max-w-[360px]">{t('Hape email-in dhe kliko “Reset password” ose “Ndrysho fjalëkalimin”. Lidhja skadon pas pak kohe.')}</Text>
         </View>
-        {isDemo && <Text style={styles.demo}>{t('Version demo: nuk dërgohet email. Hap /reset-password për të parë hapin tjetër.')}</Text>}
-        <View style={styles.tips}>
-          <Text style={styles.tipsTitle}>{t('Nuk e gjen?')}</Text>
-          <Text style={styles.tip}>• {t('Shiko te Spam ose Promotions.')}</Text>
-          <Text style={styles.tip}>• {t('Kontrollo që email-i të jetë shkruar saktë.')}</Text>
+        {isDemo && <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Version demo: nuk dërgohet email. Hap /reset-password për të parë hapin tjetër.')}</Text>}
+        <View className="gap-1">
+          <Text className="text-[14px] font-strong text-text">{t('Nuk e gjen?')}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text-soft">• {t('Shiko te Spam ose Promotions.')}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text-soft">• {t('Kontrollo që email-i të jetë shkruar saktë.')}</Text>
         </View>
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text className="text-lost text-[15px] font-body">{error}</Text>}
         <Button
           variant="secondary"
           label={left > 0 ? t('Dërgo sërish pas {n} s', { n: left }) : t('Dërgo sërish')}
@@ -100,7 +100,7 @@ export default function ForgotPassword() {
         onSubmitEditing={() => send(email)}
       />
       {error && (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
+        <Text className="text-lost text-[15px] font-body" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
@@ -111,14 +111,4 @@ export default function ForgotPassword() {
 
 const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start', display: 'flex' } as object,
-  backText: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
-  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
-  sent: { alignItems: 'center', gap: 8, padding: 20, borderRadius: 20, backgroundColor: colors.primaryLight },
-  sentIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  sentTo: { fontSize: 16, fontFamily: font.medium, color: colors.text },
-  sentText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.textSoft, textAlign: 'center', maxWidth: 360 },
-  demo: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  tips: { gap: 4 },
-  tipsTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  tip: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.textSoft },
 });

@@ -10,7 +10,7 @@ import { closeItem, deleteItem, markReturned, reopenItem } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { confirm, notify } from '@/lib/notify';
 import type { Item } from '@/lib/types';
-import { colors, font, ink } from '@/theme';
+import { colors } from '@/theme';
 
 /**
  * What the owner can do with their own post: edit, close (solved / not needed), reopen, delete.
@@ -75,19 +75,19 @@ export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: 
       {compact ? (
         buttons
       ) : (
-        <View style={styles.panel} role="region" aria-label={t('Postimi yt')}>
-          <View style={styles.head}>
-            <Text style={styles.title}>{t('Postimi yt')}</Text>
+        <View className="gap-2.5 p-4 rounded-[16px] border border-ink-8 bg-card" role="region" aria-label={t('Postimi yt')}>
+          <View className="flex-row items-center gap-2.5">
+            <Text className="text-[15px] font-strong text-text">{t('Postimi yt')}</Text>
             <StatusTag status={item.status} />
           </View>
-          <Text style={styles.text}>{statusText[item.status]}</Text>
+          <Text className="text-[13.5px] leading-[19px] font-body text-muted">{statusText[item.status]}</Text>
           {buttons}
         </View>
       )}
       {closing && (
         <Dialog
           visual={
-            <View style={styles.dialogIcon}>
+            <View className="w-16 h-16 rounded-[20px] items-center justify-center bg-primary-light">
               <Archive size={28} color={colors.primary} />
             </View>
           }
@@ -115,11 +115,6 @@ export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: 
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 10, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: ink(0.08), backgroundColor: colors.card },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  text: { fontSize: 13.5, lineHeight: 19, fontFamily: font.regular, color: colors.muted },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
   buttonsCompact: { marginTop: 0, paddingTop: 10 },
-  dialogIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryLight },
 });

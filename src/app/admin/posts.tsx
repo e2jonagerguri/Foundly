@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { EyeOff, Flag, Inbox, MapPin, RotateCcw, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { AdminPage, EmptyState, ItemThumb, Panel, Row, SearchBox, Tabs, TrashButton } from '@/components/admin-ui';
 import { Button } from '@/components/button';
@@ -12,7 +12,7 @@ import { allItems, closeReportsForItem, deleteItem, openReports, setItemStatus }
 import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Item, ItemKind, ItemStatus } from '@/lib/types';
-import { colors, font, ink } from '@/theme';
+import { colors, font } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Tab = 'all' | ItemStatus;
@@ -74,17 +74,17 @@ export default function AdminPosts() {
   return (
     <AdminPage title={t('Postimet')} subtitle={t('Çdo postim, në çdo gjendje. Mirato, hiq nga publiku ose fshi.')}>
       {!!owner && (
-        <View style={styles.ownerBar}>
-          <Text style={styles.ownerText}>
+        <View className="flex-row items-center self-start gap-2 pl-4 pr-1.5 min-h-10 rounded-[99px] bg-primary-light">
+          <Text className="text-[14px] font-body text-primary">
             Postimet e <Text style={{ fontFamily: font.medium }}>{name ?? t('përdoruesit')}</Text>
           </Text>
-          <Pressable onPress={() => router.setParams({ owner: undefined, name: undefined })} aria-label={t('Hiq filtrin e përdoruesit')} style={styles.ownerClear}>
+          <Pressable onPress={() => router.setParams({ owner: undefined, name: undefined })} aria-label={t('Hiq filtrin e përdoruesit')} className="w-[30px] h-[30px] rounded-[15px] items-center justify-center">
             <X size={16} color={colors.primary} />
           </Pressable>
         </View>
       )}
 
-      <View style={[styles.controls, wide && { flexDirection: 'row', alignItems: 'center' }]}>
+      <View className="gap-3 justify-between" style={wide && { flexDirection: 'row', alignItems: 'center' }}>
         <View style={wide ? { flex: 1, maxWidth: 420 } : undefined}>
           <SearchBox value={q} onChange={(v) => { setQ(v); setLimit(PAGE); }} placeholder={t('Kërko titull, qytet ose emër')} />
         </View>
@@ -129,26 +129,26 @@ export default function AdminPosts() {
           return (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
               <ItemThumb kind={i.kind} photos={i.photos} category={i.category} />
-              <View style={styles.info}>
-                <View style={styles.titleRow}>
-                  <Text style={styles.title} numberOfLines={1}>{i.title}</Text>
+              <View className="flex-1 min-w-[200px] gap-1">
+                <View className="flex-row items-center gap-2 flex-wrap">
+                  <Text className="text-[15px] font-strong text-text shrink" numberOfLines={1}>{i.title}</Text>
                   <KindTag kind={i.kind} />
                   {i.status === 'rejected' ? <Pill label={t('Jo publik')} bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={i.status} />}
                   {n > 0 && (
-                    <View style={styles.reported}>
+                    <View className="flex-row items-center gap-1 px-2 py-[3px] rounded-[99px] bg-lost-bg">
                       <Flag size={12} color={colors.lost} />
-                      <Text style={styles.reportedText}>{n} {n === 1 ? t('raportim') : t('raportime')}</Text>
+                      <Text className="text-[12px] font-strong text-lost">{n} {n === 1 ? t('raportim') : t('raportime')}</Text>
                     </View>
                   )}
                 </View>
-                <View style={styles.meta}>
+                <View className="flex-row items-center gap-1">
                   <MapPin size={12} color={colors.muted} />
-                  <Text style={styles.muted} numberOfLines={1}>
+                  <Text className="font-body text-[13px] text-muted shrink" numberOfLines={1}>
                     {i.city} · {i.owner?.full_name ?? t('Përdorues')} · {timeAgo(i.created_at)}
                   </Text>
                 </View>
               </View>
-              <View style={styles.actions}>
+              <View className="flex-row items-center gap-2 ml-auto">
                 {i.status === 'pending' && (
                   <>
                     <Button small variant="secondary" label={t('Refuzo')} onPress={() => run(() => setItemStatus(i.id, 'rejected'), 'Postimi u refuzua', () => setItemStatus(i.id, 'pending'))} />
@@ -165,7 +165,7 @@ export default function AdminPosts() {
           );
         })}
         {shown.length > limit && (
-          <View style={styles.moreRow}>
+          <View className="items-center py-4 border-t border-t-ink-6">
             <Button small variant="secondary" label={`Shfaq edhe ${Math.min(PAGE, shown.length - limit)}`} onPress={() => setLimit((l) => l + PAGE)} />
           </View>
         )}
@@ -174,18 +174,3 @@ export default function AdminPosts() {
   );
 }
 
-const styles = StyleSheet.create({
-  controls: { gap: 12, justifyContent: 'space-between' },
-  ownerBar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, paddingLeft: 16, paddingRight: 6, minHeight: 40, borderRadius: 99, backgroundColor: colors.primaryLight },
-  ownerText: { fontSize: 14, fontFamily: font.regular, color: colors.primary },
-  ownerClear: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1, minWidth: 200, gap: 4 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  title: { fontSize: 15, fontFamily: font.medium, color: colors.text, flexShrink: 1 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted, flexShrink: 1 },
-  reported: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: colors.lostBg },
-  reportedText: { fontSize: 12, fontFamily: font.medium, color: colors.lost },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
-  moreRow: { alignItems: 'center', paddingVertical: 16, borderTopWidth: 1, borderTopColor: ink(0.06) },
-});

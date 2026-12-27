@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { CityPicker } from '@/components/city-picker';
 import { Field } from '@/components/form';
 import type { AdminUser, AdminUserInput, Role } from '@/lib/types';
-import { colors, font, ink } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -69,17 +69,17 @@ export function UserForm({
 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View role="dialog" aria-modal aria-labelledby="user-form-title" style={styles.card}>
-          <View style={styles.head}>
-            <View style={styles.headIcon}>
+      <View className="flex-1 bg-ink-42 items-center justify-center p-4" style={styles.backdrop}>
+        <View role="dialog" aria-modal aria-labelledby="user-form-title" className="w-full max-w-[520px] max-h-[92%] rounded-[24px] bg-card overflow-hidden" style={styles.card}>
+          <View className="flex-row items-center gap-3 px-5 pt-5 pb-3.5">
+            <View className="w-10 h-10 rounded-[20px] bg-primary-light items-center justify-center">
               <UserRound size={20} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text nativeID="user-form-title" style={styles.title}>
+              <Text nativeID="user-form-title" className="text-[19px] font-strong tracking-[-0.3px] text-text">
                 {creating ? t('Shto përdorues') : t('Ndrysho përdoruesin')}
               </Text>
-              {!creating && !!user.email && <Text style={styles.sub}>{user.email}</Text>}
+              {!creating && !!user.email && <Text className="text-[13px] font-body text-muted">{user.email}</Text>}
             </View>
             <Pressable onPress={onClose} aria-label={t('Mbyll')} style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: colors.bg }]}>
               <X size={18} color={colors.muted} />
@@ -87,42 +87,42 @@ export function UserForm({
           </View>
 
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-            <View style={styles.field}>
+            <View className="gap-1.5">
               <Field label={t('Emri dhe mbiemri')} value={name} onChangeText={setName} placeholder={t('p.sh. Arta Krasniqi')} autoFocus={creating} />
-              {tried && errs.name && <Text style={styles.err}>{errs.name}</Text>}
+              {tried && errs.name && <Text className="text-[13px] font-body text-lost">{errs.name}</Text>}
             </View>
 
             {creating && (
               <>
-                <View style={styles.field}>
+                <View className="gap-1.5">
                   <Field label={t('Email')} value={email} onChangeText={setEmail} placeholder="emri@shembull.com" keyboardType="email-address" autoCapitalize="none" autoComplete="off" />
-                  {tried && errs.email && <Text style={styles.err}>{errs.email}</Text>}
+                  {tried && errs.email && <Text className="text-[13px] font-body text-lost">{errs.email}</Text>}
                 </View>
-                <View style={styles.field}>
+                <View className="gap-1.5">
                   <Field label={t('Fjalëkalimi i parë')} hint={t('Jepja personit. Mund ta ndryshojë pasi të hyjë.')} value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="off" />
-                  <View style={styles.pwTools}>
+                  <View className="flex-row gap-1">
                     <Pressable onPress={() => setShow((v) => !v)} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
                       {show ? <EyeOff size={15} color={colors.primary} /> : <Eye size={15} color={colors.primary} />}
-                      <Text style={styles.toolText}>{show ? t('Fshihe') : t('Shfaqe')}</Text>
+                      <Text className="text-[13px] font-strong text-primary">{show ? t('Fshihe') : t('Shfaqe')}</Text>
                     </Pressable>
                     <Pressable onPress={() => setPassword(makePassword())} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
                       <RefreshCw size={15} color={colors.primary} />
-                      <Text style={styles.toolText}>{t('Krijo një tjetër')}</Text>
+                      <Text className="text-[13px] font-strong text-primary">{t('Krijo një tjetër')}</Text>
                     </Pressable>
                   </View>
-                  {tried && errs.password && <Text style={styles.err}>{errs.password}</Text>}
+                  {tried && errs.password && <Text className="text-[13px] font-body text-lost">{errs.password}</Text>}
                 </View>
               </>
             )}
 
             <CityPicker value={city} onChange={setCity} />
 
-            <View style={styles.field}>
-              <Text style={styles.label}>{t('Roli')}</Text>
+            <View className="gap-1.5">
+              <Text className="text-[14px] font-strong text-text">{t('Roli')}</Text>
               {self ? (
-                <View style={styles.locked}>
+                <View className="flex-row items-center gap-2 p-3 rounded-[12px] bg-primary-light">
                   <ShieldCheck size={16} color={colors.primary} />
-                  <Text style={styles.lockedText}>{t('Admin. Nuk mund ta heqësh veten nga adminët.')}</Text>
+                  <Text className="flex-1 text-[14px] font-body text-primary">{t('Admin. Nuk mund ta heqësh veten nga adminët.')}</Text>
                 </View>
               ) : (
                 <>
@@ -135,19 +135,19 @@ export function UserForm({
                       { key: 'admin', label: t('Admin') },
                     ]}
                   />
-                  {role === 'admin' && <Text style={styles.hint}>{t('Adminët miratojnë postime, shohin raportimet dhe menaxhojnë përdoruesit.')}</Text>}
+                  {role === 'admin' && <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Adminët miratojnë postime, shohin raportimet dhe menaxhojnë përdoruesit.')}</Text>}
                 </>
               )}
             </View>
 
             {!!error && (
-              <View style={styles.errorBox} role="alert">
-                <Text style={styles.errorText}>{error}</Text>
+              <View className="p-3 rounded-[12px] bg-lost-bg" role="alert">
+                <Text className="text-[14px] leading-[20px] font-body text-lost">{error}</Text>
               </View>
             )}
           </ScrollView>
 
-          <View style={styles.actions}>
+          <View className="flex-row gap-2.5 p-5 pt-3.5 border-t border-t-ink-6">
             <Button label={t('Anulo')} variant="secondary" onPress={onClose} style={{ flex: 1 }} />
             <Button label={creating ? t('Krijo llogarinë') : t('Ruaj ndryshimet')} loading={saving} onPress={submit} style={{ flex: 1 }} />
           </View>
@@ -158,33 +158,10 @@ export function UserForm({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: ink(0.42), alignItems: 'center', justifyContent: 'center', padding: 16, ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null) },
-  card: {
-    width: '100%',
-    maxWidth: 520,
-    maxHeight: '92%',
-    borderRadius: 24,
-    backgroundColor: colors.card,
-    overflow: 'hidden',
-    boxShadow: '0 2px 4px rgba(43,47,54,0.06), 0 30px 60px -20px rgba(43,47,54,0.45)',
-  } as object,
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 14 },
-  headIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  sub: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  backdrop: { ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null) },
+  card: { boxShadow: '0 2px 4px rgba(43,47,54,0.06), 0 30px 60px -20px rgba(43,47,54,0.45)' } as object,
   close: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   body: { gap: 18, paddingHorizontal: 20, paddingBottom: 8 },
-  field: { gap: 6 },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  hint: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  err: { fontSize: 13, fontFamily: font.regular, color: colors.lost },
-  pwTools: { flexDirection: 'row', gap: 4 },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 99 },
   toolHover: { backgroundColor: colors.primaryLight },
-  toolText: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
-  locked: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, backgroundColor: colors.primaryLight },
-  lockedText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.primary },
-  errorBox: { padding: 12, borderRadius: 12, backgroundColor: colors.lostBg },
-  errorText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.lost },
-  actions: { flexDirection: 'row', gap: 10, padding: 20, paddingTop: 14, borderTopWidth: 1, borderTopColor: ink(0.06) },
 });

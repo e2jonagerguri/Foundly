@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View, type PressableStateCallbackType, type ViewStyle } from 'react-native';
 
 import { photoUrl } from '@/lib/photos';
-import { colors, font, ink } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -19,21 +19,21 @@ export function PhotoGallery({ photos, style, title }: { photos: string[]; style
 
   return (
     <View style={{ gap: 10 }}>
-      <Pressable role="button" aria-label={`Shiko foton e madhe: ${title}`} onPress={() => setFull(true)} style={[styles.main, style]}>
+      <Pressable role="button" aria-label={`Shiko foton e madhe: ${title}`} onPress={() => setFull(true)} className="h-[300px] rounded-[24px] overflow-hidden bg-sunken" style={style}>
         <Image source={{ uri: urls[i] }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={`${title}, ${t('foto {i} nga {n}', { i: i + 1, n })}`} />
-        <View style={styles.expand}>
+        <View className="absolute top-3 right-3 w-9 h-9 rounded-[18px] bg-[rgba(255,255,255,0.9)] items-center justify-center">
           <Expand size={16} color={colors.text} />
         </View>
         {n > 1 && (
-          <View style={styles.counter}>
-            <Text style={styles.counterText}>
+          <View className="absolute bottom-3 right-3 px-2.5 py-1 rounded-[99px] bg-ink-70">
+            <Text className="text-[13px] font-strong text-[#FFFFFF]">
               {i + 1} / {n}
             </Text>
           </View>
         )}
       </Pressable>
       {n > 1 && (
-        <View style={styles.thumbs}>
+        <View className="flex-row gap-2">
           {urls.map((u, k) => (
             <Pressable
               key={u}
@@ -50,17 +50,17 @@ export function PhotoGallery({ photos, style, title }: { photos: string[]; style
 
       {full && (
         <Modal transparent visible animationType="fade" onRequestClose={() => setFull(false)}>
-          <View style={styles.viewer}>
-            <Image source={{ uri: urls[i] }} style={styles.viewerImg} contentFit="contain" accessibilityLabel={`${title}, foto ${i + 1}`} />
-            <Pressable role="button" aria-label={t('Mbyll')} onPress={() => setFull(false)} style={[styles.round, styles.close]}>
+          <View className="flex-1 bg-[rgba(20,22,26,0.94)] items-center justify-center">
+            <Image source={{ uri: urls[i] }} className="w-full h-[86%]" contentFit="contain" accessibilityLabel={`${title}, foto ${i + 1}`} />
+            <Pressable role="button" aria-label={t('Mbyll')} onPress={() => setFull(false)} className="absolute w-12 h-12 rounded-[24px] bg-[rgba(255,255,255,0.14)] items-center justify-center top-5 right-5">
               <X size={22} color="#FFFFFF" />
             </Pressable>
             {n > 1 && (
               <>
-                <Pressable role="button" aria-label={t('Foto e mëparshme')} onPress={() => go(-1)} style={[styles.round, styles.prev]}>
+                <Pressable role="button" aria-label={t('Foto e mëparshme')} onPress={() => go(-1)} className="absolute w-12 h-12 rounded-[24px] bg-[rgba(255,255,255,0.14)] items-center justify-center left-4 top-[50%]">
                   <ChevronLeft size={24} color="#FFFFFF" />
                 </Pressable>
-                <Pressable role="button" aria-label={t('Foto tjetër')} onPress={() => go(1)} style={[styles.round, styles.next]}>
+                <Pressable role="button" aria-label={t('Foto tjetër')} onPress={() => go(1)} className="absolute w-12 h-12 rounded-[24px] bg-[rgba(255,255,255,0.14)] items-center justify-center right-4 top-[50%]">
                   <ChevronRight size={24} color="#FFFFFF" />
                 </Pressable>
               </>
@@ -79,17 +79,6 @@ export function PhotoThumb({ path, size, radius = 12 }: { path?: string; size: n
 }
 
 const styles = StyleSheet.create({
-  main: { height: 300, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.sunken },
-  expand: { position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  counter: { position: 'absolute', bottom: 12, right: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: ink(0.7) },
-  counterText: { fontSize: 13, fontFamily: font.medium, color: '#FFFFFF' },
-  thumbs: { flexDirection: 'row', gap: 8 },
   thumb: { width: 64, height: 64, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: colors.sunken },
   thumbOn: { borderColor: colors.primary },
-  viewer: { flex: 1, backgroundColor: 'rgba(20,22,26,0.94)', alignItems: 'center', justifyContent: 'center' },
-  viewerImg: { width: '100%', height: '86%' },
-  round: { position: 'absolute', width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  close: { top: 20, right: 20 },
-  prev: { left: 16, top: '50%' },
-  next: { right: 16, top: '50%' },
 });

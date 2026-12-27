@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dialog } from '@/components/dialog';
 import { useLayout } from '@/hooks/use-layout';
 import { setFeedbackHost, type ConfirmRequest, type Toast } from '@/lib/notify';
-import { colors, font } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 // Dark toast: the tone shows only in the small icon, so every message reads the same calm way.
@@ -40,10 +40,7 @@ export function FeedbackHost() {
     <>
       <View
         pointerEvents="box-none"
-        style={[
-          styles.stack,
-          wide ? { left: pad, right: pad, bottom: 28 } : { left: 12, right: 12, bottom: 92 + insets.bottom },
-        ]}
+        className="absolute gap-2 z-[1000] items-center" style={wide ? { left: pad, right: pad, bottom: 28 } : { left: 12, right: 12, bottom: 92 + insets.bottom }}
         aria-live="polite">
         {toasts.map((t) => (
           <ToastCard key={t.id} toast={t} onClose={() => close(t.id)} />
@@ -52,7 +49,7 @@ export function FeedbackHost() {
       {ask && (
         <Dialog
           visual={
-            <View style={[styles.askIcon, { backgroundColor: ask.danger ? colors.lostBg : colors.primaryLight }]}>
+            <View className="w-16 h-16 rounded-[32px] items-center justify-center" style={{ backgroundColor: ask.danger ? colors.lostBg : colors.primaryLight }}>
               {ask.danger ? <AlertTriangle size={28} color={colors.lost} /> : <Info size={28} color={colors.primary} />}
             </View>
           }
@@ -109,12 +106,12 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
         styles.toast,
         { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] },
       ]}>
-      <View style={[styles.icon, { backgroundColor: tone.bg }]}>
+      <View className="w-7 h-7 rounded-[14px] items-center justify-center" style={{ backgroundColor: tone.bg }}>
         <Icon size={16} color={tone.color} strokeWidth={2.4} />
       </View>
-      <View style={styles.body}>
-        <Text style={styles.title}>{toast.title}</Text>
-        {!!toast.message && <Text style={styles.message}>{toast.message}</Text>}
+      <View className="shrink gap-px">
+        <Text className="text-[15px] leading-[20px] font-strong text-[#FFFFFF]">{toast.title}</Text>
+        {!!toast.message && <Text className="text-[14px] leading-[19px] font-body text-[rgba(255,255,255,0.72)]">{toast.message}</Text>}
       </View>
       {toast.action && (
         <Pressable
@@ -124,7 +121,7 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
             onClose();
           }}
           style={(s: { hovered?: boolean; pressed: boolean }) => [styles.action, s.hovered && { backgroundColor: 'rgba(255,255,255,0.12)' }] as object}>
-          <Text style={styles.actionText}>{toast.action.label}</Text>
+          <Text className="text-[14px] font-strong text-[#9FD3CB]">{toast.action.label}</Text>
         </Pressable>
       )}
       <Pressable role="button" aria-label={t('Mbyll njoftimin')} onPress={onClose} hitSlop={8} style={(s: { hovered?: boolean; pressed: boolean }) => [styles.close, s.hovered && { backgroundColor: 'rgba(255,255,255,0.10)' }] as object}>
@@ -136,7 +133,6 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  stack: { position: 'absolute', gap: 8, zIndex: 1000, alignItems: 'center' },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -151,13 +147,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     boxShadow: '0 1px 2px rgba(20,22,26,0.20), 0 16px 36px -12px rgba(20,22,26,0.45)',
   } as object,
-  icon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  body: { flexShrink: 1, gap: 1 },
-  title: { fontSize: 15, lineHeight: 20, fontFamily: font.medium, color: '#FFFFFF' },
-  message: { fontSize: 14, lineHeight: 19, fontFamily: font.regular, color: 'rgba(255,255,255,0.72)' },
   action: { minHeight: 36, paddingHorizontal: 12, borderRadius: 10, justifyContent: 'center', marginLeft: 4 },
-  actionText: { fontSize: 14, fontFamily: font.medium, color: '#9FD3CB' },
   close: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   timeBar: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, backgroundColor: 'rgba(255,255,255,0.22)', transformOrigin: 'left' } as object,
-  askIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
 });

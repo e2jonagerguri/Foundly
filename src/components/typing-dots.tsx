@@ -32,7 +32,7 @@ export function TypingDots() {
   }, [dots]);
 
   return (
-    <View style={styles.row} aria-hidden>
+    <View className="flex-row items-center gap-1 h-3" aria-hidden>
       {dots.map((d, i) => (
         <Animated.View
           key={i}
@@ -44,6 +44,5 @@ export function TypingDots() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 12 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
 });

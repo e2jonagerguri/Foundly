@@ -86,7 +86,7 @@ export default function AdminUsers() {
       title={t('Përdoruesit')}
       subtitle={t('{n} llogari gjithsej.', { n: all.length })}
       right={<Button icon={<UserPlus size={18} color={colors.onPrimary} />} label={t('Shto përdorues')} onPress={() => setForm({})} />}>
-      <View style={[styles.controls, wide && { flexDirection: 'row', alignItems: 'center' }]}>
+      <View className="gap-3 justify-between" style={wide && { flexDirection: 'row', alignItems: 'center' }}>
         <View style={wide ? { flex: 1, maxWidth: 420 } : undefined}>
           <SearchBox value={q} onChange={setQ} placeholder={t('Kërko emër, email ose qytet')} />
         </View>
@@ -112,20 +112,20 @@ export default function AdminUsers() {
           return (
             <Row key={p.id}>
               <Avatar name={p.full_name} size={40} />
-              <View style={styles.info}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name}>{p.full_name}</Text>
+              <View className="flex-1 min-w-[180px] gap-[3px]">
+                <View className="flex-row items-center gap-2 flex-wrap">
+                  <Text className="text-[15px] font-strong text-text">{p.full_name}</Text>
                   {self && <Pill label={t('Ti')} bg={colors.bg} color={colors.muted} />}
                   {p.role === 'admin' && <Pill label={t('Admin')} bg={colors.primaryLight} color={colors.primary} />}
                   {p.is_blocked && <Pill label={t('Bllokuar')} bg={colors.lostBg} color={colors.lost} />}
                 </View>
-                {!!p.email && <Text style={styles.email} numberOfLines={1}>{p.email}</Text>}
-                <Text style={styles.muted} numberOfLines={1}>
+                {!!p.email && <Text className="text-[14px] font-body text-text" numberOfLines={1}>{p.email}</Text>}
+                <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
                   {p.city ?? t('Pa qytet')} · u regjistrua {formatDate(p.created_at).split(',')[0]}
                   {p.last_sign_in_at ? ` · hyri ${timeAgo(p.last_sign_in_at)}` : ''}
                 </Text>
               </View>
-              <View style={styles.actions}>
+              <View className="flex-row items-center gap-2 ml-auto">
                 <Pressable
                   role="link"
                   disabled={n === 0}
@@ -145,7 +145,7 @@ export default function AdminUsers() {
                   ) : (
                     <Button small variant="dangerOutline" icon={<Ban size={15} color={colors.lost} />} label={t('Blloko')} onPress={() => block(p)} style={styles.btn} />
                   ))}
-                {p.role === 'admin' && <View style={styles.btn} />}
+                {p.role === 'admin' && <View className="min-w-[112px]" />}
                 {p.role !== 'admin' && !self ? <TrashButton label={t('Fshi llogarinë e {name}', { name: p.full_name })} onPress={() => remove(p)} /> : <View style={{ width: 44 }} />}
               </View>
             </Row>
@@ -158,17 +158,10 @@ export default function AdminUsers() {
 }
 
 const styles = StyleSheet.create({
-  controls: { gap: 12, justifyContent: 'space-between' },
-  info: { flex: 1, minWidth: 180, gap: 3 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  name: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginLeft: 'auto' },
   postsLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 99 },
   postsLinkHover: { backgroundColor: colors.primaryLight },
   postsText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
   btn: { minWidth: 112 },
-  email: { fontSize: 14, fontFamily: font.regular, color: colors.text },
   iconBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: ink(0.12), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   iconBtnHover: { backgroundColor: colors.bg },
 });

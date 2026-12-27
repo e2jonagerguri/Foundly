@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Modal, Platform, StyleSheet, Text,
 
 import { Button } from '@/components/button';
 import { useLayout } from '@/hooks/use-layout';
-import { colors, font, ink } from '@/theme';
+import { colors, ink } from '@/theme';
 
 /**
  * A small centred dialog: a picture on top (avatar, countdown…), a title, one line or two of text,
@@ -51,11 +51,11 @@ export function Dialog({
             styles.card,
             { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }] },
           ]}>
-          <View style={styles.visual}>{visual}</View>
-          <Text nativeID="dialog-title" style={styles.title}>
+          <View className="mb-2">{visual}</View>
+          <Text nativeID="dialog-title" className="text-[22px] leading-[28px] font-strong tracking-[-0.5px] text-text text-center">
             {title}
           </Text>
-          <Text style={styles.text}>{children}</Text>
+          <Text className="text-[15px] leading-[22px] font-body text-text text-center max-w-[340px]">{children}</Text>
           <View style={[styles.actions, stacked && styles.actionsStacked]}>
             {stacked ? (
               <>
@@ -96,9 +96,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     boxShadow: '0 2px 4px rgba(43,47,54,0.06), 0 30px 60px -20px rgba(43,47,54,0.45)',
   } as object,
-  visual: { marginBottom: 8 },
-  title: { fontSize: 22, lineHeight: 28, fontFamily: font.medium, letterSpacing: -0.5, color: colors.text, textAlign: 'center' },
-  text: { fontSize: 15, lineHeight: 22, fontFamily: font.regular, color: colors.text, textAlign: 'center', maxWidth: 340 },
   actions: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 14 },
   actionsStacked: { flexDirection: 'column' },
 });

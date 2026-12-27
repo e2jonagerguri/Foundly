@@ -10,7 +10,7 @@ import { ConversationList } from '@/components/conversation-list';
 import { PageHeader } from '@/components/screen';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
-import { colors, font, panel } from '@/theme';
+import { colors, panel } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Chats. Phones and tablets: the list, a chat opens on its own page. Computers: list and chat side by side. */
@@ -25,12 +25,12 @@ export default function MessagesScreen() {
 
   const empty = (
     <Ground style={styles.empty}>
-      <View style={styles.emptyInner}>
-        <View style={styles.emptyIcon}>
+      <View className="items-center gap-2 py-12 px-6">
+        <View className="w-14 h-14 rounded-[28px] bg-card items-center justify-center mb-1.5">
           <MessageSquare size={26} color={colors.primary} />
         </View>
-        <Text style={styles.emptyTitle}>{t('Ende nuk ke biseda')}</Text>
-        <Text style={styles.emptyText}>{t('Hap një postim dhe shtyp “Dërgo mesazh”. Kur dikush të shkruan për postimin tënd, biseda del këtu.')}</Text>
+        <Text className="text-[19px] font-strong tracking-[-0.4px] text-text">{t('Ende nuk ke biseda')}</Text>
+        <Text className="text-[15px] leading-[21px] font-body text-text text-center max-w-[360px]">{t('Hap një postim dhe shtyp “Dërgo mesazh”. Kur dikush të shkruan për postimin tënd, biseda del këtu.')}</Text>
         <Button small variant="secondary" label={t('Shiko postimet')} onPress={() => router.push('/home')} style={{ marginTop: 6, backgroundColor: colors.card }} />
       </View>
     </Ground>
@@ -48,11 +48,11 @@ export default function MessagesScreen() {
           ) : items.length === 0 ? (
             empty
           ) : (
-            <View style={styles.split}>
-              <ScrollView style={styles.listPane}>
+            <View className="flex-1 flex-row gap-6 min-h-0">
+              <ScrollView className="grow-0 w-[380px] overflow-hidden" style={styles.listPane}>
                 <ConversationList items={items} me={me ?? ''} selected={selected} onSelect={open} />
               </ScrollView>
-              <View style={styles.threadPane}>{selected && <ChatThread key={selected} conversationId={selected} showBack={false} />}</View>
+              <View className="flex-1 overflow-hidden" style={styles.threadPane}>{selected && <ChatThread key={selected} conversationId={selected} showBack={false} />}</View>
             </View>
           )}
         </View>
@@ -64,9 +64,9 @@ export default function MessagesScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: pad }]}>
         <PageHeader title={t('Mesazhet')} subtitle={subtitle} />
-        {error && <Text style={styles.error}>Nuk u ngarkuan bisedat: {error}</Text>}
+        {error && <Text className="text-lost font-body text-[15px]">Nuk u ngarkuan bisedat: {error}</Text>}
         {loading ? <ActivityIndicator color={colors.primary} /> : items.length === 0 ? empty : (
-          <View style={styles.listCard}>
+          <View className="overflow-hidden" style={styles.listCard}>
             <ConversationList items={items} me={me ?? ''} onSelect={open} />
           </View>
         )}
@@ -79,14 +79,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingTop: 20, paddingBottom: 32, gap: 16 },
   wide: { flex: 1, paddingTop: 40, paddingBottom: 32, gap: 24 },
-  split: { flex: 1, flexDirection: 'row', gap: 24, minHeight: 0 },
-  listPane: { ...panel, flexGrow: 0, width: 380, overflow: 'hidden' },
-  threadPane: { ...panel, flex: 1, overflow: 'hidden' },
-  listCard: { ...panel, overflow: 'hidden' },
+  listPane: { ...panel },
+  threadPane: { ...panel },
+  listCard: { ...panel },
   empty: { borderRadius: 24 },
-  emptyInner: { alignItems: 'center', gap: 8, paddingVertical: 48, paddingHorizontal: 24 },
-  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  emptyTitle: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
-  emptyText: { fontSize: 15, lineHeight: 21, fontFamily: font.regular, color: colors.text, textAlign: 'center', maxWidth: 360 },
-  error: { color: colors.lost, fontFamily: font.regular, fontSize: 15 },
 });

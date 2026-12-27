@@ -2,10 +2,10 @@ import 'leaflet/dist/leaflet.css';
 
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { LatLng } from '@/lib/geo';
-import { colors, ink } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 export type MapPickerProps = {
@@ -77,12 +77,9 @@ export function MapPicker({ center, marker, onPick, height = 240 }: MapPickerPro
       ref={(n) => {
         host.current = n as unknown as HTMLElement | null;
       }}
-      style={[styles.box, { height }]}
+      className="rounded-[16px] overflow-hidden border border-ink-12 z-[0]" style={{ height }}
       aria-label={t('Harta: kliko vendin')}
     />
   );
 }
 
-const styles = StyleSheet.create({
-  box: { borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: ink(0.12), zIndex: 0 },
-});

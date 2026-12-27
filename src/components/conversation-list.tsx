@@ -50,25 +50,25 @@ export function ConversationList({
             onPress={() => onSelect(c.id)}
             style={(s: Hover) => [styles.row, i > 0 && styles.divider, on && styles.rowOn, !on && s.hovered && styles.rowHover]}>
             <Avatar name={c.other_name} size={46} />
-            <View style={styles.main}>
-              <View style={styles.top}>
+            <View className="flex-1 min-w-0 gap-0.5">
+              <View className="flex-row items-center gap-1.5">
                 <Text style={[styles.name, unread && styles.strong]} numberOfLines={1}>
                   {c.other_name}
                 </Text>
                 <Text style={[styles.time, unread && { color: colors.primary }]}>{listTime(c.last_at)}</Text>
               </View>
-              <Text style={styles.item} numberOfLines={1}>
+              <Text className="text-[13px] font-body text-muted" numberOfLines={1}>
                 {c.i_am_owner ? t('Për postimin tënd: ') : ''}
                 {c.item_title}
               </Text>
-              <View style={styles.top}>
+              <View className="flex-row items-center gap-1.5">
                 {!claimText && c.last_sender === me && c.last_body && <Ticks state={tickState(c.last_at, c)} size={15} />}
                 <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
                   {preview}
                 </Text>
                 {unread && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{c.unread}</Text>
+                  <View className="min-w-[22px] h-[22px] px-1.5 rounded-[11px] bg-primary items-center justify-center">
+                    <Text className="text-[12px] font-strong text-on-primary">{c.unread}</Text>
                   </View>
                 )}
               </View>
@@ -85,14 +85,9 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: ink(0.06) },
   rowHover: { backgroundColor: colors.surfaceHover },
   rowOn: { backgroundColor: colors.primaryLight },
-  main: { flex: 1, minWidth: 0, gap: 2 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flex: 1, fontSize: 16, fontFamily: font.medium, color: colors.text },
   strong: { color: colors.text },
   time: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
-  item: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   preview: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
   previewUnread: { fontFamily: font.medium },
-  badge: { minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontSize: 12, fontFamily: font.medium, color: colors.onPrimary },
 });

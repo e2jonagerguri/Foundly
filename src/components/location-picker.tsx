@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableSta
 import { Field } from '@/components/form';
 import { MapPicker } from '@/components/map-picker';
 import { CITY_CENTERS, KOSOVO, myPosition, nearestCity, placeName, searchPlace, type LatLng } from '@/lib/geo';
-import { colors, font, tint } from '@/theme';
+import { colors, tint } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -104,7 +104,7 @@ export function LocationPicker({
   }
 
   return (
-    <View style={styles.wrap}>
+    <View className="gap-2.5">
       <View>
         <Field
           label={label}
@@ -124,34 +124,34 @@ export function LocationPicker({
       {!open ? (
         <Pressable role="button" onPress={() => setOpen(true)} style={(s: Hover) => [styles.openBtn, s.hovered && styles.openBtnHover]}>
           <MapPin size={18} color={colors.primary} />
-          <Text style={styles.openText}>{value.point ? t('Vendi është shënuar në hartë. Ndrysho') : t('Shëno vendin në hartë')}</Text>
+          <Text className="text-[15px] font-strong text-primary">{value.point ? t('Vendi është shënuar në hartë. Ndrysho') : t('Shëno vendin në hartë')}</Text>
         </Pressable>
       ) : (
-        <View style={styles.mapArea}>
-          <View style={styles.tools}>
+        <View className="gap-2.5">
+          <View className="flex-row flex-wrap items-center gap-2.5">
             <Pressable role="button" onPress={locate} style={(s: Hover) => [styles.tool, s.hovered && styles.toolHover]}>
               {busy === 'locate' ? <ActivityIndicator size="small" color={colors.primary} /> : <LocateFixed size={18} color={colors.primary} />}
-              <Text style={styles.toolText}>{t('Përdor vendndodhjen time')}</Text>
+              <Text className="text-[14px] font-strong text-primary">{t('Përdor vendndodhjen time')}</Text>
             </Pressable>
-            <Text style={styles.help}>{t('ose kliko vendin në hartë')}</Text>
+            <Text className="text-[14px] font-body text-text">{t('ose kliko vendin në hartë')}</Text>
           </View>
           <MapPicker center={view} marker={value.point} onPick={(p) => save(p, true)} />
-          <View style={styles.status} aria-live="polite">
+          <View className="flex-row items-center gap-1.5" aria-live="polite">
             {value.point ? (
               <>
                 <Check size={16} color={colors.found} />
-                <Text style={styles.statusText}>
+                <Text className="flex-1 text-[14px] font-body text-text">
                   {busy === 'name' ? t('Vendi u ruajt. Po gjej emrin e rrugës…') : t('Vendi u ruajt në hartë. Mund ta ndryshosh duke klikuar diku tjetër.')}
                 </Text>
               </>
             ) : (
-              <Text style={styles.statusText}>{t('Ende pa vend në hartë. Është opsionale, por ndihmon shumë.')}</Text>
+              <Text className="flex-1 text-[14px] font-body text-text">{t('Ende pa vend në hartë. Është opsionale, por ndihmon shumë.')}</Text>
             )}
           </View>
-          {note && <Text style={styles.note}>{note}</Text>}
+          {note && <Text className="text-[14px] font-strong text-text">{note}</Text>}
           {value.point && (
-            <Pressable role="button" onPress={() => onChange({ text: value.text, point: null })} style={styles.clear}>
-              <Text style={styles.clearText}>{t('Hiqe pikën nga harta')}</Text>
+            <Pressable role="button" onPress={() => onChange({ text: value.text, point: null })} className="self-start min-h-11 justify-center">
+              <Text className="text-[14px] font-strong text-lost underline">{t('Hiqe pikën nga harta')}</Text>
             </Pressable>
           )}
         </View>
@@ -161,21 +161,10 @@ export function LocationPicker({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
   searchBtn: { position: 'absolute', right: 4, bottom: 4, width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   searchBtnHover: { backgroundColor: colors.primaryLight },
   openBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
   openBtnHover: { borderColor: colors.primary },
-  openText: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
-  mapArea: { gap: 10 },
-  tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.primaryLight },
   toolHover: { backgroundColor: colors.primaryTint },
-  toolText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
-  help: { fontSize: 14, fontFamily: font.regular, color: colors.text },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statusText: { flex: 1, fontSize: 14, fontFamily: font.regular, color: colors.text },
-  note: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  clear: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  clearText: { fontSize: 14, fontFamily: font.medium, color: colors.lost, textDecorationLine: 'underline' },
 });

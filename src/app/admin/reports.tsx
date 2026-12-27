@@ -11,7 +11,7 @@ import { closeReportsForItem, deleteItem, listReports, setBlocked, setItemStatus
 import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Report } from '@/lib/types';
-import { colors, font, ink, panel } from '@/theme';
+import { colors, panel } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Tab = 'open' | 'closed';
@@ -58,7 +58,7 @@ export default function AdminReports() {
       {tab === 'open' && (
         <>
           {open.data && posts.length === 0 && (
-            <View style={styles.card}>
+            <View className="overflow-hidden" style={styles.card}>
               <EmptyState
                 icon={<ShieldCheck size={22} color={colors.primary} />}
                 title={t('Asgjë për të shqyrtuar')}
@@ -71,29 +71,29 @@ export default function AdminReports() {
             const itemId = list[0].item_id;
             const ownerId = it?.owner_id;
             return (
-              <View key={itemId} style={styles.card}>
+              <View key={itemId} className="overflow-hidden" style={styles.card}>
                 <Row onPress={() => router.push(`/item/${itemId}`)}>
-                  {it ? <ItemThumb kind={it.kind} photos={it.photos} category={it.category} size={52} /> : <View style={styles.gone} />}
-                  <View style={styles.info}>
-                    <View style={styles.titleRow}>
-                      <Text style={styles.title}>{it?.title ?? t('Postim i fshirë')}</Text>
+                  {it ? <ItemThumb kind={it.kind} photos={it.photos} category={it.category} size={52} /> : <View className="w-[52px] h-[52px] rounded-[12px] bg-bg" />}
+                  <View className="flex-1 min-w-[200px] gap-1">
+                    <View className="flex-row items-center gap-2 flex-wrap">
+                      <Text className="text-[16px] font-strong text-text">{it?.title ?? t('Postim i fshirë')}</Text>
                       {it && <KindTag kind={it.kind} />}
                       {it?.status && (it.status === 'rejected' ? <Pill label={t('Jo publik')} bg={colors.lostBg} color={colors.lost} /> : <StatusTag status={it.status} />)}
                     </View>
-                    <Text style={styles.muted}>
+                    <Text className="font-body text-[13px] text-muted">
                       {t('{n} raportime · i fundit {time}', { n: list.length, time: timeAgo(list[0].created_at) })}
                     </Text>
                   </View>
                 </Row>
 
-                <View style={styles.reasons}>
+                <View className="gap-3.5 px-5 py-4 bg-surface-hover border-t border-t-ink-6">
                   {list.map((r) => (
-                    <View key={r.id} style={styles.reason}>
-                      <View style={styles.dot} />
+                    <View key={r.id} className="flex-row gap-3">
+                      <View className="w-2 h-2 rounded-[4px] mt-[7px] bg-lost" />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={styles.reasonTitle}>{r.reason}</Text>
-                        {!!r.comment && <Text style={styles.comment}>“{r.comment}”</Text>}
-                        <Text style={styles.muted}>
+                        <Text className="text-[15px] font-strong text-text">{r.reason}</Text>
+                        {!!r.comment && <Text className="text-[14px] leading-[20px] font-body text-text">“{r.comment}”</Text>}
+                        <Text className="font-body text-[13px] text-muted">
                           {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
                         </Text>
                       </View>
@@ -101,7 +101,7 @@ export default function AdminReports() {
                   ))}
                 </View>
 
-                <View style={styles.actions}>
+                <View className="flex-row flex-wrap items-center gap-2 px-5 py-3.5 border-t border-t-ink-6">
                   <Button small variant="secondary" icon={<Check size={15} color={colors.text} />} label={t('Mbyll pa veprim')} onPress={() => run(() => closeReportsForItem(itemId), t('Raportimet u mbyllën'))} />
                   {it?.status === 'approved' && (
                     <Button
@@ -152,9 +152,9 @@ export default function AdminReports() {
           {closed.data?.length === 0 && <EmptyState icon={<Check size={22} color={colors.primary} />} title={t('Ende asnjë raportim i mbyllur')} />}
           {closed.data?.map((r) => (
             <Row key={r.id} onPress={r.item ? () => router.push(`/item/${r.item_id}`) : undefined}>
-              <View style={styles.info}>
-                <Text style={styles.reasonTitle}>{r.reason}</Text>
-                <Text style={styles.muted}>
+              <View className="flex-1 min-w-[200px] gap-1">
+                <Text className="text-[15px] font-strong text-text">{r.reason}</Text>
+                <Text className="font-body text-[13px] text-muted">
                   “{r.item?.title ?? t('Postim i fshirë')}” · {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
                 </Text>
               </View>
@@ -168,16 +168,5 @@ export default function AdminReports() {
 }
 
 const styles = StyleSheet.create({
-  card: { ...panel, overflow: 'hidden' },
-  gone: { width: 52, height: 52, borderRadius: 12, backgroundColor: colors.bg },
-  info: { flex: 1, minWidth: 200, gap: 4 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  title: { fontSize: 16, fontFamily: font.medium, color: colors.text },
-  muted: { fontFamily: font.regular, fontSize: 13, color: colors.muted },
-  reasons: { gap: 14, paddingHorizontal: 20, paddingVertical: 16, backgroundColor: colors.surfaceHover, borderTopWidth: 1, borderTopColor: ink(0.06) },
-  reason: { flexDirection: 'row', gap: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7, backgroundColor: colors.lost },
-  reasonTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  comment: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 14, borderTopWidth: 1, borderTopColor: ink(0.06) },
+  card: { ...panel },
 });

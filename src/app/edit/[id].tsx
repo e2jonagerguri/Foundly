@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Lock } from 'lucide-react-native';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { PostForm } from '@/components/post-form';
@@ -10,7 +10,7 @@ import { useQuery } from '@/hooks/use-query';
 import { getItem } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
-import { colors, font } from '@/theme';
+import { colors } from '@/theme';
 
 /** /edit/:id — the owner changes their post. */
 export default function EditPostScreen() {
@@ -24,7 +24,7 @@ export default function EditPostScreen() {
   let body;
   if (loading || !profile) {
     body = (
-      <View style={styles.center}>
+      <View className="flex-1 items-center justify-center gap-3 p-6">
         <ActivityIndicator color={colors.primary} />
       </View>
     );
@@ -37,7 +37,7 @@ export default function EditPostScreen() {
   }
 
   return (
-    <View style={styles.page}>
+    <View className="flex-1 bg-bg">
       {wide && profile && <UserTopNav />}
       {body}
     </View>
@@ -47,21 +47,14 @@ export default function EditPostScreen() {
 function Notice({ title, text, back }: { title: string; text: string; back: () => void }) {
   const t = useT();
   return (
-    <View style={styles.center}>
-      <View style={styles.icon}>
+    <View className="flex-1 items-center justify-center gap-3 p-6">
+      <View className="w-[52px] h-[52px] rounded-[16px] items-center justify-center bg-card">
         <Lock size={22} color={colors.muted} />
       </View>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.text}>{text}</Text>
+      <Text className="text-[18px] font-strong text-text text-center">{title}</Text>
+      <Text className="text-[14.5px] leading-[21px] font-body text-muted text-center max-w-[380px]">{text}</Text>
       <Button variant="secondary" label={t('Kthehu')} onPress={back} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  icon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
-  title: { fontSize: 18, fontFamily: font.medium, color: colors.text, textAlign: 'center' },
-  text: { fontSize: 14.5, lineHeight: 21, fontFamily: font.regular, color: colors.muted, textAlign: 'center', maxWidth: 380 },
-});

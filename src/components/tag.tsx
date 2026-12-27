@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { t, useT } from '@/lib/i18n';
 import type { ItemKind, ItemStatus } from '@/lib/types';
-import { font, colors, radius } from '@/theme';
+import { colors } from '@/theme';
 
 export function KindTag({ kind }: { kind: ItemKind }) {
   const lost = kind === 'lost';
@@ -26,13 +26,9 @@ export function StatusTag({ status }: { status: ItemStatus }) {
 
 export function Pill({ label, bg, color}: { label: string; bg: string; color: string }) {
   return (
-    <View style={[styles.pill, { backgroundColor: bg }]}>
-      <Text style={[styles.text, { color }]}>{label}</Text>
+    <View className="self-start px-2.5 py-[3px] rounded-full" style={{ backgroundColor: bg }}>
+      <Text className="text-[12px] font-strong" style={{ color }}>{label}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  pill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
-  text: { fontSize: 12, fontFamily: font.medium },
-});

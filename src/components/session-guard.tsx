@@ -8,7 +8,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Avatar } from '@/components/avatar';
 import { Dialog } from '@/components/dialog';
 import { useAuth } from '@/lib/auth';
-import { colors, font } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Signed in, but nothing touched for this long: sign out on this device. */
@@ -198,7 +198,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
           visual={
             <View>
               <Avatar name={profile.full_name} size={72} />
-              <View style={styles.badge}>
+              <View className="absolute -right-0.5 -bottom-0.5 w-7 h-7 rounded-[14px] border-[3px] border-card bg-primary items-center justify-center">
                 <ShieldCheck size={16} color={colors.onPrimary} />
               </View>
             </View>
@@ -247,24 +247,8 @@ function Countdown({ seconds, total }: { seconds: number; total: number }) {
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text style={styles.count}>{seconds}</Text>
+      <Text className="text-[24px] font-strong tracking-[-0.5px] text-text">{seconds}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  badge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 3,
-    borderColor: colors.card,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  count: { fontSize: 24, fontFamily: font.medium, letterSpacing: -0.5, color: colors.text },
-});

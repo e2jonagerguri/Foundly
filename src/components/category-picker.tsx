@@ -49,11 +49,11 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
   const { width } = useLayout();
   const across = width < 420 ? 3 : 4;
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label} nativeID="cat-label">
+    <View className="gap-2.5">
+      <Text className="text-[14px] font-strong text-text" nativeID="cat-label">
         {t('Kategoria')}
       </Text>
-      <View style={styles.grid} role="radiogroup" aria-labelledby="cat-label">
+      <View className="flex-row flex-wrap gap-2 justify-between" role="radiogroup" aria-labelledby="cat-label">
         {CATEGORIES.map((c) => {
           const Icon = CATEGORY_ICONS[c.key] ?? Package;
           const on = value === c.key;
@@ -85,9 +85,6 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
   tile: {
     flexGrow: 0,
     minHeight: 84,

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallb
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { useLayout } from '@/hooks/use-layout';
-import { colors, font, ink, type } from '@/theme';
+import { colors, ink, type } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Page wrapper: safe area, background, the page grid (one container), optional closing actions in the flow. */
@@ -25,7 +25,7 @@ export function Screen({
   const body = (
     <>
       {children}
-      {footer && <View style={styles.actions}>{footer}</View>}
+      {footer && <View className="flex-row gap-3 pt-1">{footer}</View>}
     </>
   );
   return (
@@ -44,12 +44,12 @@ export function Screen({
 /** Large page title with an optional line under it and an optional control on the right. */
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
-    <View style={styles.pageHeader}>
+    <View className="flex-row items-end gap-3 pt-1">
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={type.title} accessibilityRole="header">
           {title}
         </Text>
-        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        {subtitle && <Text className="text-[15px] font-body text-text">{subtitle}</Text>}
       </View>
       {right}
     </View>
@@ -58,9 +58,9 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
 
 export function BackHeader({ title }: { title: string }) {
   return (
-    <View style={styles.header}>
+    <View className="flex-row items-center gap-3">
       <BackButton />
-      <Text style={styles.headerTitle} accessibilityRole="header">
+      <Text className="text-[19px] font-strong tracking-[-0.4px] text-text" accessibilityRole="header">
         {title}
       </Text>
     </View>
@@ -88,10 +88,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingTop: 20, paddingBottom: 32, gap: 16 },
   contentWide: { paddingTop: 40, paddingBottom: 64, gap: 24 },
-  actions: { flexDirection: 'row', gap: 12, paddingTop: 4 },
-  pageHeader: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingTop: 4 },
-  subtitle: { fontSize: 15, fontFamily: font.regular, color: colors.text },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: {
     width: 44,
     height: 44,
@@ -103,5 +99,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backFloating: { borderColor: 'transparent', boxShadow: '0 6px 16px -8px rgba(43,47,54,0.35)' },
-  headerTitle: { fontSize: 19, fontFamily: font.medium, letterSpacing: -0.4, color: colors.text },
 });

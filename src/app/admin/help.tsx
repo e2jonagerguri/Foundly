@@ -11,7 +11,7 @@ import { timeAgo } from '@/lib/format';
 import { t, useT } from '@/lib/i18n';
 import { notify } from '@/lib/notify';
 import type { SupportRequest } from '@/lib/types';
-import { colors, font, ink, panel } from '@/theme';
+import { colors, font, panel } from '@/theme';
 
 type Tab = 'open' | 'answered' | 'closed';
 const TOPIC: Record<SupportRequest['topic'], { label: string; urgent?: boolean }> = {
@@ -43,12 +43,12 @@ export default function AdminHelp() {
         ]}
       />
       {error && (
-        <View style={styles.card}>
+        <View className="rounded-[20px] p-5 gap-3.5 overflow-hidden" style={styles.card}>
           <EmptyState icon={<LifeBuoy size={22} color={colors.lost} />} title={t('Kërkesat nuk u ngarkuan')} text={error} />
         </View>
       )}
       {data && shown.length === 0 && (
-        <View style={styles.card}>
+        <View className="rounded-[20px] p-5 gap-3.5 overflow-hidden" style={styles.card}>
           <EmptyState
             icon={<LifeBuoy size={22} color={colors.primary} />}
             title={tab === 'open' ? t('Asnjë kërkesë e hapur') : t('Asgjë këtu ende')}
@@ -82,21 +82,21 @@ function RequestCard({ r, onDone }: { r: SupportRequest; onDone: () => void }) {
   }
 
   return (
-    <View style={styles.card}>
-      <View style={styles.head}>
+    <View className="rounded-[20px] p-5 gap-3.5 overflow-hidden" style={styles.card}>
+      <View className="flex-row items-center gap-3 flex-wrap">
         <Avatar name={r.user?.full_name || '?'} size={40} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.name}>{r.user?.full_name || t('një përdorues')}</Text>
-          <Text style={styles.muted}>{timeAgo(r.created_at)}</Text>
+          <Text className="text-[15px] font-strong text-text">{r.user?.full_name || t('një përdorues')}</Text>
+          <Text className="text-[13px] font-body text-muted">{timeAgo(r.created_at)}</Text>
         </View>
         <Text style={[styles.topic, topic.urgent && styles.topicUrgent]}>{t(topic.label)}</Text>
       </View>
-      <Text style={styles.message}>{r.message}</Text>
+      <Text className="text-[15px] leading-[22px] font-body text-text">{r.message}</Text>
 
       {r.status === 'closed' ? (
         <>
           {!!r.admin_reply && <Reply text={r.admin_reply} at={r.answered_at} />}
-          <View style={styles.actions}>
+          <View className="flex-row justify-end gap-2 flex-wrap">
             <Button small variant="secondary" icon={<RotateCcw size={15} color={colors.text} />} label={t('Rihape')} loading={busy} onPress={() => run(() => setSupportStatus(r.id, 'open'), t('Kërkesa u rihap'))} />
           </View>
         </>
@@ -111,9 +111,9 @@ function RequestCard({ r, onDone }: { r: SupportRequest; onDone: () => void }) {
             placeholder={t('Shkruaj përgjigjen për përdoruesin…')}
             placeholderTextColor={colors.muted}
             aria-label={t('Përgjigjja')}
-            style={styles.input}
+            className="min-h-[90px] p-3.5 rounded-[14px] border border-ink-14 bg-card text-[15px] leading-[21px] font-body text-text" style={styles.input}
           />
-          <View style={styles.actions}>
+          <View className="flex-row justify-end gap-2 flex-wrap">
             <Button
               small
               variant="secondary"
@@ -139,39 +139,19 @@ function RequestCard({ r, onDone }: { r: SupportRequest; onDone: () => void }) {
 
 function Reply({ text, at }: { text: string; at: string | null }) {
   return (
-    <View style={styles.reply}>
-      <Text style={styles.replyWho}>
+    <View className="gap-1 p-3 rounded-[12px] bg-primary-light border-l-[3px] border-l-primary">
+      <Text className="text-[12px] font-strong text-primary">
         {t('Ekipi i Foundly')}
         {at ? ` · ${timeAgo(at)}` : ''}
       </Text>
-      <Text style={styles.message}>{text}</Text>
+      <Text className="text-[15px] leading-[22px] font-body text-text">{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { ...panel, borderRadius: 20, padding: 20, gap: 14, overflow: 'hidden' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
-  name: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  muted: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  card: { ...panel },
   topic: { fontSize: 12, fontFamily: font.medium, color: colors.textSoft, backgroundColor: colors.sunken, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: 'hidden' },
   topicUrgent: { color: colors.lost, backgroundColor: colors.lostBg },
-  message: { fontSize: 15, lineHeight: 22, fontFamily: font.regular, color: colors.text },
-  reply: { gap: 4, padding: 12, borderRadius: 12, backgroundColor: colors.primaryLight, borderLeftWidth: 3, borderLeftColor: colors.primary },
-  replyWho: { fontSize: 12, fontFamily: font.medium, color: colors.primary },
-  input: {
-    minHeight: 90,
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: ink(0.14),
-    backgroundColor: colors.card,
-    fontSize: 15,
-    lineHeight: 21,
-    fontFamily: font.regular,
-    color: colors.text,
-    textAlignVertical: 'top',
-    outlineStyle: 'none',
-  } as object,
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' },
+  input: { textAlignVertical: 'top', outlineStyle: 'none' } as object,
 });

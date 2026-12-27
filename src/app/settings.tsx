@@ -73,16 +73,16 @@ export default function SettingsScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       {wide && <UserTopNav />}
       <ScrollView ref={scroll} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[styles.page, { paddingHorizontal: pad }, wide && styles.pageWide]} keyboardShouldPersistTaps="handled">
-        <View style={styles.head}>
+        <View className="flex-row items-center gap-3.5">
           <BackButton />
-          <Text style={styles.title} accessibilityRole="header">
+          <Text className="text-[28px] leading-[32px] font-strong tracking-[-0.8px] text-text" accessibilityRole="header">
             {t('Cilësimet')}
           </Text>
         </View>
 
         <View style={wide ? styles.columns : undefined} onLayout={(e) => setColY(e.nativeEvent.layout.y)}>
           {wide && (
-            <View style={styles.side} role="navigation" aria-label={t('Cilësimet')}>
+            <View className="w-[220px] gap-0.5" style={styles.side} role="navigation" aria-label={t('Cilësimet')}>
               <Animated.View pointerEvents="none" style={[styles.pill, active === 'danger' && { backgroundColor: colors.lostBg }, { transform: [{ translateY: bar }] }]}>
                 <View style={[styles.pillLine, active === 'danger' && { backgroundColor: colors.lost }]} />
               </Animated.View>
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
             </View>
           )}
 
-          <View style={styles.main}>
+          <View className="flex-1 gap-5 max-w-[760px] min-w-0">
             <View {...at('account')}>
               <AccountSection />
             </View>
@@ -137,7 +137,7 @@ export default function SettingsScreen() {
                 }}
               />
             </View>
-            <Text style={styles.foot}>
+            <Text className="text-[13px] font-body text-muted text-center pt-2">
               Foundly · {profile.full_name} · {t('Anëtar/e që nga {date}', { date: monthYear(profile.created_at) })}
             </Text>
             <LegalLinks center />
@@ -166,16 +166,16 @@ function AccountSection() {
 
   return (
     <Card icon={UserRound} title={t('Llogaria')}>
-      <View style={styles.who}>
+      <View className="flex-row items-center gap-3.5">
         <Avatar name={name || profile!.full_name} size={56} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.whoName}>{name || profile!.full_name}</Text>
-          <Text style={styles.muted}>{t('Anëtar/e që nga {date}', { date: monthYear(profile!.created_at) })}</Text>
+          <Text className="text-[18px] font-strong tracking-[-0.3px] text-text">{name || profile!.full_name}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Anëtar/e që nga {date}', { date: monthYear(profile!.created_at) })}</Text>
         </View>
       </View>
       <Field label={t('Emri dhe mbiemri')} value={name} onChangeText={setName} />
       <CityPicker label={t('Qyteti')} value={city} onChange={setCity} />
-      <View style={styles.rowEnd}>
+      <View className="flex-row justify-end items-center gap-2 flex-wrap">
         <Button
           label={t('Ruaj ndryshimet')}
           disabled={!dirty}
@@ -195,29 +195,29 @@ function AccountSection() {
         />
       </View>
 
-      <View style={styles.divider} />
-      <View style={styles.line}>
-        <View style={styles.lineIcon}>
+      <View className="h-px bg-ink-7 -mx-5" />
+      <View className="flex-row items-center gap-3.5 flex-wrap">
+        <View className="w-10 h-10 rounded-[20px] bg-hover items-center justify-center">
           <Mail size={18} color={colors.text} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.lineTitle}>{t('Email')}</Text>
-          <Text style={styles.muted}>{email ?? '…'}</Text>
+          <Text className="text-[15px] font-strong text-text">{t('Email')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{email ?? '…'}</Text>
         </View>
         {!editingEmail && <Button small variant="secondary" label={t('Ndrysho')} onPress={() => setEditingEmail(true)} />}
       </View>
       {editingEmail && (
-        <View style={styles.inset}>
+        <View className="gap-3.5 p-4 rounded-[16px] bg-surface-hover border border-ink-6">
           {sent ? (
             <>
-              <Text style={styles.lineTitle}>{t('Kontrollo email-in e ri')}</Text>
-              <Text style={styles.body}>{t('Hape lidhjen që të dërguam për ta konfirmuar ndryshimin.')}</Text>
+              <Text className="text-[15px] font-strong text-text">{t('Kontrollo email-in e ri')}</Text>
+              <Text className="text-[14px] leading-[20px] font-body text-text">{t('Hape lidhjen që të dërguam për ta konfirmuar ndryshimin.')}</Text>
             </>
           ) : (
             <>
               <Field label={t('Email-i i ri')} value={newEmail} onChangeText={setNewEmail} keyboardType="email-address" autoCapitalize="none" placeholder="emri@shembull.com" />
-              <Text style={styles.muted}>{t('Të dërgojmë një lidhje konfirmimi te adresa e re. Email-i ndryshon pasi ta hapësh.')}</Text>
-              <View style={styles.rowEnd}>
+              <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Të dërgojmë një lidhje konfirmimi te adresa e re. Email-i ndryshon pasi ta hapësh.')}</Text>
+              <View className="flex-row justify-end items-center gap-2 flex-wrap">
                 <Button small variant="secondary" label={t('Anulo')} onPress={() => setEditingEmail(false)} />
                 <Button
                   small
@@ -259,18 +259,18 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
 
   return (
     <Card icon={KeyRound} title={t('Siguria')}>
-      <View style={styles.line}>
-        <View style={styles.lineIcon}>
+      <View className="flex-row items-center gap-3.5 flex-wrap">
+        <View className="w-10 h-10 rounded-[20px] bg-hover items-center justify-center">
           <KeyRound size={18} color={colors.text} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.lineTitle}>{t('Ndrysho fjalëkalimin')}</Text>
-          <Text style={styles.muted}>{t('Të paktën 8 shenja.')}</Text>
+          <Text className="text-[15px] font-strong text-text">{t('Ndrysho fjalëkalimin')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Të paktën 8 shenja.')}</Text>
         </View>
         {!open && <Button small variant="secondary" label={t('Ndrysho')} onPress={() => setOpen(true)} />}
       </View>
       {open && (
-        <View style={styles.inset}>
+        <View className="gap-3.5 p-4 rounded-[16px] bg-surface-hover border border-ink-6">
           <View style={{ gap: 4 }}>
             <Field label={t('Fjalëkalimi i tanishëm')} value={current} onChangeText={setCurrent} secureTextEntry={!show} autoCapitalize="none" autoComplete="current-password" />
             <Pressable
@@ -286,23 +286,23 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
                 }
               }}
               style={(s: Hover) => [styles.forgot, s.hovered && { opacity: 0.75 }]}>
-              <Text style={styles.toolText}>{t('Nuk e mban mend? Dërgo lidhje në email')}</Text>
+              <Text className="text-[13px] font-strong text-primary">{t('Nuk e mban mend? Dërgo lidhje në email')}</Text>
             </Pressable>
           </View>
           <View style={{ gap: 6 }}>
             <Field label={t('Fjalëkalimi i ri')} value={next} onChangeText={setNext} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" />
-            {tried && errNext && <Text style={styles.err}>{errNext}</Text>}
+            {tried && errNext && <Text className="text-[13px] font-body text-lost">{errNext}</Text>}
           </View>
           <View style={{ gap: 6 }}>
             <Field label={t('Përsërite fjalëkalimin e ri')} value={again} onChangeText={setAgain} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" />
-            {tried && errAgain && <Text style={styles.err}>{errAgain}</Text>}
+            {tried && errAgain && <Text className="text-[13px] font-body text-lost">{errAgain}</Text>}
           </View>
-          <View style={styles.rowBetween}>
+          <View className="flex-row justify-between items-center gap-2 flex-wrap">
             <Pressable onPress={() => setShow((v) => !v)} style={(s: Hover) => [styles.tool, s.hovered && { backgroundColor: colors.primaryLight }]}>
               {show ? <EyeOff size={16} color={colors.primary} /> : <Eye size={16} color={colors.primary} />}
-              <Text style={styles.toolText}>{show ? t('Fshihi') : t('Shfaqi')}</Text>
+              <Text className="text-[13px] font-strong text-primary">{show ? t('Fshihi') : t('Shfaqi')}</Text>
             </Pressable>
-            <View style={styles.rowEnd}>
+            <View className="flex-row justify-end items-center gap-2 flex-wrap">
               <Button small variant="secondary" label={t('Anulo')} onPress={() => setOpen(false)} />
               <Button
                 small
@@ -331,25 +331,25 @@ function SecuritySection({ onSignOutAll }: { onSignOutAll: () => void }) {
           </View>
         </View>
       )}
-      <View style={styles.divider} />
-      <View style={styles.line}>
-        <View style={styles.lineIcon}>
+      <View className="h-px bg-ink-7 -mx-5" />
+      <View className="flex-row items-center gap-3.5 flex-wrap">
+        <View className="w-10 h-10 rounded-[20px] bg-hover items-center justify-center">
           <LogOut size={18} color={colors.text} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.lineTitle}>{t('Dil nga të gjitha pajisjet')}</Text>
-          <Text style={styles.muted}>{t('Del nga çdo telefon dhe kompjuter ku je i kyçur, edhe nga ky.')}</Text>
+          <Text className="text-[15px] font-strong text-text">{t('Dil nga të gjitha pajisjet')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Del nga çdo telefon dhe kompjuter ku je i kyçur, edhe nga ky.')}</Text>
         </View>
         <Button small variant="secondary" label={t('Dil kudo')} onPress={onSignOutAll} />
       </View>
-      <View style={styles.divider} />
-      <View style={styles.line}>
-        <View style={styles.lineIcon}>
+      <View className="h-px bg-ink-7 -mx-5" />
+      <View className="flex-row items-center gap-3.5 flex-wrap">
+        <View className="w-10 h-10 rounded-[20px] bg-hover items-center justify-center">
           <Download size={18} color={colors.text} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.lineTitle}>{t('Shkarko të dhënat e mia')}</Text>
-          <Text style={styles.muted}>{t('Një skedar me gjithçka që Foundly ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.')}</Text>
+          <Text className="text-[15px] font-strong text-text">{t('Shkarko të dhënat e mia')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Një skedar me gjithçka që Foundly ruan për ty: llogarinë, postimet, bisedat dhe kërkesat.')}</Text>
         </View>
         <Button
           small
@@ -382,15 +382,15 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
   ];
   return (
     <Card icon={Palette} title={t('Pamja')} note={t('Ruhet në këtë pajisje')}>
-      <Text style={styles.label}>{t('Tema')}</Text>
-      <View style={styles.choices} role="radiogroup" aria-label={t('Tema')}>
+      <Text className="text-[14px] font-strong text-text">{t('Tema')}</Text>
+      <View className="flex-row flex-wrap gap-3" role="radiogroup" aria-label={t('Tema')}>
         {themes.map((th) => {
           const on = p.theme === th.key;
           const Icon = th.icon;
           return (
             <Pressable key={th.key} role="radio" aria-checked={on} onPress={() => setPrefs({ theme: th.key })} style={(s: Hover) => [styles.choice, on && styles.choiceOn, !on && s.hovered && styles.choiceHover]}>
               <Preview kind={th.preview} accent={p.accent} />
-              <View style={styles.choiceLabel}>
+              <View className="flex-row items-center gap-2 px-3 py-2.5">
                 <Icon size={16} color={on ? colors.primary : colors.text} />
                 <Text style={[styles.choiceText, on && { color: colors.primary }]}>{th.label}</Text>
                 {on && <Check size={16} color={colors.primary} style={{ marginLeft: 'auto' }} />}
@@ -401,21 +401,21 @@ function AppearanceSection({ prefs: p }: { prefs: Prefs }) {
       </View>
 
       <View style={{ gap: 4, marginTop: 4 }}>
-        <Text style={styles.label}>{t('Ngjyra kryesore')}</Text>
-        <Text style={styles.muted}>{t('Ngjyra e butonave, lidhjeve dhe zgjedhjeve.')}</Text>
+        <Text className="text-[14px] font-strong text-text">{t('Ngjyra kryesore')}</Text>
+        <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Ngjyra e butonave, lidhjeve dhe zgjedhjeve.')}</Text>
       </View>
-      <View style={styles.swatches} role="radiogroup" aria-label={t('Ngjyra kryesore')}>
+      <View className="flex-row flex-wrap gap-2.5" role="radiogroup" aria-label={t('Ngjyra kryesore')}>
         {(Object.keys(ACCENTS) as AccentKey[]).map((k) => {
           const on = p.accent === k;
           return (
             <Pressable key={k} role="radio" aria-checked={on} aria-label={t(ACCENTS[k].label)} onPress={() => setPrefs({ accent: k })} style={(s: Hover) => [styles.swatchWrap, on && styles.swatchOn, s.hovered && !on && { borderColor: ink(0.2) }]}>
-              <View style={[styles.swatch, { backgroundColor: ACCENTS[k].light.primary }]}>{on && <Check size={18} color="#FFFFFF" />}</View>
+              <View className="w-10 h-10 rounded-[20px] items-center justify-center" style={[styles.swatch, { backgroundColor: ACCENTS[k].light.primary }]}>{on && <Check size={18} color="#FFFFFF" />}</View>
               <Text style={[styles.swatchText, on && { color: colors.text }]}>{t(ACCENTS[k].label)}</Text>
             </Pressable>
           );
         })}
       </View>
-      {!WEB && <Text style={styles.notice}>{t('Tema e errët dhe ngjyrat vlejnë tani në web. Në aplikacionin e telefonit vijnë së shpejti.')}</Text>}
+      {!WEB && <Text className="text-[13px] leading-[18px] font-body text-text p-3 rounded-[12px] bg-sunken">{t('Tema e errët dhe ngjyrat vlejnë tani në web. Në aplikacionin e telefonit vijnë së shpejti.')}</Text>}
     </Card>
   );
 }
@@ -428,7 +428,7 @@ function LanguageSection({ prefs: p }: { prefs: Prefs }) {
   ];
   return (
     <Card icon={Globe} title={t('Gjuha')} note={t('Ruhet në këtë pajisje')}>
-      <View style={styles.choices} role="radiogroup" aria-label={t('Gjuha')}>
+      <View className="flex-row flex-wrap gap-3" role="radiogroup" aria-label={t('Gjuha')}>
         {langs.map((l) => {
           const on = p.lang === l.key;
           return (
@@ -443,7 +443,7 @@ function LanguageSection({ prefs: p }: { prefs: Prefs }) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.choiceText, on && { color: colors.primary }]}>{l.label}</Text>
-                <Text style={styles.muted}>{l.native}</Text>
+                <Text className="text-[13px] leading-[18px] font-body text-muted">{l.native}</Text>
               </View>
               {on && <Check size={18} color={colors.primary} />}
             </Pressable>
@@ -461,18 +461,18 @@ function DangerSection({ admin, onDelete }: { admin: boolean; onDelete: () => Pr
   const [busy, setBusy] = useState(false);
   return (
     <Card icon={TriangleAlert} title={t('Zona e rrezikut')} note={t('Veprime që nuk kthehen mbrapsht')}>
-      <View style={styles.dangerRow}>
-        <View style={styles.dangerEdge} />
+      <View className="flex-row items-center flex-wrap gap-3.5 py-3.5 pl-[18px] pr-3.5 rounded-[14px] border border-ink-8 bg-bg overflow-hidden">
+        <View className="absolute left-0 top-0 bottom-0 w-[3px] bg-lost" />
         <View style={{ flex: 1, gap: 3, minWidth: 200 }}>
-          <Text style={styles.lineTitle}>{t('Fshi llogarinë')}</Text>
-          <Text style={styles.muted}>
+          <Text className="text-[15px] font-strong text-text">{t('Fshi llogarinë')}</Text>
+          <Text className="text-[13px] leading-[18px] font-body text-muted">
             {admin ? t('Llogaritë e adminëve nuk fshihen. Një admin tjetër duhet të të heqë më parë rolin e adminit.') : t('Fshihen llogaria, postimet, fotot dhe bisedat e tua.')}
           </Text>
         </View>
         {admin ? (
-          <View style={styles.lockPill}>
+          <View className="flex-row items-center gap-1.5 px-2.5 h-[30px] rounded-full bg-ink-6">
             <Lock size={13} color={colors.muted} />
-            <Text style={styles.lockPillText}>{t('E mbyllur për adminët')}</Text>
+            <Text className="text-[12.5px] font-strong text-muted">{t('E mbyllur për adminët')}</Text>
           </View>
         ) : (
           !open && <Button small variant="dangerOutline" icon={<Trash2 size={15} color={colors.lost} />} label={t('Fshi llogarinë')} onPress={() => setOpen(true)} />
@@ -480,8 +480,8 @@ function DangerSection({ admin, onDelete }: { admin: boolean; onDelete: () => Pr
       </View>
       {open && (
         <View style={[styles.inset, { backgroundColor: colors.lostBg }]}>
-          <Text style={styles.lineTitle}>{t('Fshi llogarinë tënde?')}</Text>
-          <Text style={styles.body}>{t('Shkruaj FSHI për ta konfirmuar.')}</Text>
+          <Text className="text-[15px] font-strong text-text">{t('Fshi llogarinë tënde?')}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text">{t('Shkruaj FSHI për ta konfirmuar.')}</Text>
           <TextInput
             value={word}
             onChangeText={setWord}
@@ -489,9 +489,9 @@ function DangerSection({ admin, onDelete }: { admin: boolean; onDelete: () => Pr
             placeholder="FSHI"
             placeholderTextColor={colors.muted}
             aria-label={t('Shkruaj FSHI për ta konfirmuar.')}
-            style={styles.confirmInput}
+            className="min-h-12 px-4 rounded-[12px] border border-ink-14 bg-card text-[16px] font-strong tracking-[2px] text-text max-w-[220px]"
           />
-          <View style={styles.rowEnd}>
+          <View className="flex-row justify-end items-center gap-2 flex-wrap">
             <Button small variant="secondary" label={t('Anulo')} onPress={() => { setOpen(false); setWord(''); }} />
             <Button
               small
@@ -518,17 +518,17 @@ function DangerSection({ admin, onDelete }: { admin: boolean; onDelete: () => Pr
 
 function Card({ icon: Icon, title, note, danger, children }: { icon: LucideIcon; title: string; note?: string; danger?: boolean; children: ReactNode }) {
   return (
-    <View style={[styles.card, danger && { borderColor: ink(0.08) }]}>
-      <View style={styles.cardHead}>
+    <View className="rounded-[20px] overflow-hidden" style={[styles.card, danger && { borderColor: ink(0.08) }]}>
+      <View className="flex-row items-center gap-3 px-5 pt-[18px] pb-1">
         <View style={[styles.cardIcon, danger && { backgroundColor: colors.lostBg }]}>
           <Icon size={18} color={danger ? colors.lost : colors.primary} />
         </View>
         <Text style={[styles.cardTitle, danger && { color: colors.lost }]} accessibilityRole="header">
           {title}
         </Text>
-        {!!note && <Text style={styles.note}>{note}</Text>}
+        {!!note && <Text className="ml-auto text-[12px] font-body text-muted">{note}</Text>}
       </View>
-      <View style={styles.cardBody}>{children}</View>
+      <View className="p-5 gap-4">{children}</View>
     </View>
   );
 }
@@ -536,111 +536,51 @@ function Card({ icon: Icon, title, note, danger, children }: { icon: LucideIcon;
 /** A tiny drawing of the app in each theme, so the choice is seen rather than read. */
 function Preview({ kind, accent }: { kind: 'light' | 'dark' | 'split'; accent: AccentKey }) {
   const pane = (dark: boolean) => (
-    <View style={[styles.pv, { backgroundColor: dark ? '#131518' : '#F7F7F5' }]}>
-      <View style={[styles.pvBar, { backgroundColor: dark ? '#1C1F24' : '#FFFFFF' }]} />
-      <View style={[styles.pvCard, { backgroundColor: dark ? '#1C1F24' : '#FFFFFF', borderColor: dark ? '#2C3037' : '#E8E8E4' }]}>
-        <View style={[styles.pvLine, { backgroundColor: dark ? '#3A3F47' : '#E2E2DE', width: '70%' }]} />
-        <View style={[styles.pvLine, { backgroundColor: dark ? '#3A3F47' : '#E2E2DE', width: '45%' }]} />
-        <View style={[styles.pvBtn, { backgroundColor: ACCENTS[accent][dark ? 'dark' : 'light'].primary }]} />
+    <View className="flex-1 p-2.5 gap-[7px]" style={{ backgroundColor: dark ? '#131518' : '#F7F7F5' }}>
+      <View className="h-2 rounded-[4px] w-full" style={{ backgroundColor: dark ? '#1C1F24' : '#FFFFFF' }} />
+      <View className="flex-1 rounded-[8px] border p-[7px] gap-[5px]" style={{ backgroundColor: dark ? '#1C1F24' : '#FFFFFF', borderColor: dark ? '#2C3037' : '#E8E8E4' }}>
+        <View className="h-[5px] rounded-[3px]" style={{ backgroundColor: dark ? '#3A3F47' : '#E2E2DE', width: '70%' }} />
+        <View className="h-[5px] rounded-[3px]" style={{ backgroundColor: dark ? '#3A3F47' : '#E2E2DE', width: '45%' }} />
+        <View className="mt-auto w-[34px] h-[9px] rounded-[5px]" style={{ backgroundColor: ACCENTS[accent][dark ? 'dark' : 'light'].primary }} />
       </View>
     </View>
   );
   if (kind === 'split') {
     return (
-      <View style={[styles.preview, { flexDirection: 'row' }]}>
+      <View className="h-[86px] border-b border-b-ink-8 overflow-hidden" style={{ flexDirection: 'row' }}>
         <View style={{ flex: 1, overflow: 'hidden' }}>{pane(false)}</View>
         <View style={{ flex: 1, overflow: 'hidden' }}>{pane(true)}</View>
       </View>
     );
   }
-  return <View style={styles.preview}>{pane(kind === 'dark')}</View>;
+  return <View className="h-[86px] border-b border-b-ink-8 overflow-hidden">{pane(kind === 'dark')}</View>;
 }
 
 const styles = StyleSheet.create({
-  dangerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 14,
-    paddingVertical: 14,
-    paddingLeft: 18,
-    paddingRight: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: ink(0.08),
-    backgroundColor: colors.bg,
-    overflow: 'hidden',
-  },
-  dangerEdge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.lost },
-  lockPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 30, borderRadius: 999, backgroundColor: ink(0.06) },
-  lockPillText: { fontSize: 12.5, fontFamily: font.medium, color: colors.muted },
   safe: { flex: 1, backgroundColor: colors.bg },
   page: { paddingTop: 16, paddingBottom: 48, gap: 20 },
   pageWide: { paddingTop: 32, paddingBottom: 72, gap: 28 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  title: { fontSize: 28, lineHeight: 32, fontFamily: font.medium, letterSpacing: -0.8, color: colors.text },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32 },
-  side: { width: 220, gap: 2, ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 96 } as object) : null) },
+  side: { ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 96 } as object) : null) },
   pill: { position: 'absolute', left: 0, right: 0, top: 0, height: 44, borderRadius: 12, backgroundColor: colors.primaryLight, overflow: 'hidden' },
   pillLine: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2, backgroundColor: colors.primary },
   sideLink: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingHorizontal: 12, borderRadius: 12 },
   sideText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  main: { flex: 1, gap: 20, maxWidth: 760, minWidth: 0 },
-  card: { ...panel, borderRadius: 20, overflow: 'hidden' },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 4 },
+  card: { ...panel },
   cardIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  note: { marginLeft: 'auto', fontSize: 12, fontFamily: font.regular, color: colors.muted },
-  cardBody: { padding: 20, gap: 16 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  whoName: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  muted: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.muted },
-  body: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  err: { fontSize: 13, fontFamily: font.regular, color: colors.lost },
-  rowEnd: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  divider: { height: 1, backgroundColor: ink(0.07), marginHorizontal: -20 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
-  lineIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.hover, alignItems: 'center', justifyContent: 'center' },
-  lineTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   inset: { gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.surfaceHover, borderWidth: 1, borderColor: ink(0.06) },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 10, borderRadius: 99 },
-  toolText: { fontSize: 13, fontFamily: font.medium, color: colors.primary },
   forgot: { alignSelf: 'flex-end', minHeight: 32, justifyContent: 'center' },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   choice: { flexGrow: 1, flexBasis: 160, borderRadius: 16, borderWidth: 1.5, borderColor: ink(0.1), backgroundColor: colors.card, overflow: 'hidden' },
   choiceOn: { borderColor: colors.primary, boxShadow: `0 0 0 3px var(--fx-tint-15, rgba(40,112,106,0.15))` } as object,
   choiceHover: { borderColor: ink(0.22) },
-  choiceLabel: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   choiceText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   langChoice: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   flag: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.hover, alignItems: 'center', justifyContent: 'center' },
   flagText: { fontSize: 13, fontFamily: font.medium, letterSpacing: 0.4, color: colors.text },
-  preview: { height: 86, borderBottomWidth: 1, borderBottomColor: ink(0.08), overflow: 'hidden' },
-  pv: { flex: 1, padding: 10, gap: 7 },
-  pvBar: { height: 8, borderRadius: 4, width: '100%' },
-  pvCard: { flex: 1, borderRadius: 8, borderWidth: 1, padding: 7, gap: 5 },
-  pvLine: { height: 5, borderRadius: 3 },
-  pvBtn: { marginTop: 'auto', width: 34, height: 9, borderRadius: 5 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   swatchWrap: { alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 8, minWidth: 92, borderRadius: 16, borderWidth: 1.5, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
-  swatch: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' } as object,
+  swatch: { boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' } as object,
   swatchText: { fontSize: 13, fontFamily: font.medium, color: colors.muted },
-  notice: { fontSize: 13, lineHeight: 18, fontFamily: font.regular, color: colors.text, padding: 12, borderRadius: 12, backgroundColor: colors.sunken },
-  confirmInput: {
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: ink(0.14),
-    backgroundColor: colors.card,
-    fontSize: 16,
-    fontFamily: font.medium,
-    letterSpacing: 2,
-    color: colors.text,
-    maxWidth: 220,
-  },
-  foot: { fontSize: 13, fontFamily: font.regular, color: colors.muted, textAlign: 'center', paddingTop: 8 },
 });

@@ -36,9 +36,9 @@ export default function ItemScreen() {
   if (!item) {
     return (
       <SafeAreaView style={styles.safe}>
-        <View style={[styles.wrap, { padding: 20, gap: 16, justifyContent: 'center' }]}>
+        <View className="flex-1 w-full" style={{ padding: 20, gap: 16, justifyContent: 'center' }}>
           <Text style={type.title}>{t('Postimi nuk u gjet')}</Text>
-          <Text style={styles.desc}>{t('Mund të jetë fshirë, ose pret ende miratimin e adminit.')}</Text>
+          <Text className="text-[16px] leading-[23px] font-body text-text">{t('Mund të jetë fshirë, ose pret ende miratimin e adminit.')}</Text>
           <Button label={t('Kthehu te postimet')} variant="secondary" onPress={() => router.replace('/home')} />
         </View>
       </SafeAreaView>
@@ -63,9 +63,9 @@ export default function ItemScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       {wide && profile && <UserTopNav />}
-      <View style={styles.wrap}>
+      <View className="flex-1 w-full">
         <ScrollView contentContainerStyle={{ paddingHorizontal: pad, paddingBottom: 32 }}>
-          <View style={styles.back}>
+          <View className="pt-3 pb-3 items-start">
             <BackButton />
           </View>
           <View style={wide ? styles.split : undefined}>
@@ -75,7 +75,7 @@ export default function ItemScreen() {
               </View>
             ) : (
               <Ground tone={lost ? 'lost' : 'found'} style={wide ? { ...styles.hero, ...styles.heroWide } : tablet ? { ...styles.hero, height: 300 } : styles.hero}>
-                <View style={styles.heroIcon}>
+                <View className="flex-1 items-center justify-center">
                   <Package size={56} color={lost ? colors.lost : colors.found} strokeWidth={1.6} />
                 </View>
               </Ground>
@@ -93,8 +93,8 @@ export default function ItemScreen() {
               {mine && <OwnerActions item={item} onChanged={reload} onDeleted={() => router.replace('/profile')} />}
 
               {admin && (
-                <View style={styles.adminBar} aria-label={t('Veprimet e adminit')}>
-                  <Text style={styles.adminLabel}>{t('Admin')}</Text>
+                <View className="flex-row flex-wrap items-center gap-2 p-2.5 pl-3.5 rounded-[16px] bg-primary-light" aria-label={t('Veprimet e adminit')}>
+                  <Text className="text-[13px] font-strong text-primary mr-auto">{t('Admin')}</Text>
                   {item.status === 'pending' && (
                     <>
                       <Button small icon={<Check size={15} color={colors.onPrimary} />} label={t('Mirato')} onPress={() => adminDo(() => setItemStatus(item.id, 'approved'), 'Postimi u miratua')} />
@@ -139,7 +139,7 @@ export default function ItemScreen() {
                 </View>
               )}
 
-              <View style={styles.card}>
+              <View className="p-3.5 gap-2.5" style={styles.card}>
                 <Meta icon={<MapPin size={18} color={colors.text} />} text={[item.location_text, item.city].filter(Boolean).join(', ')} />
                 {item.happened_at && <Meta icon={<Clock size={18} color={colors.text} />} text={`${lost ? t('Humbur') : t('Gjetur')}: ${describeWhen(item.happened_at)}`} />}
                 <Meta icon={<CalendarDays size={18} color={colors.text} />} text={t('Postuar {date}', { date: formatDate(item.created_at) })} />
@@ -148,12 +148,12 @@ export default function ItemScreen() {
               {item.lat != null && item.lng != null && (
                 <View style={{ gap: 8 }}>
                   <MapPicker center={{ lat: item.lat, lng: item.lng, zoom: 16 }} marker={{ lat: item.lat, lng: item.lng }} onPick={() => {}} height={wide ? 260 : 200} />
-                  <Pressable role="link" onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`)} style={styles.mapLink}>
-                    <Text style={styles.mapLinkText}>{t('Hape në hartë të madhe')}</Text>
+                  <Pressable role="link" onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${item.lat}&mlon=${item.lng}#map=17/${item.lat}/${item.lng}`)} className="self-start min-h-11 justify-center">
+                    <Text className="text-[14px] font-strong text-primary underline">{t('Hape në hartë të madhe')}</Text>
                   </Pressable>
                 </View>
               )}
-              <View style={styles.actions}>
+              <View className="flex-row gap-3 pt-1.5">
                 <Button
                   label={t('Shpërndaj')}
                   variant="secondary"
@@ -183,15 +183,15 @@ export default function ItemScreen() {
 
               {!!item.description && (
                 <View style={{ gap: 6 }}>
-                  <Text style={styles.label}>{t('Përshkrimi')}</Text>
-                  <Text style={styles.desc}>{item.description}</Text>
+                  <Text className="text-[15px] font-strong text-text">{t('Përshkrimi')}</Text>
+                  <Text className="text-[16px] leading-[23px] font-body text-text">{item.description}</Text>
                 </View>
               )}
 
               {!mine && (
-                <View style={styles.note}>
+                <View className="flex-row items-center gap-2.5 p-3.5 rounded-[14px] bg-sunken">
                   <KeyRound size={20} color={colors.text} />
-                  <Text style={styles.noteText}>
+                  <Text className="flex-1 text-[14px] leading-[20px] font-strong text-text">
                     {lost
                       ? t('Para se të hapet biseda, tregon ku dhe kur e gjete dhe një detaj të sendit. Pronari i konfirmon.')
                       : t('Para se të hapet biseda, u përgjigjesh 3 pyetjeve që dëshmojnë që sendi është i yti.')}
@@ -202,8 +202,8 @@ export default function ItemScreen() {
               <View style={[styles.card, styles.owner]}>
                 <Avatar name={ownerName} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.label}>{mine ? t('Ti') : ownerName}</Text>
-                  <Text style={styles.muted}>{lost ? t('E ka humbur') : t('E ka gjetur')}</Text>
+                  <Text className="text-[15px] font-strong text-text">{mine ? t('Ti') : ownerName}</Text>
+                  <Text className="font-body text-[14px] text-muted">{lost ? t('E ka humbur') : t('E ka gjetur')}</Text>
                 </View>
               </View>
 
@@ -214,7 +214,7 @@ export default function ItemScreen() {
 
               {!mine && !admin && profile && (
                 <Pressable
-                  style={styles.report}
+                  className="flex-row items-center gap-1.5 self-center p-2"
                   accessibilityRole="button"
                   onPress={() =>
                     confirm(
@@ -232,7 +232,7 @@ export default function ItemScreen() {
                     )
                   }>
                   <Flag size={16} color={colors.muted} />
-                  <Text style={styles.muted}>{t('Raporto postimin')}</Text>
+                  <Text className="font-body text-[14px] text-muted">{t('Raporto postimin')}</Text>
                 </Pressable>
               )}
             </View>
@@ -245,37 +245,23 @@ export default function ItemScreen() {
 
 function Meta({ icon, text }: { icon: ReactNode; text: string }) {
   return (
-    <View style={styles.meta}>
+    <View className="flex-row items-center gap-2.5">
       {icon}
-      <Text style={styles.metaText}>{text}</Text>
+      <Text className="flex-1 text-[15px] font-body text-text">{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  adminBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: 10, paddingLeft: 14, borderRadius: 16, backgroundColor: colors.primaryLight },
-  adminLabel: { fontSize: 13, fontFamily: font.medium, color: colors.primary, marginRight: 'auto' },
   safe: { flex: 1, backgroundColor: colors.bg },
-  wrap: { flex: 1, width: '100%' },
   hero: { height: 220, borderRadius: 24 },
   heroWide: { flex: 1, height: 460 },
   split: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 24 },
-  heroIcon: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  back: { paddingTop: 12, paddingBottom: 12, alignItems: 'flex-start' },
   body: { paddingTop: 20, gap: 14 },
   bodyWide: { flex: 1, paddingTop: 0 },
-  actions: { flexDirection: 'row', gap: 12, paddingTop: 6 },
   card: { ...panel, padding: 14, gap: 10 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  metaText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
-  label: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  desc: { fontSize: 16, lineHeight: 23, fontFamily: font.regular, color: colors.text },
-  muted: { fontFamily: font.regular, fontSize: 14, color: colors.muted },
   owner: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.sunken },
   safety: { backgroundColor: colors.primaryLight },
   noteText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.medium, color: colors.text },
-  mapLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  mapLinkText: { fontSize: 14, fontFamily: font.medium, color: colors.primary, textDecorationLine: 'underline' },
-  report: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'center', padding: 8 },
 });

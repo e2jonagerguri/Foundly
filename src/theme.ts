@@ -132,6 +132,15 @@ const NATIVE_PALETTE = NATIVE ? palette(NATIVE.mode, NATIVE.accent) : null;
 const INK_RGB = nativeMode === 'dark' ? '233,235,238' : '43,47,54';
 const TINT_RGB = NATIVE ? ACCENTS[NATIVE.accent][NATIVE.mode].rgb : '40,112,106';
 
+/** Phones: the same CSS variables the website uses, for Tailwind classes (root layout applies them with nativewind's vars()). */
+export const NATIVE_VARS: Record<string, string> | null = NATIVE_PALETTE
+  ? Object.fromEntries([
+      ...KEYS.map((k) => [cssName(k), NATIVE_PALETTE[k]]),
+      ...Array.from({ length: 95 }, (_, i) => [`--fx-ink-${i + 1}`, `rgba(${INK_RGB},${(i + 1) / 100})`]),
+      ...Array.from({ length: 95 }, (_, i) => [`--fx-tint-${i + 1}`, `rgba(${TINT_RGB},${(i + 1) / 100})`]),
+    ])
+  : null;
+
 export const colors = Object.fromEntries(KEYS.map((k) => [k, WEB ? `var(${cssName(k)})` : NATIVE_PALETTE![k]])) as Record<ColorKey, string>;
 
 /** Hairlines and shadows in the ink colour at a given strength (0–1). */

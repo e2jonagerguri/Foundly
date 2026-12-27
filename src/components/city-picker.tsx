@@ -40,11 +40,11 @@ export function CityPicker({
   };
 
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label} nativeID="city-label">
+    <View className="gap-2.5">
+      <Text className="text-[14px] font-strong text-text" nativeID="city-label">
         {label}
       </Text>
-      <View style={styles.row} role="radiogroup" aria-labelledby="city-label">
+      <View className="flex-row flex-wrap gap-2" role="radiogroup" aria-labelledby="city-label">
         {allowAll && <CityChip label={t('Gjithë Kosova')} on={!value} onPress={() => pick(null)} />}
         {CITIES.map((c) => (
           <CityChip key={c} label={c} on={value === c} onPress={() => pick(c)} />
@@ -55,14 +55,14 @@ export function CityPicker({
           aria-expanded={open}
           onPress={() => setOpen((o) => !o)}
           style={(s: Hover) => [styles.more, open && styles.moreOpen, s.hovered && styles.chipHover]}>
-          <Text style={styles.moreText}>{other ? t('Ndrysho') : t('Tjetër qytet')}</Text>
+          <Text className="text-[15px] font-strong text-primary">{other ? t('Ndrysho') : t('Tjetër qytet')}</Text>
           <ChevronDown size={16} color={colors.primary} style={open ? { transform: [{ rotate: '180deg' }] } : undefined} />
         </Pressable>
       </View>
 
       {open && (
-        <View style={styles.panel}>
-          <View style={styles.searchBox}>
+        <View className="gap-2 p-2.5 rounded-[16px] border bg-card" style={styles.panel}>
+          <View className="flex-row items-center gap-2 px-3 min-h-11 rounded-[12px] bg-bg">
             <Search size={18} color={colors.muted} />
             <TextInput
               value={q}
@@ -72,7 +72,7 @@ export function CityPicker({
               autoFocus
               aria-label={t('Kërko komunën')}
               onSubmitEditing={() => matches[0] && pick(matches[0])}
-              style={styles.searchInput}
+              className="flex-1 text-[15px] font-body text-text py-2.5" style={styles.searchInput}
             />
             {!!q && (
               <Pressable role="button" aria-label={t('Fshi kërkimin')} onPress={() => setQ('')} hitSlop={8}>
@@ -81,7 +81,7 @@ export function CityPicker({
             )}
           </View>
           <ScrollView style={{ maxHeight: 240 }} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
-            {matches.length === 0 && <Text style={styles.none}>{t('Asnjë komunë me këtë emër.')}</Text>}
+            {matches.length === 0 && <Text className="p-2.5 text-[14px] font-body text-text">{t('Asnjë komunë me këtë emër.')}</Text>}
             {matches.map((c) => {
               const on = value === c;
               return (
@@ -93,7 +93,7 @@ export function CityPicker({
               );
             })}
           </ScrollView>
-          <Text style={styles.count}>{ALL_CITIES.length} komuna të Kosovës</Text>
+          <Text className="text-[12px] font-body text-muted px-1">{ALL_CITIES.length} komuna të Kosovës</Text>
         </View>
       )}
     </View>
@@ -112,9 +112,6 @@ function CityChip({ label, on, onPress }: { label: string; on: boolean; onPress:
 const line = ink(0.12);
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: line, backgroundColor: colors.card },
   chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipHover: { backgroundColor: colors.hover },
@@ -122,14 +119,10 @@ const styles = StyleSheet.create({
   chipTextOn: { color: colors.onPrimary },
   more: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: tint(0.45), backgroundColor: colors.primaryLight },
   moreOpen: { borderStyle: 'solid', borderColor: colors.primary },
-  moreText: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
-  panel: { gap: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.card, boxShadow: '0 12px 28px -18px rgba(43,47,54,0.35)' } as object,
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, minHeight: 44, borderRadius: 12, backgroundColor: colors.bg },
-  searchInput: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text, paddingVertical: 10, outlineStyle: 'none' } as object,
+  panel: { borderColor: line, boxShadow: '0 12px 28px -18px rgba(43,47,54,0.35)' } as object,
+  searchInput: { outlineStyle: 'none' } as object,
   list: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   option: { flexBasis: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 10, borderRadius: 10 },
   optionOn: { backgroundColor: colors.primaryLight },
   optionText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
-  none: { padding: 10, fontSize: 14, fontFamily: font.regular, color: colors.text },
-  count: { fontSize: 12, fontFamily: font.regular, color: colors.muted, paddingHorizontal: 4 },
 });

@@ -58,9 +58,9 @@ export default function AdminLayout() {
   if (!wide) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.topBar}>
+        <View className="flex-row items-center gap-2.5 px-4 pt-3">
           <LogoLink to="/admin" size={20} />
-          <Text style={styles.badge}>{t('Admin')}</Text>
+          <Text className="text-[12px] font-strong text-primary bg-primary-light px-[9px] py-[3px] rounded-[99px] overflow-hidden">{t('Admin')}</Text>
         </View>
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.topNav}>
@@ -76,7 +76,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <View style={styles.safe}>
+    <View className="flex-1 bg-bg">
       <TopNav
         home="/admin"
         badge="Admin"
@@ -113,14 +113,12 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', backgroundColor: colors.bg },
   sidebar: { width: 252, padding: 16, paddingTop: 24, gap: 4, backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: ink(0.08) },
   logo: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 8, paddingBottom: 24 },
-  badge: { fontSize: 12, fontFamily: font.medium, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
   navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, minHeight: 44, borderRadius: 12 },
   navCompact: { borderWidth: 1, borderColor: ink(0.10), backgroundColor: colors.card, borderRadius: 99, paddingVertical: 0, paddingHorizontal: 16, minHeight: 44 },
   navHover: { backgroundColor: colors.hover },
   navOn: { backgroundColor: colors.primaryLight, borderColor: colors.primaryLight },
   navText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   navTextOn: { color: colors.primary },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12 },
   topNav: { gap: 8, padding: 12, paddingHorizontal: 16 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, marginTop: 8, borderRadius: 14, backgroundColor: colors.bg },
   meName: { fontSize: 14, fontFamily: font.medium, color: colors.text },

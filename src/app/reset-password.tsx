@@ -88,9 +88,9 @@ export default function ResetPassword() {
   if (stage === 'invalid') {
     return (
       <AuthShell keepForm title={t('Lidhja nuk vlen më')} subtitle={t('Lidhja ka skaduar ose është përdorur tashmë. Kërko një të re, merr vetëm pak sekonda.')}>
-        <View style={styles.notice}>
+        <View className="flex-row items-center gap-2.5 p-3.5 rounded-[14px] bg-lost-bg">
           <LinkIcon size={20} color={colors.lost} />
-          <Text style={styles.noticeText}>{t('Për siguri, çdo lidhje funksionon vetëm një herë dhe për pak kohë.')}</Text>
+          <Text className="flex-1 text-[14px] leading-[20px] font-body text-text">{t('Për siguri, çdo lidhje funksionon vetëm një herë dhe për pak kohë.')}</Text>
         </View>
         <Button label={t('Kërko një lidhje të re')} onPress={() => router.replace('/forgot-password')} />
         <Link href="/login" style={styles.link}>
@@ -103,9 +103,9 @@ export default function ResetPassword() {
   if (stage === 'done') {
     return (
       <AuthShell keepForm title={t('Fjalëkalimi u ndryshua')} subtitle={t('Tani je i kyçur me fjalëkalimin e ri.')}>
-        <View style={styles.done} role="status">
+        <View className="items-center gap-3 p-5 rounded-[20px] bg-found-bg" role="status">
           <CircleCheck size={40} color={colors.found} />
-          <Text style={styles.doneText}>{t('Herën tjetër hyr me fjalëkalimin e ri. Nëse nuk e ndryshove ti, na shkruaj menjëherë te “Siguria dhe ndihma”.')}</Text>
+          <Text className="text-[14px] leading-[20px] font-body text-text text-center max-w-[380px]">{t('Herën tjetër hyr me fjalëkalimin e ri. Nëse nuk e ndryshove ti, na shkruaj menjëherë te “Siguria dhe ndihma”.')}</Text>
         </View>
         <Button label={profile ? t('Vazhdo te Foundly') : t('Hyr')} onPress={() => router.replace(profile ? '/home' : '/login')} />
       </AuthShell>
@@ -119,14 +119,14 @@ export default function ResetPassword() {
       subtitle={profile ? t('Për llogarinë e {name}.', { name: profile.full_name }) : t('Për llogarinë tënde në Foundly.')}>
       <View style={{ gap: 8 }}>
         <Field label={t('Fjalëkalimi i ri')} value={pw} onChangeText={setPw} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" autoFocus />
-        <View style={styles.meter} aria-hidden>
+        <View className="flex-row gap-1" aria-hidden>
           {[0, 1, 2].map((i) => (
             <View key={i} style={[styles.meterBar, i < strength && { backgroundColor: strength === 3 ? colors.found : strength === 2 ? colors.primary : colors.lost }]} />
           ))}
         </View>
         <View style={{ gap: 4 }}>
           {rules.map((r) => (
-            <View key={r.text} style={styles.rule}>
+            <View key={r.text} className="flex-row items-center gap-1.5">
               {r.ok ? <Check size={14} color={colors.found} strokeWidth={2.6} /> : <Minus size={14} color={colors.muted} />}
               <Text style={[styles.ruleText, r.ok && { color: colors.found }, tried && r.required && !r.ok && { color: colors.lost }]}>
                 {r.text}
@@ -138,14 +138,14 @@ export default function ResetPassword() {
       </View>
       <View style={{ gap: 6 }}>
         <Field label={t('Përsërite fjalëkalimin e ri')} value={again} onChangeText={setAgain} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" onSubmitEditing={save} />
-        {(mismatch || (tried && again !== pw)) && <Text style={styles.error}>{t('Fjalëkalimet nuk përputhen.')}</Text>}
+        {(mismatch || (tried && again !== pw)) && <Text className="text-lost text-[15px] font-body">{t('Fjalëkalimet nuk përputhen.')}</Text>}
       </View>
-      <Pressable onPress={() => setShow((v) => !v)} style={styles.show} accessibilityRole="button">
+      <Pressable onPress={() => setShow((v) => !v)} className="flex-row items-center gap-1.5 self-start min-h-9" accessibilityRole="button">
         {show ? <EyeOff size={16} color={colors.primary} /> : <Eye size={16} color={colors.primary} />}
-        <Text style={styles.showText}>{show ? t('Fshihi fjalëkalimet') : t('Shfaqi fjalëkalimet')}</Text>
+        <Text className="text-[14px] font-strong text-primary">{show ? t('Fshihi fjalëkalimet') : t('Shfaqi fjalëkalimet')}</Text>
       </Pressable>
       {error && (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
+        <Text className="text-lost text-[15px] font-body" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
@@ -155,16 +155,7 @@ export default function ResetPassword() {
 }
 
 const styles = StyleSheet.create({
-  meter: { flexDirection: 'row', gap: 4 },
   meterBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.track },
-  rule: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ruleText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
-  show: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36 },
-  showText: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
-  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.lostBg },
-  noticeText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
   link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
-  done: { alignItems: 'center', gap: 12, padding: 20, borderRadius: 20, backgroundColor: colors.foundBg },
-  doneText: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text, textAlign: 'center', maxWidth: 380 },
 });

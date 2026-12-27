@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallb
 import { useLayout } from '@/hooks/use-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, font, ink, panel, type } from '@/theme';
+import { colors, panel, type } from '@/theme';
 
 import { router } from 'expo-router';
 
@@ -36,34 +36,34 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
 
   const form = signedIn ? (
     <View style={[styles.form, wide && styles.formWide, wide && styles.formTop]}>
-      <View style={styles.back}>
-        <View style={styles.backAvatar}>
+      <View className="items-center gap-3 px-7 pt-8 pb-6 rounded-[28px]" style={styles.back}>
+        <View className="p-1 rounded-[50px] border-[2px] border-primary-light">
           <Avatar name={profile.full_name} size={84} />
-          <View style={styles.onlineBadge} aria-hidden />
+          <View className="absolute right-1.5 bottom-1.5 w-5 h-5 rounded-[10px] bg-found border-[3px] border-card" aria-hidden />
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={styles.backHello}>{t('Mirë se u ktheve')}</Text>
+          <Text className="text-[15px] font-strong text-primary">{t('Mirë se u ktheve')}</Text>
           <Text style={type.title} accessibilityRole="header">
             {profile.full_name}
           </Text>
         </View>
-        <View style={styles.statusPill}>
-          <View style={styles.onlineDot} />
-          <Text style={styles.statusText}>
+        <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-[99px] bg-found-bg">
+          <View className="w-2 h-2 rounded-[4px] bg-found" />
+          <Text className="text-[14px] font-body text-text">
             I kyçur në këtë pajisje · {profile.role === 'admin' ? t('Admin') : (profile.city ?? t('Kosovë'))}
           </Text>
         </View>
         <Button label={`Vazhdo si ${first}`} icon={<ArrowRight size={18} color={colors.onPrimary} />} onPress={() => router.replace('/')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
-        <View style={styles.orRow} aria-hidden>
-          <View style={styles.orLine} />
-          <Text style={styles.orText}>ose</Text>
-          <View style={styles.orLine} />
+        <View className="flex-row items-center gap-2.5 self-stretch my-0.5" aria-hidden>
+          <View className="flex-1 h-px bg-ink-10" />
+          <Text className="text-[13px] font-body text-muted">ose</Text>
+          <View className="flex-1 h-px bg-ink-10" />
         </View>
         <Pressable role="button" onPress={() => signOut()} style={(st: PressableStateCallbackType & { hovered?: boolean }) => [styles.leave, st.hovered && { backgroundColor: colors.lostBg }]}>
           <LogOut size={18} color={colors.lost} />
-          <Text style={styles.leaveText}>Nuk je {first}? Dil nga llogaria</Text>
+          <Text className="text-[15px] font-strong text-lost">Nuk je {first}? Dil nga llogaria</Text>
         </Pressable>
-        <Text style={styles.backNote}>{t('Në kompjuter të përbashkët, dil gjithmonë kur mbaron.')}</Text>
+        <Text className="text-[13px] font-body text-muted text-center">{t('Në kompjuter të përbashkët, dil gjithmonë kur mbaron.')}</Text>
       </View>
     </View>
   ) : (
@@ -72,7 +72,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
         <Text style={type.title} accessibilityRole="header">
           {title}
         </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text className="text-[16px] leading-[22px] font-body text-text">{subtitle}</Text>
       </View>
       {children}
       {below}
@@ -83,7 +83,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
   if (wide) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={[styles.topbar, { paddingHorizontal: pad }]}>
+        <View className="h-[88px] justify-center" style={{ paddingHorizontal: pad }}>
           <LogoLink to="site" size={24} />
         </View>
         <View style={[styles.row, { paddingHorizontal: pad }]}>
@@ -91,12 +91,12 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
             {form}
           </ScrollView>
           <Ground style={styles.side}>
-            <View style={styles.sideInner}>
+            <View className="flex-1 p-12 gap-8">
               <Text style={[type.display, { maxWidth: 420 }]}>{t('Humbur e gjetur, për gjithë Kosovën')}</Text>
               <Preview />
-              <View style={styles.trust}>
+              <View className="flex-row items-center gap-2.5 max-w-[420px]">
                 <ShieldCheck size={18} color={colors.primary} />
-                <Text style={styles.trustText}>{t('Çdo postim e kontrollon një admin para se të dalë publik.')}</Text>
+                <Text className="flex-1 text-[15px] font-body text-text">{t('Çdo postim e kontrollon një admin para se të dalë publik.')}</Text>
               </View>
             </View>
           </Ground>
@@ -111,7 +111,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
         <Ground style={styles.band}>
           <View style={[styles.bandInner, tablet && styles.sheetTablet, tablet && { paddingBottom: 56, paddingTop: 28 }]}>
             <LogoLink to="site" size={24} />
-            <Text style={styles.bandLine}>{t('Humbur e gjetur, për gjithë Kosovën')}</Text>
+            <Text className="text-[26px] leading-[30px] font-strong tracking-[-0.7px] text-text max-w-[300px]">{t('Humbur e gjetur, për gjithë Kosovën')}</Text>
           </View>
         </Ground>
         <View style={[styles.sheet, tablet && styles.sheetTablet]}>{form}</View>
@@ -122,30 +122,30 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
 
 function Preview() {
   return (
-    <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={styles.previewBar}>
-        <View style={styles.dots}>
-          <View style={styles.dot} />
-          <View style={styles.dot} />
-          <View style={styles.dot} />
+    <View className="max-w-[440px] overflow-hidden p-0 gap-0" style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View className="flex-row items-center gap-2.5 h-[38px] px-3.5 border-b border-b-ink-8">
+        <View className="flex-row gap-[5px]">
+          <View className="w-[9px] h-[9px] rounded-[5px] bg-track" />
+          <View className="w-[9px] h-[9px] rounded-[5px] bg-track" />
+          <View className="w-[9px] h-[9px] rounded-[5px] bg-track" />
         </View>
-        <Text style={styles.previewBarText}>{t('Foundly · Prishtinë')}</Text>
+        <Text className="text-[13px] font-body text-muted">{t('Foundly · Prishtinë')}</Text>
       </View>
       {SAMPLE.map((s) => {
         const lost = s.kind === 'lost';
         return (
-          <View key={s.title} style={styles.previewRow}>
-            <View style={[styles.previewIcon, { backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+          <View key={s.title} className="flex-row items-center gap-3 px-3.5 py-3 border-b border-b-ink-6">
+            <View className="w-9 h-9 rounded-[10px] items-center justify-center" style={{ backgroundColor: lost ? colors.lostBg : colors.foundBg }}>
               <Package size={18} color={lost ? colors.lost : colors.found} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.previewTitle}>{s.title}</Text>
+              <Text className="text-[14px] font-strong text-text">{s.title}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <MapPin size={12} color={colors.muted} />
-                <Text style={styles.previewMeta}>{s.where}</Text>
+                <Text className="text-[13px] font-body text-muted">{s.where}</Text>
               </View>
             </View>
-            <Text style={[styles.previewTag, { color: lost ? colors.lost : colors.found, backgroundColor: lost ? colors.lostBg : colors.foundBg }]}>
+            <Text className="text-[12px] font-strong px-[9px] py-[3px] rounded-[99px] overflow-hidden" style={{ color: lost ? colors.lost : colors.found, backgroundColor: lost ? colors.lostBg : colors.foundBg }}>
               {lost ? t('Humbur') : t('Gjetur')}
             </Text>
           </View>
@@ -156,44 +156,18 @@ function Preview() {
 }
 
 const styles = StyleSheet.create({
-  back: { ...panel, alignItems: 'center', gap: 12, paddingHorizontal: 28, paddingTop: 32, paddingBottom: 24, borderRadius: 28 },
-  backAvatar: { padding: 4, borderRadius: 50, borderWidth: 2, borderColor: colors.primaryLight },
-  onlineBadge: { position: 'absolute', right: 6, bottom: 6, width: 20, height: 20, borderRadius: 10, backgroundColor: colors.found, borderWidth: 3, borderColor: colors.card },
-  backHello: { fontSize: 15, fontFamily: font.medium, color: colors.primary },
-  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: colors.foundBg },
-  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', marginVertical: 2 },
-  orLine: { flex: 1, height: 1, backgroundColor: ink(0.1) },
-  orText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
+  back: { ...panel },
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, alignSelf: 'stretch', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(176,74,63,0.35)' },
-  leaveText: { fontSize: 15, fontFamily: font.medium, color: colors.lost },
-  backNote: { fontSize: 13, fontFamily: font.regular, color: colors.muted, textAlign: 'center' },
-  onlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.found },
-  statusText: { fontSize: 14, fontFamily: font.regular, color: colors.text },
   safe: { flex: 1, backgroundColor: colors.bg },
-  topbar: { height: 88, justifyContent: 'center' },
   row: { flex: 1, flexDirection: 'row', paddingBottom: 16, gap: 24 },
   formScroll: { flexGrow: 1, paddingTop: 0, paddingBottom: 48 },
   form: { gap: 18, width: '100%', maxWidth: 440, alignSelf: 'center' },
   formTop: { alignSelf: 'flex-start' },
   formWide: { gap: 22 },
-  subtitle: { fontSize: 16, lineHeight: 22, fontFamily: font.regular, color: colors.text },
   side: { flex: 1, borderRadius: 24 },
-  sideInner: { flex: 1, padding: 48, gap: 32 },
-  trust: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 420 },
-  trustText: { flex: 1, fontSize: 15, fontFamily: font.regular, color: colors.text },
   band: { minHeight: 190 },
   bandInner: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 56, gap: 14 },
-  bandLine: { fontSize: 26, lineHeight: 30, fontFamily: font.medium, letterSpacing: -0.7, color: colors.text, maxWidth: 300 },
   sheetTablet: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 32 },
   sheet: { marginTop: -28, marginHorizontal: 12, padding: 20, paddingTop: 24, borderRadius: 24, backgroundColor: colors.bg },
-  preview: { ...panel, maxWidth: 440, overflow: 'hidden', padding: 0, gap: 0 },
-  previewBar: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 38, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: ink(0.08) },
-  dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.track },
-  previewBarText: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
-  previewRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: ink(0.06) },
-  previewIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  previewTitle: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  previewMeta: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
-  previewTag: { fontSize: 12, fontFamily: font.medium, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, overflow: 'hidden' },
+  preview: { ...panel },
 });

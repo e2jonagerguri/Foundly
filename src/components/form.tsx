@@ -11,8 +11,8 @@ export function Field({ label, hint, multiline, onFocus, onBlur, style, ...props
   const [focused, setFocused] = useState(false);
   const id = 'f' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
-    <View style={styles.field}>
-      <Text nativeID={id} style={styles.label}>
+    <View className="gap-2">
+      <Text nativeID={id} className="text-[14px] font-strong text-text">
         {label}
       </Text>
       <TextInput
@@ -30,7 +30,7 @@ export function Field({ label, hint, multiline, onFocus, onBlur, style, ...props
         {...props}
         style={[styles.input, multiline && styles.multiline, focused && styles.inputFocus, style]}
       />
-      {hint && <Text style={styles.hint}>{hint}</Text>}
+      {hint && <Text className="text-[13px] font-body text-muted">{hint}</Text>}
     </View>
   );
 }
@@ -38,10 +38,10 @@ export function Field({ label, hint, multiline, onFocus, onBlur, style, ...props
 /** A titled group of form fields on a white panel. */
 export function FormSection({ title, note, children, grow }: { title: string; note?: string; children: ReactNode; grow?: boolean }) {
   return (
-    <View style={[styles.section, grow && { flexGrow: 1 }]}>
+    <View className="p-[18px] gap-4" style={[styles.section, grow && { flexGrow: 1 }]}>
       <View style={{ gap: 2 }}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        {note && <Text style={styles.hint}>{note}</Text>}
+        <Text className="text-[17px] font-strong tracking-[-0.3px] text-text">{title}</Text>
+        {note && <Text className="text-[13px] font-body text-muted">{note}</Text>}
       </View>
       {children}
     </View>
@@ -59,7 +59,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <View style={styles.segmented} accessibilityRole="tablist">
+    <View className="flex-row gap-1 p-1 rounded-full bg-track" accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -92,9 +92,6 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 8 },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  hint: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
   input: {
     backgroundColor: colors.card,
     borderWidth: 1,
@@ -108,9 +105,7 @@ const styles = StyleSheet.create({
   },
   inputFocus: { borderColor: colors.primary, boxShadow: `0 0 0 3px ${tint(0.18)}`, outlineStyle: 'none' } as object,
   multiline: { minHeight: 104, textAlignVertical: 'top' },
-  section: { ...panel, padding: 18, gap: 16 },
-  sectionTitle: { fontSize: 17, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-  segmented: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: colors.track },
+  section: { ...panel },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.pill },
   segmentHover: { backgroundColor: colors.wash },
   segmentOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 12px -6px rgba(43,47,54,0.25)' },

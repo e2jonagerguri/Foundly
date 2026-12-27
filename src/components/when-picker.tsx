@@ -123,12 +123,12 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
   }
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.head}>
-        <Text style={styles.label} nativeID="when-label">
+    <View className="gap-3">
+      <View className="flex-row flex-wrap items-baseline justify-between gap-2">
+        <Text className="text-[14px] font-strong text-text" nativeID="when-label">
           {label}
         </Text>
-        <Text style={styles.readback} aria-live="polite">
+        <Text className="text-[14px] font-strong text-primary" aria-live="polite">
           {dayName(value.dayOffset)} · {t('rreth {time}', { time: hhmm(value.minutes) })}
         </Text>
       </View>
@@ -143,8 +143,8 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           onClose={() => setCalendar(false)}
         />
       ) : (
-        <View style={styles.card}>
-          <View style={styles.weekBar}>
+        <View className="rounded-[16px] border bg-card p-2 gap-1.5" style={styles.card}>
+          <View className="flex-row items-center justify-between">
             <Pressable
               role="button"
               aria-label={t('Java më parë')}
@@ -159,7 +159,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
               onPress={() => setCalendar((c) => !c)}
               style={(s: Hover) => [styles.calBtn, s.hovered && styles.hover]}>
               <CalendarDays size={16} color={colors.primary} />
-              <Text style={styles.weekTitle}>{weekTitle}</Text>
+              <Text className="text-[15px] font-strong text-text">{weekTitle}</Text>
             </Pressable>
             <Pressable
               role="button"
@@ -170,7 +170,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
               <ChevronRight size={20} color={colors.text} />
             </Pressable>
           </View>
-          <View style={styles.days} role="radiogroup" aria-labelledby="when-label">
+          <View className="flex-row gap-1" role="radiogroup" aria-labelledby="when-label">
             {days.map((o) => {
               const d = dayDate(o);
               const on = value.dayOffset === o;
@@ -191,7 +191,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
         </View>
       )}
 
-      <View style={styles.periods} role="radiogroup" aria-label={t('Pjesa e ditës')}>
+      <View className="flex-row p-1 gap-1 rounded-[14px] bg-track" role="radiogroup" aria-label={t('Pjesa e ditës')}>
         {PERIODS.map((x) => {
           const on = period === x.key;
           const disabled = isToday && x.from * 60 > now;
@@ -212,7 +212,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
         })}
       </View>
 
-      <View style={styles.slots} role="radiogroup" aria-label={t('Ora')}>
+      <View className="flex-row flex-wrap gap-2" role="radiogroup" aria-label={t('Ora')}>
         {slots.map((m) => {
           const on = value.minutes === m;
           const disabled = future(m);
@@ -229,7 +229,7 @@ export function WhenPicker({ label, value, onChange }: { label: string; value: W
           );
         })}
       </View>
-      {isToday && <Text style={styles.hint}>{t('Orët që s’kanë ardhur ende nuk zgjidhen.')}</Text>}
+      {isToday && <Text className="text-[13px] font-body text-muted">{t('Orët që s’kanë ardhur ende nuk zgjidhen.')}</Text>}
     </View>
   );
 }
@@ -251,8 +251,8 @@ function MonthCalendar({ selected, onPick, onClose }: { selected: number; onPick
   const move = (delta: number) => setYm(({ y, m }) => ({ y: m + delta < 0 ? y - 1 : m + delta > 11 ? y + 1 : y, m: (m + delta + 12) % 12 }));
 
   return (
-    <View style={styles.card}>
-      <View style={styles.weekBar}>
+    <View className="rounded-[16px] border bg-card p-2 gap-1.5" style={styles.card}>
+      <View className="flex-row items-center justify-between">
         <Pressable
           role="button"
           aria-label={t('Muaji më parë')}
@@ -261,7 +261,7 @@ function MonthCalendar({ selected, onPick, onClose }: { selected: number; onPick
           style={(s: Hover) => [styles.arrow, monthsBack >= 12 && styles.off, s.hovered && styles.hover]}>
           <ChevronLeft size={20} color={colors.text} />
         </Pressable>
-        <Text style={styles.monthTitle}>
+        <Text className="flex-1 text-center text-[16px] font-strong text-text">
           {MONTHS[ym.m]} {ym.y}
         </Text>
         <View style={{ flexDirection: 'row' }}>
@@ -278,17 +278,17 @@ function MonthCalendar({ selected, onPick, onClose }: { selected: number; onPick
           </Pressable>
         </View>
       </View>
-      <View style={styles.gridRow}>
+      <View className="flex-row gap-1">
         {WEEK_HEAD.map((h) => (
-          <Text key={h} style={styles.gridHead}>
+          <Text key={h} className="flex-1 text-center text-[12px] font-strong text-muted py-1">
             {h}
           </Text>
         ))}
       </View>
       {Array.from({ length: cells.length / 7 }, (_, r) => (
-        <View key={r} style={styles.gridRow} role="radiogroup">
+        <View key={r} className="flex-row gap-1" role="radiogroup">
           {cells.slice(r * 7, r * 7 + 7).map((d, i) => {
-            if (!d) return <View key={`e${i}`} style={styles.cell} />;
+            if (!d) return <View key={`e${i}`} className="flex-1 min-w-0 h-11" />;
             const date = new Date(ym.y, ym.m, d);
             const o = offsetOf(date);
             const disabled = o < 0 || o > 366;
@@ -334,38 +334,24 @@ export function describeWhen(iso: string): string {
 const line = ink(0.12);
 
 const styles = StyleSheet.create({
-  wrap: { gap: 12 },
-  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  label: { fontSize: 14, fontFamily: font.medium, color: colors.text },
-  readback: { fontSize: 14, fontFamily: font.medium, color: colors.primary },
 
-  card: { borderRadius: 16, borderWidth: 1, borderColor: line, backgroundColor: colors.card, padding: 8, gap: 6 },
-  weekBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  card: { borderColor: line },
   arrow: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  weekTitle: { fontSize: 15, fontFamily: font.medium, color: colors.text },
   calBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 999 },
-  monthTitle: { flex: 1, textAlign: 'center', fontSize: 16, fontFamily: font.medium, color: colors.text },
-  gridRow: { flexDirection: 'row', gap: 4 },
-  gridHead: { flex: 1, textAlign: 'center', fontSize: 12, fontFamily: font.medium, color: colors.muted, paddingVertical: 4 },
   cell: { flex: 1, minWidth: 0, height: 44 },
   cellBtn: { borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cellToday: { borderWidth: 1, borderColor: colors.primary },
   cellText: { fontSize: 15, fontFamily: font.medium, color: colors.text },
-  days: { flexDirection: 'row', gap: 4 },
   day: { flex: 1, minWidth: 0, minHeight: 58, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 2 },
   dayOn: { backgroundColor: colors.primary },
   dayTop: { fontSize: 12, fontFamily: font.medium, color: colors.muted },
   dayNum: { fontSize: 18, fontFamily: font.medium, letterSpacing: -0.3, color: colors.text },
-
-  periods: { flexDirection: 'row', padding: 4, gap: 4, borderRadius: 14, backgroundColor: colors.track },
   period: { flex: 1, minWidth: 0, minHeight: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', gap: 1 },
   periodOn: { backgroundColor: colors.card, boxShadow: '0 1px 2px rgba(43,47,54,0.08), 0 4px 10px -6px rgba(43,47,54,0.3)' } as object,
   periodHover: { backgroundColor: colors.wash },
   periodText: { fontSize: 14, fontFamily: font.medium, color: colors.textSoft },
   periodHours: { fontSize: 12, fontFamily: font.regular, color: colors.textSoft },
   periodTextOn: { color: colors.text },
-
-  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: {
     flexGrow: 1,
     flexBasis: '22%',
@@ -383,5 +369,4 @@ const styles = StyleSheet.create({
   onText: { color: colors.onPrimary },
   hover: { backgroundColor: colors.hover },
   off: { opacity: 0.35 },
-  hint: { fontSize: 13, fontFamily: font.regular, color: colors.muted },
 });

@@ -2,7 +2,7 @@ import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
-import { colors, font, ink } from '@/theme';
+import { colors } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -20,9 +20,9 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
   const [group, setGroup] = useState(GROUPS[0]!.key);
   const g = GROUPS.find((x) => x.key === group)!;
   return (
-    <View style={styles.panel} role="dialog" aria-label={t('Emoji')}>
-      <View style={styles.tabs}>
-        <View style={styles.tabRow} role="tablist">
+    <View className="gap-1.5 p-2 rounded-[18px] border border-ink-10 bg-card mb-1" role="dialog" aria-label={t('Emoji')}>
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row gap-0.5" role="tablist">
           {GROUPS.map((x) => (
             <Pressable
               key={x.key}
@@ -30,7 +30,7 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
               aria-selected={x.key === group}
               onPress={() => setGroup(x.key)}
               style={(s: Hover) => [styles.tab, x.key === group && styles.tabOn, s.hovered && x.key !== group && styles.hover]}>
-              <Text style={styles.tabEmoji}>{x.label}</Text>
+              <Text className="text-[20px]">{x.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -41,7 +41,7 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
       <ScrollView style={{ maxHeight: 168 }} contentContainerStyle={styles.grid}>
         {g.emojis.map((e) => (
           <Pressable key={e} role="button" aria-label={e} onPress={() => onPick(e)} style={(s: Hover) => [styles.cell, s.hovered && styles.hover, s.pressed && { transform: [{ scale: 0.9 }] }]}>
-            <Text style={styles.emoji}>{e}</Text>
+            <Text className="text-[26px] font-body">{e}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -50,15 +50,10 @@ export function EmojiPanel({ onPick, onClose }: { onPick: (emoji: string) => voi
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: 6, padding: 8, borderRadius: 18, borderWidth: 1, borderColor: ink(0.1), backgroundColor: colors.card, marginBottom: 4 },
-  tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tabRow: { flexDirection: 'row', gap: 2 },
   tab: { width: 44, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: colors.primaryLight },
-  tabEmoji: { fontSize: 20 },
   close: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: 46, height: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 26, fontFamily: font.regular },
   hover: { backgroundColor: colors.hover },
 });

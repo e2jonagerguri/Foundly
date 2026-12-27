@@ -34,24 +34,24 @@ export default function Login() {
       title={t('Hyr në Foundly')}
       subtitle={t('Posto, kërko dhe ndiq sendet e tua. Adminët hyjnë nga i njëjti vend.')}
       below={
-        <View style={styles.switch}>
-          <Text style={styles.muted}>{t('Nuk ke llogari?')}</Text>
+        <View className="flex-row items-center gap-1.5">
+          <Text className="text-[15px] font-body text-text">{t('Nuk ke llogari?')}</Text>
           <Link href="/register" style={styles.link}>
             {t('Regjistrohu')}
           </Link>
         </View>
       }>
       {expired && (
-        <View style={styles.expired} role="status">
+        <View className="flex-row items-center gap-2.5 p-3.5 rounded-[14px] bg-primary-light" role="status">
           <Clock size={18} color={colors.primary} />
-          <Text style={styles.expiredText}>{expired === 'away'
+          <Text className="flex-1 text-[14px] leading-[20px] font-body text-text">{expired === 'away'
               ? t('U nxorre nga llogaria sepse ishe larg faqes më shumë se {n} minuta, për sigurinë tënde. Hyr përsëri.', { n: AWAY_MINUTES })
               : t('U nxorre nga llogaria pas {n} minutash pa aktivitet, për sigurinë tënde. Hyr përsëri.', { n: IDLE_MINUTES })}</Text>
         </View>
       )}
       {isDemo && (
-        <View style={styles.demo}>
-          <Text style={styles.demoText}>{t('Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.')}</Text>
+        <View className="border-l-0">
+          <Text className="text-text text-[14px] font-body">{t('Version demo: çdo email funksionon. Një email me “admin” hap panelin e adminit.')}</Text>
         </View>
       )}
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
@@ -62,7 +62,7 @@ export default function Login() {
         </Link>
       </View>
       {error && (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
+        <Text className="text-lost text-[15px] font-body" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
@@ -72,13 +72,6 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  expired: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14, backgroundColor: colors.primaryLight },
-  expiredText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: font.regular, color: colors.text },
-  switch: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  muted: { fontSize: 15, fontFamily: font.regular, color: colors.text },
   link: { fontSize: 15, fontFamily: font.medium, color: colors.primary, minHeight: 44, display: 'inline-flex', alignItems: 'center' } as object,
-  error: { color: colors.lost, fontSize: 15, fontFamily: font.regular },
   forgot: { alignSelf: 'flex-end', fontSize: 14 },
-  demo: { borderLeftWidth: 0 },
-  demoText: { color: colors.text, fontSize: 14, fontFamily: font.regular },
 });
