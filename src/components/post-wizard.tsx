@@ -9,6 +9,7 @@ import { CityPicker } from '@/components/city-picker';
 import { Dialog } from '@/components/dialog';
 import { Chip, Field } from '@/components/form';
 import { LocationPicker, type LocationPickerHandle, type PlaceValue } from '@/components/location-picker';
+import { LIMITS } from '@/lib/limits';
 import { PhotoPicker } from '@/components/photo-picker';
 import { Screen } from '@/components/screen';
 import { nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
@@ -87,10 +88,10 @@ export function PostWizard() {
       await createItem(profile.id, {
         photos: paths,
         kind,
-        title: name.slice(0, 120),
+        title: name.slice(0, LIMITS.title),
         category,
         city,
-        location_text: place.text.trim() || null,
+        location_text: place.text.trim().slice(0, LIMITS.place) || null,
         lat: place.point?.lat ?? null,
         lng: place.point?.lng ?? null,
         happened_at: whenToDate(when).toISOString(),
@@ -221,12 +222,13 @@ export function PostWizard() {
               placeholder={t('p.sh. Portofol i zi lëkure')}
               value={title}
               onChangeText={setTitle}
-              maxLength={120}
+              maxLength={LIMITS.title}
             />
             <PhotoPicker value={photos} onChange={setPhotos} redact={category === 'dokumente'} />
-            <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} />
+            <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} maxLength={LIMITS.description} />
             <Field
               label={t('Pyetje verifikimi')}
+              maxLength={LIMITS.question}
               placeholder={found ? t('p.sh. Çfarë ngjyre ka varësja?') : t('p.sh. Çfarë shkruan në pjesën e pasme?')}
               value={question}
               onChangeText={setQuestion}

@@ -27,10 +27,14 @@ export function Field({
   onBlur,
   style,
   password,
+  maxLength,
   ...props
 }: { label: string; hint?: string; password?: boolean } & TextInputProps) {
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
+  // the counter appears once the text gets close to the limit
+  const used = typeof props.value === "string" ? props.value.length : 0;
+  const near = !!maxLength && used >= maxLength * 0.8;
   const id = "f" + useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <View className="gap-2">
@@ -51,6 +55,7 @@ export function Field({
             onBlur?.(e);
           }}
           {...props}
+          maxLength={maxLength}
           {...(password
             ? {
                 secureTextEntry: !visible,
@@ -88,7 +93,21 @@ export function Field({
           </Pressable>
         )}
       </View>
-      {hint && <Text className="text-[13px] font-body text-muted">{hint}</Text>}
+      {(hint || near) && (
+        <View className="flex-row gap-3">
+          <Text className="flex-1 text-[13px] font-body text-muted">
+            {hint ?? ""}
+          </Text>
+          {near && (
+            <Text
+              className={`text-[13px] font-body ${used >= maxLength! ? "text-lost" : "text-muted"}`}
+              aria-live="polite"
+            >
+              {used}/{maxLength}
+            </Text>
+          )}
+        </View>
+      )}
     </View>
   );
 }
