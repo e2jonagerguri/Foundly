@@ -6,6 +6,14 @@ import type { Profile } from './types';
 import { t } from './i18n';
 import { friendly, setAdminNow } from './errors';
 import { TERMS_VERSION } from './legal';
+import { getPrefs, subscribePrefs } from './prefs';
+
+/** Saves the app language on the account (user_metadata.lang), so Supabase's emails use it. */
+async function syncEmailLanguage() {
+  if (!supabase) return;
+  const { data } = await supabase.auth.getSession();
+  if (data.session && data.session.user.user_metadata?.lang !== getPrefs().lang) await supabase.auth.updateUser({ data: { lang: getPrefs().lang } });
+}
 
 type AuthContextValue = {
   ready: boolean;
@@ -64,9 +72,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) setProfile(null);
-      else loadProfile(session.user.id).then(setProfile);
+      else {
+        loadProfile(session.user.id).then(setProfile);
+        // later, not inside this callback: Supabase calls made here can hang
+        if (session.user.user_metadata?.lang !== getPrefs().lang) setTimeout(syncEmailLanguage, 0);
+      }
     });
-    return () => sub.subscription.unsubscribe();
+    // the emails Supabase sends (password reset and so on) come in the language the person uses in the app
+    let lang = getPrefs().lang;
+    const stop = subscribePrefs(() => {
+      if (getPrefs().lang !== lang) {
+        lang = getPrefs().lang;
+        syncEmailLanguage();
+      }
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+      stop();
+    };
   }, []);
 
   const value: AuthContextValue = {
@@ -101,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: fullName.trim(), city, terms_version: TERMS_VERSION } },
+        options: { data: { full_name: fullName.trim(), city, terms_version: TERMS_VERSION, lang: getPrefs().lang } },
       });
       return error ? translate(error.message) : null;
     },

@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "email-template-builder": {
+      "commit": "8af464db1719d78007b18bb60079f805ab857739",
+      "computedHash": "b1666b0276d01356b991cf9ec84b5dd582a514f37eb588f48e40407d29c664c8",
+      "skillPath": "marketing/email-template-builder/SKILL.md",
+      "source": "borghei/Claude-Skills",
+      "sourceType": "github"
+    },
+    "react-email": {
+      "commit": "dbb4093a3693f80acd9335c500f2948eb09643af",
+      "computedHash": "a8c0238afbc32c6c279b5594cea69e11e53f591dec16bb60d8c77e26fb4bc672",
+      "skillPath": "skills/react-email/SKILL.md",
+      "source": "resend/react-email",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
