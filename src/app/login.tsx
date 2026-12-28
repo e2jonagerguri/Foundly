@@ -55,7 +55,7 @@ export default function Login() {
       )}
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
       <View style={{ gap: 4 }}>
-        <Field label={t('Fjalëkalimi')} placeholder="••••••••" secureTextEntry autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+        <Field label={t('Fjalëkalimi')} placeholder="••••••••" password autoComplete="current-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
         <Link href={email.trim() ? { pathname: '/forgot-password', params: { email: email.trim() } } : '/forgot-password'} style={[styles.link, styles.forgot]}>
           {t('Harrove fjalëkalimin?')}
         </Link>

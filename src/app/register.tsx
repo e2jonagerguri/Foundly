@@ -51,7 +51,7 @@ export default function Register() {
       }>
       <Field label={t('Emri dhe mbiemri')} placeholder={t('p.sh. Arta Krasniqi')} autoComplete="name" value={fullName} onChangeText={setFullName} />
       <Field label={t('Email')} placeholder="emri@shembull.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <Field label={t('Fjalëkalimi')} placeholder={t('Të paktën 8 shkronja')} secureTextEntry autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
+      <Field label={t('Fjalëkalimi')} placeholder={t('Të paktën 8 shkronja')} password autoComplete="new-password" value={password} onChangeText={setPassword} onSubmitEditing={submit} />
       <CityPicker value={city} onChange={(c) => c && setCity(c)} />
       <View className="flex-row items-center gap-2.5">
         <Pressable onPress={() => setAgreed((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-label={t('Pajtohem me Kushtet e përdorimit dhe Politikën e privatësisë')} hitSlop={8}>

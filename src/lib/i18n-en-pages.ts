@@ -762,6 +762,8 @@ export const EN_CLAIM: Record<string, string> = {
   "Mbulo emrin, foton dhe numrat": "Cover the name, photo and numbers",
   "Tërhiq mbi foto për të mbuluar një pjesë": "Drag over the photo to cover a part",
   "Zhbëj": "Undo",
+  "Shfaq fjalëkalimin": "Show password",
+  "Fshihe fjalëkalimin": "Hide password",
   "Pastro": "Clear",
   "Ruaj foton": "Save photo",
   "Fotoja nuk u ruajt. Provo sërish.": "The photo wasn't saved. Try again.",
