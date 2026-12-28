@@ -194,7 +194,7 @@ async function burnIn(photo: LocalPhoto, boxes: Box[], view: ViewInstance | null
   }
   // phones: capture the edited view (the photo and its boxes) as a new picture
   if (!view) throw new Error('view');
-  const scale = Math.min(1, 1600 / Math.max(photo.width || 1600, photo.height || 1600));
+  const scale = Math.min(1, 2048 / Math.max(photo.width || 2048, photo.height || 2048));
   const width = Math.round((photo.width || 1600) * scale);
   const height = Math.round((photo.height || 1200) * scale);
   const uri = await captureRef(view as unknown as Parameters<typeof captureRef>[0], { format: 'jpg', quality: 0.92, result: 'tmpfile', width, height });

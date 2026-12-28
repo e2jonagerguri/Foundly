@@ -7,7 +7,7 @@ import { friendly } from './errors';
 
 export const MAX_PHOTOS = 3;
 const BUCKET = 'item-photos';
-const MAX_SIDE = 1600; // px, longest side after resizing
+const MAX_SIDE = 2048; // px, longest side after resizing
 
 /** A photo in the form. `path` is set for one already stored with the post (editing). */
 export type LocalPhoto = { uri: string; width: number; height: number; path?: string; redacted?: boolean };
@@ -34,14 +34,14 @@ export async function pickPhotos(room: number, source: 'library' | 'camera' = 'l
   return res.assets.slice(0, room).map((a) => ({ uri: a.uri, width: a.width, height: a.height }));
 }
 
-/** Smaller JPEG for upload: longest side 1600px, ~75% quality. Strips location data from the photo. */
+/** Smaller JPEG for upload: longest side 2048px, ~85% quality (text on the photo stays readable). Strips location data from the photo. */
 async function shrink(p: LocalPhoto): Promise<string> {
   const ctx = ImageManipulator.manipulate(p.uri);
   if (Math.max(p.width, p.height) > MAX_SIDE) {
     ctx.resize(p.width >= p.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
   }
   const img = await ctx.renderAsync();
-  const out = await img.saveAsync({ compress: 0.75, format: SaveFormat.JPEG });
+  const out = await img.saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
   return out.uri;
 }
 
