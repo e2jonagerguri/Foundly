@@ -78,13 +78,12 @@ export function PostWizard() {
 
   async function publish() {
     if (!profile || !category) return;
-    if (category === 'dokumente' && photos.some((p) => !p.redacted && !p.path)) return setError(t('Mbulo të dhënat personale në foton e dokumentit, ose hiqe foton.'));
     const name = title.trim() || t(catLabel ?? 'Tjetër');
     setError(null);
     setBusy(true);
     let paths: string[] = [];
     try {
-      paths = await uploadPhotos(profile.id, category === 'dokumente' ? photos.filter((p) => p.redacted || p.path) : photos);
+      paths = await uploadPhotos(profile.id, photos);
       await createItem(profile.id, {
         photos: paths,
         kind,
@@ -224,7 +223,7 @@ export function PostWizard() {
               onChangeText={setTitle}
               maxLength={LIMITS.title}
             />
-            <PhotoPicker value={photos} onChange={setPhotos} redact={category === 'dokumente'} />
+            <PhotoPicker value={photos} onChange={setPhotos} />
             <Field label={t('Përshkrimi')} placeholder={t('Ngjyra, marka, shenja dalluese…')} multiline value={description} onChangeText={setDescription} maxLength={LIMITS.description} />
             <Field
               label={t('Pyetje verifikimi')}

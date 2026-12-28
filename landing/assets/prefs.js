@@ -186,8 +186,8 @@
     'Pse postimi nuk shfaqet menjëherë?': "Why doesn't my post show right away?",
     'Një admin e lexon çdo postim. Deri atëherë e sheh vetëm ti, në profil, si “Në pritje”.': 'An admin reads every post. Until then only you see it, in your profile, as “Pending”.',
     'Gjeta një dokument. Çfarë bëj?': 'I found a document. What do I do?',
-    'Postoje te “E kam gjetur”, kategoria Dokumente. Foton e dokumentit mund ta ngarkosh vetëm pasi t’i mbulosh emrin, fotografinë dhe numrat. Mund ta dorëzosh edhe në Polici dhe ta shënosh në postim.':
-      'Post it under “I found it”, category Documents. You can add a photo only after covering the name, picture and numbers. You can also hand it in to the police and say so in the post.',
+    'Postoje te “E kam gjetur”, kategoria Dokumente. Para se ta ngarkosh foton, mund t’i mbulosh emrin, fotografinë dhe numrat me “Mbulo”. Mund ta dorëzosh edhe në Polici dhe ta shënosh në postim.':
+      'Post it under “I found it”, category Documents. Before uploading the photo, you can cover the name, picture and numbers with “Cover”. You can also hand it in to the police and say so in the post.',
     'Në cilat qytete funksionon?': 'Which cities does it work in?',
     'Në gjithë Kosovën, nga Prishtina dhe Prizreni deri në Pejë, Gjakovë, Ferizaj, Gjilan e Mitrovicë.': 'All of Kosovo, from Prishtina and Prizren to Peja, Gjakova, Ferizaj, Gjilan and Mitrovica.',
     'A ka aplikacion për telefon?': 'Is there a phone app?',

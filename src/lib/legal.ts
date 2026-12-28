@@ -39,7 +39,7 @@ const TERMS_SQ: LegalDoc = {
       h: 'Çfarë mund të postosh',
       list: [
         'Vetëm sende që i ke humbur ose gjetur vërtet.',
-        'Foto që i ke bërë vetë. Për dokumente (letërnjoftim, pasaportë, patentë) foto lejohet vetëm pasi t’i mbulosh emrin, fotografinë dhe numrat personalë me mjetin “Mbulo” në aplikacion.',
+        'Foto që i ke bërë vetë. Para se ta publikosh foton e një dokumenti (letërnjoftim, pasaportë, patentë), këshillohet t’i mbulosh emrin, fotografinë dhe numrat personalë me mjetin “Mbulo”.',
         'Mos e shkruaj në postim përgjigjen e pyetjes së verifikimit.',
         'GjejSendin nuk është për shitje, reklama ose kafshë për birësim.',
       ],
@@ -118,7 +118,7 @@ const TERMS_EN: LegalDoc = {
       h: 'What you can post',
       list: [
         'Only items you have really lost or found.',
-        'Photos you took yourself. Documents (ID card, passport, licence) may have a photo only after you cover the name, the picture and the personal numbers with the in-app “Cover” tool.',
+        'Photos you took yourself. Before posting a photo of a document (ID card, passport, licence), we recommend covering the name, the picture and the personal numbers with the “Cover” tool.',
         'Don’t write the answer to the verification question in the post.',
         'Foundly is not for selling, advertising or animals for adoption.',
       ],
