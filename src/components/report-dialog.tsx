@@ -1,4 +1,4 @@
-import { Banknote, Check, Copy, Ellipsis, Flag, IdCard, MessageSquareWarning, TriangleAlert, X, type LucideIcon } from 'lucide-react-native';
+import { Banknote, Check, Copy, Ellipsis, Flag, IdCard, MessageSquareWarning, TriangleAlert, UserX, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
@@ -21,20 +21,30 @@ export const REPORT_REASONS: { key: string; label: string; hint: string; icon: L
   { key: 'other', label: 'Tjetër', hint: 'Diçka tjetër nuk shkon', icon: Ellipsis },
 ];
 
+/** Why a person in a chat is reported. */
+export const PERSON_REASONS: { key: string; label: string; hint: string; icon: LucideIcon }[] = [
+  { key: 'money', label: 'Kërkon para', hint: 'Kërkon shpërblim, pagesë ose para paraprakisht', icon: Banknote },
+  { key: 'not_owner', label: 'Nuk duket pronari', hint: 'Përgjigjet nuk përputhen ose po gënjen për sendin', icon: UserX },
+  { key: 'scam', label: 'Mashtrim ose sjellje e dyshimtë', hint: 'Kërkon të dhëna, kode ose të takoheni në vend të izoluar', icon: TriangleAlert },
+  { key: 'harassment', label: 'Fyen ose kërcënon', hint: 'Fjalë fyese, kërcënime ose ngacmim', icon: MessageSquareWarning },
+  { key: 'other', label: 'Tjetër', hint: 'Diçka tjetër nuk shkon', icon: Ellipsis },
+];
+
 /** The reason as text, for reports saved with a key or (older ones) with plain text. */
 export function reportReasonLabel(reason: string) {
-  const r = REPORT_REASONS.find((x) => x.key === reason);
+  const r = REPORT_REASONS.find((x) => x.key === reason) ?? PERSON_REASONS.find((x) => x.key === reason);
   return r ? t(r.label) : reason === 'Raportuar nga përdoruesi' ? t('Pa arsye (raport i vjetër)') : reason;
 }
 
 /**
- * Report a post: pick why, add details ("Tjetër" needs them), and, if the reporter has a chat
- * about this post, choose to share it with the team so an admin can check the report.
+ * Report a post, or (with `person`) the other person in a chat: pick why, add details ("Tjetër" needs them),
+ * and choose whether to share the chat about this post with the team, so an admin can check the report.
  */
-export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: number; reporterId: string; chatId?: number | null; onClose: () => void }) {
+export function ReportDialog({ itemId, reporterId, chatId, person, onClose }: { itemId: number; reporterId: string; chatId?: number | null; person?: { id: string; name: string }; onClose: () => void }) {
+  const reasons = person ? PERSON_REASONS : REPORT_REASONS;
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState('');
-  const [share, setShare] = useState(false);
+  const [share, setShare] = useState(!!person); // a person report is about the chat: shared unless unticked
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const needsText = reason === 'other';
@@ -45,7 +55,7 @@ export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: 
     setBusy(true);
     setError(null);
     try {
-      await reportItem(itemId, reporterId, reason!, comment.trim() || undefined, share ? chatId : null);
+      await reportItem(itemId, reporterId, reason!, comment.trim() || undefined, chatId, share, person?.id);
       notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'), 'success');
       onClose();
     } catch (e) {
@@ -67,9 +77,11 @@ export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: 
             </View>
             <View className="flex-1 gap-0.5">
               <Text nativeID="report-title" className="text-[20px] leading-[26px] font-strong tracking-[-0.4px] text-text">
-                {t('Raporto postimin')}
+                {person ? t('Raporto {name}', { name: person.name.split(' ')[0] }) : t('Raporto postimin')}
               </Text>
-              <Text className="text-[14px] leading-[20px] font-body text-muted">{t('Na trego çfarë nuk shkon. Ekipi e shqyrton dhe vendos.')}</Text>
+              <Text className="text-[14px] leading-[20px] font-body text-muted">
+                {person ? t('Për sjelljen në këtë bisedë. {name} nuk e sheh që e raportove.', { name: person.name.split(' ')[0] }) : t('Na trego çfarë nuk shkon. Ekipi e shqyrton dhe vendos.')}
+              </Text>
             </View>
             <Pressable role="button" aria-label={t('Mbyll')} onPress={onClose} hitSlop={6} style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: ink(0.06) }]}>
               <X size={18} color={colors.textSoft} />
@@ -79,7 +91,7 @@ export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: 
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
             {/* reasons */}
             <View role="radiogroup" aria-label={t('Arsyeja')} className="rounded-[16px] border border-ink-8 overflow-hidden">
-              {REPORT_REASONS.map((r, i) => {
+              {reasons.map((r, i) => {
                 const on = reason === r.key;
                 const Icon = r.icon;
                 return (
@@ -107,7 +119,7 @@ export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: 
 
             <Field
               label={needsText ? t('Çfarë nuk shkon?') : t('Detaje për ekipin (opsionale)')}
-              placeholder={t('p.sh. Më kërkoi 50€ para se të ma kthejë.')}
+              placeholder={person ? t('p.sh. Tha se e ka sendin, por kërkon 30€ para se të takohemi.') : t('p.sh. Më kërkoi 50€ para se të ma kthejë.')}
               value={comment}
               onChangeText={setComment}
               multiline
@@ -119,7 +131,7 @@ export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: 
               <Pressable role="checkbox" aria-checked={share} onPress={() => setShare((v) => !v)} style={(s: Hover) => [styles.share, share && styles.shareOn, !share && s.hovered && { backgroundColor: ink(0.03) }]}>
                 <View style={[styles.box, share && styles.boxOn]}>{share && <Check size={14} color={colors.onPrimary} strokeWidth={3} />}</View>
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-[15px] font-strong text-text">{t('Ndaj bisedën time për këtë postim me ekipin')}</Text>
+                  <Text className="text-[15px] font-strong text-text">{person ? t('Ndaj këtë bisedë me ekipin') : t('Ndaj bisedën time për këtë postim me ekipin')}</Text>
                   <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Vetëm adminët e lexojnë, për ta kontrolluar raportin. Pa këtë, bisedat mbeten private.')}</Text>
                 </View>
               </Pressable>

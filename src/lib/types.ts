@@ -61,6 +61,9 @@ export type Report = {
   /** the reporter shared their chat about the post with the team */
   share_chat?: boolean;
   conversation_id?: number | null;
+  /** set when a person in a chat was reported (not the post) */
+  reported_user_id?: string | null;
+  reported?: { full_name: string } | null;
   item?: { title: string; kind: ItemKind; status?: ItemStatus; photos?: string[]; owner_id?: string; category?: string } | null;
   reporter?: { full_name: string } | null;
 };

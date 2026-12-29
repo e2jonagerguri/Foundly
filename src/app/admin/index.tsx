@@ -107,7 +107,7 @@ export default function AdminDashboard() {
                 <View className="flex-1 min-w-[160px] gap-[3px]">
                   <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{reportReasonLabel(r.reason)}</Text>
                   <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
-                    “{r.item?.title ?? t('Postim i fshirë')}” · {timeAgo(r.created_at)}
+                    {r.reported_user_id ? `${t('Person')}: ${r.reported?.full_name ?? t('një përdorues')}` : `“${r.item?.title ?? t('Postim i fshirë')}”`} · {timeAgo(r.created_at)}
                   </Text>
                 </View>
               </Row>

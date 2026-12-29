@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowUp, ShieldCheck, Smile } from 'lucide-react-native';
+import { ArrowUp, Flag, ShieldCheck, Smile } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +20,7 @@ import {
 import { Avatar } from '@/components/avatar';
 import { ClaimBar, ClaimSteps, LockedComposer, useClaimState } from '@/components/claim-panel';
 import { EmojiPanel } from '@/components/emoji-panel';
+import { ReportDialog } from '@/components/report-dialog';
 import { Ticks } from '@/components/ticks';
 import { TypingDots } from '@/components/typing-dots';
 import { BackButton } from '@/components/screen';
@@ -49,6 +50,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
   const [emojis, setEmojis] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [otherTyping, setOtherTyping] = useState(false);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingRef = useRef<{ typing: () => void; stop: () => void } | null>(null);
@@ -161,7 +163,16 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
             </Text>
           </Pressable>
         </View>
+        <Pressable
+          role="button"
+          aria-label={t('Raporto {name}', { name: c.other_name.split(' ')[0] })}
+          onPress={() => setReporting(true)}
+          hitSlop={6}
+          style={(st: PressableStateCallbackType & { hovered?: boolean }) => [styles.reportBtn, st.hovered && { backgroundColor: colors.lostBg }, st.pressed && { transform: [{ scale: 0.94 }] }]}>
+          <Flag size={17} color={colors.textSoft} />
+        </Pressable>
       </View>
+      {reporting && <ReportDialog itemId={c.item_id} reporterId={me} chatId={c.id} person={{ id: c.other_id, name: c.other_name }} onClose={() => setReporting(false)} />}
       <ClaimBar c={c} s={claim} />
 
       <ScrollView
@@ -324,6 +335,7 @@ function mergeById(a: Message[], b: Message[]): Message[] {
 }
 
 const styles = StyleSheet.create({
+  reportBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   itemTitle: { textDecorationColor: ink(0.25) },
   list: { padding: 16, gap: 10, flexGrow: 1 },
   row: { flexDirection: 'row', justifyContent: 'flex-start' },

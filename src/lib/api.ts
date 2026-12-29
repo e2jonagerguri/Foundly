@@ -107,15 +107,19 @@ export async function reopenItem(itemId: number): Promise<void> {
   await setItemStatus(itemId, 'approved');
 }
 
-/** Reports a post. `chatId`: the reporter's own chat about the post, shared with the team as evidence. */
-export async function reportItem(itemId: number, reporterId: string, reason: string, comment?: string, chatId?: number | null): Promise<void> {
-  const share = !!chatId;
+/**
+ * Reports a post, or (with `person`) the other person in a chat about it.
+ * `chatId` is the reporter's own chat about the post; `share` lets admins read it as evidence.
+ */
+export async function reportItem(itemId: number, reporterId: string, reason: string, comment?: string, chatId?: number | null, share = false, person?: string | null): Promise<void> {
+  const row = { item_id: itemId, reporter_id: reporterId, reason, comment: comment ?? null, share_chat: share && !!chatId, conversation_id: share || person ? (chatId ?? null) : null, reported_user_id: person ?? null };
   if (!supabase) {
-    demo.reports.push({ id: demo.reports.length + 1, item_id: itemId, reporter_id: reporterId, reason, comment: comment ?? null, status: 'open', created_at: new Date().toISOString(), share_chat: share, conversation_id: chatId ?? null });
+    if (demo.reports.some((r) => r.item_id === itemId && r.reporter_id === reporterId && (r.reported_user_id ?? null) === row.reported_user_id)) throw new Error(t('Kjo ekziston tashmë.'));
+    demo.reports.push({ id: demo.reports.length + 1, status: 'open', created_at: new Date().toISOString(), ...row });
     emit();
     return;
   }
-  const { error } = await supabase.from('reports').insert({ item_id: itemId, reporter_id: reporterId, reason, comment, share_chat: share, conversation_id: chatId ?? null });
+  const { error } = await supabase.from('reports').insert(row);
   changed(error);
 }
 
@@ -135,15 +139,15 @@ export async function adminReportChat(reportId: number): Promise<ReportChatLine[
   return (data ?? []) as ReportChatLine[];
 }
 
-export type PosterHistory = { name: string; joined: string; blocked: boolean; posts: number; returned: number; hidden: number; reports: number; reported_posts: number };
+export type PosterHistory = { name: string; joined: string; blocked: boolean; posts: number; returned: number; hidden: number; reports: number; reported_posts: number; person_reports?: number };
 /** Admins: a poster's record, to judge a report about them. */
 export async function adminPosterHistory(userId: string): Promise<PosterHistory | null> {
   if (!supabase) {
     const p = demo.profiles.find((x) => x.id === userId);
     if (!p) return null;
     const mine = demo.items.filter((i) => i.owner_id === userId);
-    const reps = demo.reports.filter((r) => mine.some((i) => i.id === r.item_id));
-    return { name: p.full_name, joined: p.created_at, blocked: !!p.is_blocked, posts: mine.length, returned: mine.filter((i) => i.status === 'returned').length, hidden: mine.filter((i) => i.status === 'rejected').length, reports: reps.length, reported_posts: new Set(reps.map((r) => r.item_id)).size };
+    const reps = demo.reports.filter((r) => !r.reported_user_id && mine.some((i) => i.id === r.item_id));
+    return { name: p.full_name, joined: p.created_at, blocked: !!p.is_blocked, posts: mine.length, returned: mine.filter((i) => i.status === 'returned').length, hidden: mine.filter((i) => i.status === 'rejected').length, reports: reps.length, reported_posts: new Set(reps.map((r) => r.item_id)).size, person_reports: demo.reports.filter((r) => r.reported_user_id === userId).length };
   }
   const { data, error } = await supabase.rpc('admin_poster_history', { target: userId });
   fail(error);
@@ -240,16 +244,18 @@ export async function listReports(status: 'open' | 'closed' = 'open'): Promise<R
       .map((r) => {
         const it = demo.items.find((i) => i.id === r.item_id);
         const by = demo.profiles.find((p) => p.id === r.reporter_id);
+        const who = r.reported_user_id ? demo.profiles.find((p) => p.id === r.reported_user_id) : null;
         return {
           ...r,
           item: it ? { title: it.title, kind: it.kind, status: it.status, photos: it.photos, owner_id: it.owner_id, category: it.category } : null,
           reporter: by ? { full_name: by.full_name } : null,
+          reported: who ? { full_name: who.full_name } : null,
         };
       });
   }
   const { data, error } = await supabase
     .from('reports')
-    .select('*, item:items(title, kind, status, photos, owner_id, category), reporter:profiles(full_name)')
+    .select('*, item:items(title, kind, status, photos, owner_id, category), reporter:profiles!reports_reporter_id_fkey(full_name), reported:profiles!reports_reported_user_id_fkey(full_name)')
     .eq('status', status)
     .order('created_at', { ascending: false })
     .limit(200);
@@ -270,6 +276,19 @@ export async function closeReport(reportId: number): Promise<void> {
 }
 
 /** Closes every open report about one post (after the admin acted on it). */
+/** Closes these reports (one decision about one post or one person). */
+export async function closeReports(ids: number[]): Promise<void> {
+  if (!supabase) {
+    demo.reports.forEach((r) => {
+      if (ids.includes(r.id)) r.status = 'closed';
+    });
+    emit();
+    return;
+  }
+  const { error } = await supabase.from('reports').update({ status: 'closed' }).in('id', ids).eq('status', 'open');
+  changed(error);
+}
+
 export async function closeReportsForItem(itemId: number): Promise<void> {
   if (!supabase) {
     demo.reports.forEach((r) => {
