@@ -226,7 +226,7 @@ export default function ItemScreen() {
                   <Text className="font-body text-[14px] text-muted">{t('Raporto postimin')}</Text>
                 </Pressable>
               )}
-              {reporting && profile && <ReportDialog itemId={item.id} reporterId={profile.id} onClose={() => setReporting(false)} />}
+              {reporting && profile && <ReportDialog itemId={item.id} reporterId={profile.id} chatId={existing?.id} onClose={() => setReporting(false)} />}
             </View>
           </View>
         </ScrollView>

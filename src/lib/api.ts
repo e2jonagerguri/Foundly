@@ -107,14 +107,47 @@ export async function reopenItem(itemId: number): Promise<void> {
   await setItemStatus(itemId, 'approved');
 }
 
-export async function reportItem(itemId: number, reporterId: string, reason: string, comment?: string): Promise<void> {
+/** Reports a post. `chatId`: the reporter's own chat about the post, shared with the team as evidence. */
+export async function reportItem(itemId: number, reporterId: string, reason: string, comment?: string, chatId?: number | null): Promise<void> {
+  const share = !!chatId;
   if (!supabase) {
-    demo.reports.push({ id: demo.reports.length + 1, item_id: itemId, reporter_id: reporterId, reason, comment: comment ?? null, status: 'open', created_at: new Date().toISOString() });
+    demo.reports.push({ id: demo.reports.length + 1, item_id: itemId, reporter_id: reporterId, reason, comment: comment ?? null, status: 'open', created_at: new Date().toISOString(), share_chat: share, conversation_id: chatId ?? null });
     emit();
     return;
   }
-  const { error } = await supabase.from('reports').insert({ item_id: itemId, reporter_id: reporterId, reason, comment });
+  const { error } = await supabase.from('reports').insert({ item_id: itemId, reporter_id: reporterId, reason, comment, share_chat: share, conversation_id: chatId ?? null });
   changed(error);
+}
+
+export type ReportChatLine = { kind: 'message' | 'answers'; sender_name: string; from_reporter: boolean; body: string; created_at: string };
+/** Admins: the chat a reporter shared with their report (read-only). */
+export async function adminReportChat(reportId: number): Promise<ReportChatLine[]> {
+  if (!supabase) {
+    const r = demo.reports.find((x) => x.id === reportId);
+    if (!r?.share_chat || !r.conversation_id) throw new Error(t('Raportuesi nuk e ka ndarë bisedën.'));
+    const name = (id: string) => demo.profiles.find((p) => p.id === id)?.full_name ?? t('Përdorues');
+    return demo.messages
+      .filter((m) => m.conversation_id === r.conversation_id)
+      .map((m) => ({ kind: 'message' as const, sender_name: name(m.sender_id), from_reporter: m.sender_id === r.reporter_id, body: m.body, created_at: m.created_at }));
+  }
+  const { data, error } = await supabase.rpc('admin_report_chat', { report: reportId });
+  fail(error);
+  return (data ?? []) as ReportChatLine[];
+}
+
+export type PosterHistory = { name: string; joined: string; blocked: boolean; posts: number; returned: number; hidden: number; reports: number; reported_posts: number };
+/** Admins: a poster's record, to judge a report about them. */
+export async function adminPosterHistory(userId: string): Promise<PosterHistory | null> {
+  if (!supabase) {
+    const p = demo.profiles.find((x) => x.id === userId);
+    if (!p) return null;
+    const mine = demo.items.filter((i) => i.owner_id === userId);
+    const reps = demo.reports.filter((r) => mine.some((i) => i.id === r.item_id));
+    return { name: p.full_name, joined: p.created_at, blocked: !!p.is_blocked, posts: mine.length, returned: mine.filter((i) => i.status === 'returned').length, hidden: mine.filter((i) => i.status === 'rejected').length, reports: reps.length, reported_posts: new Set(reps.map((r) => r.item_id)).size };
+  }
+  const { data, error } = await supabase.rpc('admin_poster_history', { target: userId });
+  fail(error);
+  return (data ?? null) as PosterHistory | null;
 }
 
 // ---------- Your data (GDPR / Ligji 06/L-082) ----------

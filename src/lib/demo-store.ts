@@ -40,7 +40,7 @@ const items: Item[] = [
 ];
 
 const reports: Report[] = [
-  { id: 1, item_id: 6, reporter_id: 'u-liridona', reason: 'money', comment: 'Më kërkoi 50€ në mesazh para se të ma tregonte telefonin.', status: 'open', created_at: ago(170) },
+  { id: 1, item_id: 6, reporter_id: 'u-liridona', reason: 'money', comment: 'Më kërkoi 50€ në mesazh para se të ma tregonte telefonin.', status: 'open', created_at: ago(170), share_chat: true, conversation_id: 4 },
   { id: 2, item_id: 6, reporter_id: 'u-dren', reason: 'money', comment: 'I njëjti person ka bërë të njëjtën gjë edhe me një postim tjetër.', status: 'open', created_at: ago(125) },
 ];
 
@@ -49,9 +49,14 @@ const conversations: ConversationRow[] = [
   { id: 1, item_id: 2, user_a: 'u-blerim', user_b: 'u-arta', a_read_at: ago(40), b_read_at: ago(60), a_delivered_at: ago(40), b_delivered_at: ago(41), last_message_at: ago(42) },
   { id: 3, item_id: 7, user_a: 'u-arta', user_b: 'u-liridona', a_read_at: ago(10), b_read_at: ago(9), a_delivered_at: ago(10), b_delivered_at: ago(9), last_message_at: ago(9) },
   { id: 2, item_id: 1, user_a: 'u-arta', user_b: 'u-dren', a_read_at: ago(200), b_read_at: ago(15), a_delivered_at: ago(200), b_delivered_at: ago(15), last_message_at: ago(15) },
+  // shared with report 1 (asks for money)
+  { id: 4, item_id: 6, user_a: 'u-gjetes', user_b: 'u-liridona', a_read_at: ago(175), b_read_at: ago(172), a_delivered_at: ago(175), b_delivered_at: ago(172), last_message_at: ago(176) },
 ];
 
 const messages: Message[] = [
+  { id: 101, conversation_id: 4, sender_id: 'u-liridona', body: 'Përshëndetje, mendoj se është telefoni im. Ka një ngjitëse me hënë prapa.', created_at: ago(180) },
+  { id: 102, conversation_id: 4, sender_id: 'u-gjetes', body: 'Mund të jetë. Por pa 50€ shpërblim nuk ta tregoj fare.', created_at: ago(178) },
+  { id: 103, conversation_id: 4, sender_id: 'u-liridona', body: 'Kjo nuk është në rregull, po e raportoj.', created_at: ago(176) },
   { id: 1, conversation_id: 1, sender_id: 'u-arta', body: 'Përshëndetje! Mendoj se janë çelësat e mi të veturës, i humba dje te parku.', created_at: ago(70) },
   { id: 2, conversation_id: 1, sender_id: 'u-arta', body: 'Kanë logon e VW dhe një varëse.', created_at: ago(69) },
   { id: 3, conversation_id: 1, sender_id: 'u-blerim', body: 'Përshëndetje Arta. Po, kanë një varëse. Çfarë ngjyre është varësja?', created_at: ago(42) },

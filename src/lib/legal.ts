@@ -206,7 +206,7 @@ const PRIVACY_SQ: LegalDoc = {
       list: [
         'Të gjithë: postimet e miratuara (titulli, përshkrimi, fotot, qyteti, vendi, koha) dhe emri yt si autor.',
         'Personi që hap një bisedë sheh pyetjen e verifikimit. Përgjigjet i shohin vetëm dy palët e bisedës.',
-        'Mesazhet i shohin vetëm dy palët. Adminët kanë qasje teknike dhe i hapin vetëm kur shqyrtojnë një raportim ose problem sigurie.',
+        'Mesazhet i shohin vetëm dy palët. Adminët e lexojnë një bisedë vetëm kur një nga palët e ndan vetë me një raportim (“Ndaj bisedën time me ekipin”), dhe vetëm për ta shqyrtuar atë raportim.',
         'Emailin tënd e sheh vetëm ti dhe adminët.',
       ],
     },
@@ -294,7 +294,7 @@ const PRIVACY_EN: LegalDoc = {
       list: [
         'Everyone: approved posts (title, description, photos, city, place, time) and your name as the author.',
         'The person who opens a chat sees the verification question. Only the two people in the chat see the answers.',
-        'Only the two people in a chat see its messages. Admins have technical access and open them only when reviewing a report or a safety problem.',
+        'Only the two people in a chat see its messages. Admins read a chat only when one of the two shares it with a report (“Share my chat with the team”), and only to review that report.',
         'Only you and the admins see your email.',
       ],
     },

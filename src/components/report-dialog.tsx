@@ -1,23 +1,25 @@
-import { Flag } from 'lucide-react-native';
+import { Banknote, Check, Copy, Ellipsis, Flag, IdCard, MessageSquareWarning, TriangleAlert, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
-import { Dialog } from '@/components/dialog';
-import { Chip, Field } from '@/components/form';
+import { Button } from '@/components/button';
+import { Field } from '@/components/form';
 import { reportItem } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { notify } from '@/lib/notify';
-import { colors } from '@/theme';
+import { colors, ink } from '@/theme';
+
+type Hover = PressableStateCallbackType & { hovered?: boolean };
 
 /** Why a post is reported. The key is stored; the label is shown (in the reader's language). */
-export const REPORT_REASONS = [
-  { key: 'money', label: 'Kërkon para' },
-  { key: 'fake', label: 'Postim i rremë ose mashtrim' },
-  { key: 'personal', label: 'Shfaq të dhëna personale' },
-  { key: 'offensive', label: 'Përmbajtje fyese' },
-  { key: 'duplicate', label: 'Postim i dyfishtë' },
-  { key: 'other', label: 'Tjetër' },
-] as const;
+export const REPORT_REASONS: { key: string; label: string; hint: string; icon: LucideIcon }[] = [
+  { key: 'money', label: 'Kërkon para', hint: 'Kërkon shpërblim ose pagesë para se ta kthejë', icon: Banknote },
+  { key: 'fake', label: 'Postim i rremë ose mashtrim', hint: 'Sendi nuk duket i vërtetë ose dikush po mashtron', icon: TriangleAlert },
+  { key: 'personal', label: 'Shfaq të dhëna personale', hint: 'Emër, numër telefoni ose dokument i dukshëm', icon: IdCard },
+  { key: 'offensive', label: 'Përmbajtje fyese', hint: 'Fjalë ose foto fyese', icon: MessageSquareWarning },
+  { key: 'duplicate', label: 'Postim i dyfishtë', hint: 'I njëjti send është postuar më shumë se një herë', icon: Copy },
+  { key: 'other', label: 'Tjetër', hint: 'Diçka tjetër nuk shkon', icon: Ellipsis },
+];
 
 /** The reason as text, for reports saved with a key or (older ones) with plain text. */
 export function reportReasonLabel(reason: string) {
@@ -25,23 +27,26 @@ export function reportReasonLabel(reason: string) {
   return r ? t(r.label) : reason === 'Raportuar nga përdoruesi' ? t('Pa arsye (raport i vjetër)') : reason;
 }
 
-/** Report a post: pick why, optionally add details ("Tjetër" needs them). */
-export function ReportDialog({ itemId, reporterId, onClose }: { itemId: number; reporterId: string; onClose: () => void }) {
+/**
+ * Report a post: pick why, add details ("Tjetër" needs them), and, if the reporter has a chat
+ * about this post, choose to share it with the team so an admin can check the report.
+ */
+export function ReportDialog({ itemId, reporterId, chatId, onClose }: { itemId: number; reporterId: string; chatId?: number | null; onClose: () => void }) {
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState('');
+  const [share, setShare] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const needsText = reason === 'other';
   const ready = !!reason && (!needsText || comment.trim().length >= 5);
 
   async function send() {
-    if (!reason) return setError(t('Zgjidh arsyen.'));
-    if (needsText && comment.trim().length < 5) return setError(t('Shkruaj shkurt çfarë nuk shkon.'));
+    if (!ready) return setError(reason ? t('Shkruaj shkurt çfarë nuk shkon.') : t('Zgjidh arsyen.'));
     setBusy(true);
     setError(null);
     try {
-      await reportItem(itemId, reporterId, reason, comment.trim() || undefined);
-      notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'));
+      await reportItem(itemId, reporterId, reason!, comment.trim() || undefined, share ? chatId : null);
+      notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'), 'success');
       onClose();
     } catch (e) {
       const msg = (e as Error).message;
@@ -52,30 +57,113 @@ export function ReportDialog({ itemId, reporterId, onClose }: { itemId: number; 
   }
 
   return (
-    <Dialog
-      visual={
-        <View className="w-14 h-14 rounded-[28px] items-center justify-center bg-lost-bg">
-          <Flag size={24} color={colors.lost} />
+    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+      <View style={styles.backdrop}>
+        <View role="dialog" aria-modal aria-labelledby="report-title" style={styles.card}>
+          {/* header */}
+          <View className="flex-row items-start gap-3 px-6 pt-6 pb-4">
+            <View className="w-11 h-11 rounded-[14px] items-center justify-center bg-lost-bg">
+              <Flag size={20} color={colors.lost} />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text nativeID="report-title" className="text-[20px] leading-[26px] font-strong tracking-[-0.4px] text-text">
+                {t('Raporto postimin')}
+              </Text>
+              <Text className="text-[14px] leading-[20px] font-body text-muted">{t('Na trego çfarë nuk shkon. Ekipi e shqyrton dhe vendos.')}</Text>
+            </View>
+            <Pressable role="button" aria-label={t('Mbyll')} onPress={onClose} hitSlop={6} style={(s: Hover) => [styles.close, s.hovered && { backgroundColor: ink(0.06) }]}>
+              <X size={18} color={colors.textSoft} />
+            </Pressable>
+          </View>
+
+          <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 4, gap: 16 }} keyboardShouldPersistTaps="handled">
+            {/* reasons */}
+            <View role="radiogroup" aria-label={t('Arsyeja')} className="rounded-[16px] border border-ink-8 overflow-hidden">
+              {REPORT_REASONS.map((r, i) => {
+                const on = reason === r.key;
+                const Icon = r.icon;
+                return (
+                  <Pressable
+                    key={r.key}
+                    role="radio"
+                    aria-checked={on}
+                    onPress={() => {
+                      setReason(r.key);
+                      setError(null);
+                    }}
+                    style={(s: Hover) => [styles.option, i > 0 && styles.optionLine, on && styles.optionOn, !on && s.hovered && { backgroundColor: ink(0.03) }]}>
+                    <View className="w-9 h-9 rounded-[10px] items-center justify-center" style={{ backgroundColor: on ? colors.card : ink(0.05) }}>
+                      <Icon size={18} color={on ? colors.lost : colors.textSoft} />
+                    </View>
+                    <View className="flex-1 gap-px">
+                      <Text className="text-[15px] font-strong text-text">{t(r.label)}</Text>
+                      <Text className="text-[13px] leading-[18px] font-body text-muted">{t(r.hint)}</Text>
+                    </View>
+                    <View style={[styles.radio, on && styles.radioOn]}>{on && <View style={styles.radioDot} />}</View>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Field
+              label={needsText ? t('Çfarë nuk shkon?') : t('Detaje për ekipin (opsionale)')}
+              placeholder={t('p.sh. Më kërkoi 50€ para se të ma kthejë.')}
+              value={comment}
+              onChangeText={setComment}
+              multiline
+              maxLength={500}
+            />
+
+            {/* evidence: the reporter's own chat about this post */}
+            {!!chatId && (
+              <Pressable role="checkbox" aria-checked={share} onPress={() => setShare((v) => !v)} style={(s: Hover) => [styles.share, share && styles.shareOn, !share && s.hovered && { backgroundColor: ink(0.03) }]}>
+                <View style={[styles.box, share && styles.boxOn]}>{share && <Check size={14} color={colors.onPrimary} strokeWidth={3} />}</View>
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-[15px] font-strong text-text">{t('Ndaj bisedën time për këtë postim me ekipin')}</Text>
+                  <Text className="text-[13px] leading-[18px] font-body text-muted">{t('Vetëm adminët e lexojnë, për ta kontrolluar raportin. Pa këtë, bisedat mbeten private.')}</Text>
+                </View>
+              </Pressable>
+            )}
+
+            {error && <Text className="text-[14px] font-body text-lost">{error}</Text>}
+          </ScrollView>
+
+          <View className="flex-row gap-2.5 px-6 pt-4 pb-6">
+            <Button label={t('Anulo')} variant="secondary" onPress={onClose} style={{ flex: 1 }} />
+            <Button label={t('Dërgo raportin')} variant="danger" onPress={send} disabled={!ready} loading={busy} style={{ flex: 1 }} />
+          </View>
         </View>
-      }
-      title={t('Pse po e raporton?')}
-      primary={{ label: t('Dërgo raportin'), onPress: send, danger: true, disabled: !ready, loading: busy }}
-      secondary={{ label: t('Anulo'), onPress: onClose }}
-      onDismiss={onClose}>
-      <View role="radiogroup" aria-label={t('Arsyeja')} className="flex-row flex-wrap gap-2 justify-center">
-        {REPORT_REASONS.map((r) => (
-          <Chip key={r.key} label={t(r.label)} selected={reason === r.key} onPress={() => setReason(r.key)} />
-        ))}
       </View>
-      <Field
-        label={needsText ? t('Çfarë nuk shkon?') : t('Detaje për ekipin (opsionale)')}
-        placeholder={t('p.sh. Më kërkoi 50€ para se të ma kthejë.')}
-        value={comment}
-        onChangeText={setComment}
-        multiline
-        maxLength={500}
-      />
-      {error && <Text className="text-[14px] font-body text-lost text-center">{error}</Text>}
-    </Dialog>
+    </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: ink(0.42),
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(6px)' } as object) : null),
+  } as object,
+  card: {
+    width: '100%',
+    maxWidth: 520,
+    maxHeight: '100%',
+    borderRadius: 24,
+    backgroundColor: colors.card,
+    boxShadow: '0 2px 4px rgba(43,47,54,0.06), 0 30px 60px -20px rgba(43,47,54,0.45)',
+  } as object,
+  close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginTop: -2, marginRight: -6 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.card },
+  optionLine: { borderTopWidth: 1, borderTopColor: ink(0.07) },
+  optionOn: { backgroundColor: colors.lostBg },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: ink(0.25), alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.lost },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.lost },
+  share: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: ink(0.1) },
+  shareOn: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  box: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: ink(0.3), alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+});
