@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn';
 import { Tabs } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
+import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
 import { ItemCard } from '@/components/item-card';
 import { OwnerActions } from '@/components/owner-actions';
@@ -31,11 +32,12 @@ export default function ProfileScreen() {
   const { wide, tablet } = useLayout();
   const [tab, setTab] = useState<Tab>('all');
   const { data, reload } = useQuery(`mine|${profile?.id}`, () => (profile ? myItems(profile.id) : Promise.resolve([])));
+  const items = data ?? [];
+  const shown = items.filter((i) => tab === 'all' || i.status === tab);
+  const paged = usePaged(shown, 12, tab);
   if (!profile) return null;
 
-  const items = data ?? [];
   const count = (s: ItemStatus) => items.filter((i) => i.status === s).length;
-  const shown = items.filter((i) => tab === 'all' || i.status === tab);
   const rejected = count('rejected');
   const two = wide || tablet;
 
@@ -112,13 +114,14 @@ export default function ProfileScreen() {
       )}
       {items.length > 0 && shown.length === 0 && <Text className="text-[14px] font-body text-muted py-2">{t('Asnjë postim në këtë grup.')}</Text>}
       <View className="flex-row flex-wrap gap-3">
-        {shown.map((i) => (
+        {paged.items.map((i) => (
           <View key={i.id} className={cn(wide ? 'grow basis-[300px] max-w-full' : 'w-full')}>
             <ItemCard item={i} showStatus onPress={() => router.push(`/item/${i.id}`)} />
             <OwnerActions item={i} variant="compact" onChanged={reload} onDeleted={reload} />
           </View>
         ))}
       </View>
+      <Pager page={paged.page} total={paged.total} size={paged.size} onChange={paged.setPage} compact={!wide} />
     </View>
   );
 

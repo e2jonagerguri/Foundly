@@ -39,6 +39,15 @@ const items: Item[] = [
     description: 'Syze dielli në një kuti të vogël. I gjeta në një stol te sheshi.', current_holder: 'finder', verification_question: 'Çfarë shkruan brenda kutisë?' },
 ];
 
+// demo only: `?many=1` in the address adds 60 posts, to try the pages
+if (typeof window !== 'undefined' && window.location?.search?.includes('many=1')) {
+  const cats = ['celesa', 'telefon', 'portofol', 'canta', 'dokumente', 'syze'];
+  const cities = ['Prishtinë', 'Prizren', 'Pejë', 'Gjakovë', 'Ferizaj'];
+  for (let n = 0; n < 60; n++) {
+    items.push({ ...base, id: 100 + n, owner_id: n % 3 ? 'u-blerim' : 'u-arta', kind: n % 2 ? 'lost' : 'found', title: `Postim prove ${n + 1}`, category: cats[n % cats.length], city: cities[n % cities.length], location_text: null, lat: null, lng: null, happened_at: ago(60 * (n + 3)), status: n % 7 === 0 ? 'pending' : 'approved', created_at: ago(60 * (n + 2)), description: 'Postim për provë.' });
+  }
+}
+
 const reports: Report[] = [
   { id: 1, item_id: 6, reporter_id: 'u-liridona', reason: 'money', comment: 'Më kërkoi 50€ në mesazh para se të ma tregonte telefonin.', status: 'open', created_at: ago(170), share_chat: true, conversation_id: 4 },
   { id: 2, item_id: 6, reporter_id: 'u-dren', reason: 'money', comment: 'I njëjti person ka bërë të njëjtën gjë edhe me një postim tjetër.', status: 'open', created_at: ago(125) },

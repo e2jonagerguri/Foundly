@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AdminPage, EmptyState, ItemThumb, Panel, Row, Tabs, TrashButton } from '@/components/admin-ui';
+import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
 import { KindTag, Pill, StatusTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
@@ -31,6 +32,8 @@ export default function AdminReports() {
   const keyOf = (r: Report) => (r.reported_user_id ? `p:${r.item_id}:${r.reported_user_id}` : `i:${r.item_id}`);
   open.data?.forEach((r) => groups.set(keyOf(r), [...(groups.get(keyOf(r)) ?? []), r]));
   const posts = [...groups.values()].sort((a, b) => b.length - a.length || b[0].created_at.localeCompare(a[0].created_at));
+  const openPaged = usePaged(posts, 10, 'open');
+  const closedPaged = usePaged(closed.data, 20, 'closed');
 
   async function run(action: () => Promise<void>, done: string, undo?: () => Promise<void>) {
     try {
@@ -73,7 +76,7 @@ export default function AdminReports() {
               />
             </View>
           )}
-          {posts.map((list) => {
+          {openPaged.items.map((list) => {
             const it = list[0].item;
             const itemId = list[0].item_id;
             const ownerId = it?.owner_id;
@@ -148,13 +151,14 @@ export default function AdminReports() {
               </View>
             );
           })}
+          <Pager page={openPaged.page} total={openPaged.total} size={openPaged.size} onChange={openPaged.setPage} />
         </>
       )}
 
       {tab === 'closed' && (
         <Panel title={t('Historiku')}>
           {closed.data?.length === 0 && <EmptyState icon={<Check size={22} color={colors.primary} />} title={t('Ende asnjë raportim i mbyllur')} />}
-          {closed.data?.map((r) => (
+          {closedPaged.items.map((r) => (
             <Row key={r.id} onPress={r.item ? () => router.push(`/item/${r.item_id}`) : undefined}>
               <View className="flex-1 min-w-[200px] gap-1">
                 <Text className="text-[15px] font-strong text-text">{reportReasonLabel(r.reason)}</Text>
@@ -167,6 +171,7 @@ export default function AdminReports() {
           ))}
         </Panel>
       )}
+      {tab === 'closed' && <Pager page={closedPaged.page} total={closedPaged.total} size={closedPaged.size} onChange={closedPaged.setPage} />}
     </AdminPage>
   );
 }

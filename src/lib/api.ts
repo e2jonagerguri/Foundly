@@ -26,24 +26,31 @@ function fail(error: { message: string } | null) {
 }
 
 // ---------- Public feed ----------
-export async function listItems(filter: { kind?: ItemKind; city?: string; q?: string } = {}): Promise<Item[]> {
+/** The public feed, one page at a time (newest first), with the total for the pager. Search looks in titles and descriptions. */
+export async function listItems(filter: { kind?: ItemKind; city?: string; q?: string } = {}, page = 1, size = 24): Promise<{ items: Item[]; total: number }> {
   const q = filter.q?.trim().toLowerCase();
+  const from = (page - 1) * size;
   if (!supabase) {
-    return demo.items
+    const all = demo.items
       .filter((i) => i.status === 'approved' || i.status === 'returned')
       .filter((i) => !filter.kind || i.kind === filter.kind)
       .filter((i) => !filter.city || i.city === filter.city)
       .filter((i) => !q || i.title.toLowerCase().includes(q) || i.description.toLowerCase().includes(q))
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map(withOwner);
+    return { items: all.slice(from, from + size), total: all.length };
   }
-  let query = supabase.from('items').select(ITEM_SELECT).in('status', ['approved', 'returned']).order('created_at', { ascending: false }).limit(50);
+  let query = supabase.from('items').select(ITEM_SELECT, { count: 'exact' }).in('status', ['approved', 'returned']).order('created_at', { ascending: false }).range(from, from + size - 1);
   if (filter.kind) query = query.eq('kind', filter.kind);
   if (filter.city) query = query.eq('city', filter.city);
-  if (q) query = query.ilike('title', `%${q}%`);
-  const { data, error } = await query;
+  if (q) {
+    // characters that mean something in a search pattern or in the filter itself are dropped
+    const term = q.replace(/[%_,()\\*"']/g, ' ').trim();
+    if (term) query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);
+  }
+  const { data, error, count } = await query;
   fail(error);
-  return (data ?? []) as Item[];
+  return { items: (data ?? []) as Item[], total: count ?? 0 };
 }
 
 export async function getItem(id: number): Promise<Item | null> {
@@ -224,7 +231,7 @@ export async function deleteItem(itemId: number): Promise<void> {
 /** Admin: every post in any status, newest first. */
 export async function allItems(): Promise<Item[]> {
   if (!supabase) return [...demo.items].sort((a, b) => b.created_at.localeCompare(a.created_at)).map(withOwner);
-  const { data, error } = await supabase.from('items').select(ITEM_SELECT).order('created_at', { ascending: false }).limit(500);
+  const { data, error } = await supabase.from('items').select(ITEM_SELECT).order('created_at', { ascending: false }).limit(2000);
   fail(error);
   return (data ?? []) as Item[];
 }
@@ -547,7 +554,7 @@ export async function setNewPassword(password: string): Promise<void> {
 // ---------- Help requests (Siguria dhe ndihma) ----------
 export async function mySupportRequests(userId: string): Promise<SupportRequest[]> {
   if (!supabase) return demo.supportRequests.filter((r) => r.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const { data, error } = await supabase.from('support_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
+  const { data, error } = await supabase.from('support_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(100);
   if (error && /support_requests/.test(error.message)) throw setupError(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
   fail(error);
   return (data ?? []) as SupportRequest[];
@@ -637,7 +644,7 @@ export async function adminSupportRequests(): Promise<SupportRequest[]> {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((r) => ({ ...r, user: { full_name: demo.profiles.find((p) => p.id === r.user_id)?.full_name ?? '' } }));
   }
-  const { data, error } = await supabase.from('support_requests').select('*, user:profiles(full_name)').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = await supabase.from('support_requests').select('*, user:profiles(full_name)').order('created_at', { ascending: false }).limit(1000);
   if (error && /support_requests/.test(error.message)) throw setupError(t('Mungon tabela support_requests. Ekzekuto migrimin 20261215050000_support.sql në Supabase.'));
   fail(error);
   return (data ?? []) as SupportRequest[];

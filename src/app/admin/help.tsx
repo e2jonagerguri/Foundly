@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AdminPage, EmptyState, Tabs } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
+import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
 import { useQuery } from '@/hooks/use-query';
 import { adminSupportRequests, answerSupportRequest, setSupportStatus } from '@/lib/api';
@@ -28,6 +29,7 @@ export default function AdminHelp() {
   const [tab, setTab] = useState<Tab>('open');
   const all = data ?? [];
   const shown = all.filter((r) => r.status === tab).sort((a, b) => (tab === 'open' ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)));
+  const paged = usePaged(shown, 10, tab);
   const count = (s: Tab) => all.filter((r) => r.status === s).length;
 
   return (
@@ -56,9 +58,10 @@ export default function AdminHelp() {
           />
         </View>
       )}
-      {shown.map((r) => (
+      {paged.items.map((r) => (
         <RequestCard key={r.id} r={r} onDone={reload} />
       ))}
+      <Pager page={paged.page} total={paged.total} size={paged.size} onChange={paged.setPage} />
     </AdminPage>
   );
 }

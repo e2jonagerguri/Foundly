@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { AdminPage, EmptyState, ItemThumb, Panel, Row, SearchBox, Tabs, TrashButton } from '@/components/admin-ui';
 import { Button } from '@/components/button';
+import { Pager, usePaged } from '@/components/pager';
 import { KindTag, Pill, StatusTag } from '@/components/tag';
 import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
@@ -16,7 +17,7 @@ import { colors, font } from '@/theme';
 import { t } from '@/lib/i18n';
 
 type Tab = 'all' | ItemStatus;
-const PAGE = 30;
+const PAGE = 20;
 
 export default function AdminPosts() {
   const { owner, name, status } = useLocalSearchParams<{ owner?: string; name?: string; status?: string }>();
@@ -31,7 +32,6 @@ export default function AdminPosts() {
   }
   const [kind, setKind] = useState<'all' | ItemKind>('all');
   const [q, setQ] = useState('');
-  const [limit, setLimit] = useState(PAGE);
   const { wide } = useLayout();
 
   const reportCount = new Map<number, number>();
@@ -44,6 +44,7 @@ export default function AdminPosts() {
     .filter((i) => !term || [i.title, i.description, i.city, i.owner?.full_name ?? ''].some((t) => t.toLowerCase().includes(term)));
   const count = (s: ItemStatus) => base.filter((i) => i.status === s).length;
   const shown = base.filter((i) => tab === 'all' || i.status === tab);
+  const paged = usePaged(shown, PAGE, `${tab}|${kind}|${q}`);
 
   async function run(action: () => Promise<void>, done: string, undo?: () => Promise<void>) {
     try {
@@ -86,7 +87,7 @@ export default function AdminPosts() {
 
       <View className="gap-3 justify-between" style={wide && { flexDirection: 'row', alignItems: 'center' }}>
         <View style={wide ? { flex: 1, maxWidth: 420 } : undefined}>
-          <SearchBox value={q} onChange={(v) => { setQ(v); setLimit(PAGE); }} placeholder={t('Kërko titull, qytet ose emër')} />
+          <SearchBox value={q} onChange={setQ} placeholder={t('Kërko titull, qytet ose emër')} />
         </View>
         <Tabs
           label={t('Lloji')}
@@ -103,7 +104,7 @@ export default function AdminPosts() {
       <Tabs
         label={t('Gjendja')}
         value={tab}
-        onChange={(t) => { setTab(t); setLimit(PAGE); }}
+        onChange={setTab}
         tabs={[
           { key: 'all', label: t('Të gjitha'), count: base.length },
           { key: 'pending', label: t('Në pritje'), count: count('pending') },
@@ -124,7 +125,7 @@ export default function AdminPosts() {
             text={term || owner || kind !== 'all' ? t('Provo një fjalë tjetër ose hiq filtrat.') : t('Kur dikush poston, postimi shfaqet këtu.')}
           />
         )}
-        {shown.slice(0, limit).map((i) => {
+        {paged.items.map((i) => {
           const n = reportCount.get(i.id) ?? 0;
           return (
             <Row key={i.id} onPress={() => router.push(`/item/${i.id}`)}>
@@ -164,12 +165,8 @@ export default function AdminPosts() {
             </Row>
           );
         })}
-        {shown.length > limit && (
-          <View className="items-center py-4 border-t border-t-ink-6">
-            <Button small variant="secondary" label={`Shfaq edhe ${Math.min(PAGE, shown.length - limit)}`} onPress={() => setLimit((l) => l + PAGE)} />
-          </View>
-        )}
       </Panel>
+      <Pager page={paged.page} total={paged.total} size={PAGE} onChange={paged.setPage} compact={!wide} />
     </AdminPage>
   );
 }

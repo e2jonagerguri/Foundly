@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } fr
 
 import { AdminPage, EmptyState, Panel, Row, SearchBox, Tabs, TrashButton } from '@/components/admin-ui';
 import { Avatar } from '@/components/avatar';
+import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
 import { Pill } from '@/components/tag';
 import { UserForm, type UserFormResult } from '@/components/user-form';
@@ -36,12 +37,13 @@ export default function AdminUsers() {
   const shown = all
     .filter((p) => (filter === 'all' ? true : filter === 'blocked' ? p.is_blocked : p.role === filter))
     .filter((p) => !term || [p.full_name, p.city ?? '', p.email ?? ''].some((t) => t.toLowerCase().includes(term)));
+  const paged = usePaged(shown, 20, `${filter}|${term}`);
 
   async function toggle(p: AdminUser, blocked: boolean) {
     try {
       await setBlocked(p.id, blocked);
       reload();
-      notify(blocked ? `${p.full_name} u bllokua` : `${p.full_name} u zhbllokua`, undefined, 'success', blocked ? { label: t('Zhbëj'), onPress: () => toggle(p, false) } : undefined);
+      notify(blocked ? t('{name} u bllokua', { name: p.full_name }) : t('{name} u zhbllokua', { name: p.full_name }), undefined, 'success', blocked ? { label: t('Zhbëj'), onPress: () => toggle(p, false) } : undefined);
     } catch (e) {
       notify(t('Veprimi dështoi'), (e as Error).message, 'error');
     }
@@ -106,7 +108,7 @@ export default function AdminUsers() {
       <Panel title={`${shown.length} ${shown.length === 1 ? t('përdorues') : t('përdorues')}`}>
         {error && <EmptyState icon={<UserRound size={22} color={colors.lost} />} title={t('Lista nuk u ngarkua')} text={error} />}
         {data && shown.length === 0 && <EmptyState icon={<UserRound size={22} color={colors.primary} />} title={t('Askush nuk përputhet')} text={t('Provo një emër tjetër ose hiq filtrin.')} />}
-        {shown.map((p) => {
+        {paged.items.map((p) => {
           const n = posts.get(p.id) ?? 0;
           const self = p.id === me?.id;
           return (
@@ -152,6 +154,7 @@ export default function AdminUsers() {
           );
         })}
       </Panel>
+      <Pager page={paged.page} total={paged.total} size={paged.size} onChange={paged.setPage} compact={!wide} />
       {form && <UserForm user={form.user} self={form.user?.id === me?.id} onSubmit={save} onClose={() => setForm(null)} />}
     </AdminPage>
   );

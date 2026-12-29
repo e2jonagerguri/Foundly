@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ChevronDown, MapPin, Plus, Search } from 'lucide-react-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,15 +10,17 @@ import { Button } from '@/components/button';
 import { CityPicker } from '@/components/city-picker';
 import { Segmented } from '@/components/form';
 import { ItemCard } from '@/components/item-card';
+import { Pager } from '@/components/pager';
 import { useQuery } from '@/hooks/use-query';
 import { listItems } from '@/lib/api';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
-import type { ItemKind } from '@/lib/types';
+import type { Item, ItemKind } from '@/lib/types';
 import { colors, panel, tint } from '@/theme';
 import { t, useT } from '@/lib/i18n';
 
 type Filter = 'all' | ItemKind;
+const PAGE_SIZE = 24; // divides evenly into 1, 2, 3 or 4 columns
 
 export default function HomeScreen() {
   const { profile } = useAuth();
@@ -29,7 +31,18 @@ export default function HomeScreen() {
   const [q, setQ] = useState('');
   const [focused, setFocused] = useState(false);
 
-  const { data, error, loading } = useQuery(`${kind}|${city}|${q}`, () => listItems({ kind: kind === 'all' ? undefined : kind, city: city ?? undefined, q }));
+  const filterKey = `${kind}|${city}|${q}`;
+  // the page belongs to one filter: a new filter or search starts again at page 1
+  const [paging, setPaging] = useState({ key: filterKey, page: 1 });
+  const page = paging.key === filterKey ? paging.page : 1;
+  const setPage = (p: number) => setPaging({ key: filterKey, page: p });
+  const { data: result, error, loading } = useQuery(`${filterKey}|p${page}`, () => listItems({ kind: kind === 'all' ? undefined : kind, city: city ?? undefined, q }, page, PAGE_SIZE));
+  const data = result?.items;
+  const list = useRef<FlatList<Item>>(null);
+  const goTo = (p: number) => {
+    setPage(p);
+    list.current?.scrollToOffset({ offset: 0, animated: true });
+  };
   const firstName = profile?.full_name.split(' ')[0];
   const { wide, tablet, pad, cols, inner } = useLayout();
   const cardW = Math.floor((inner - 16 * (cols - 1)) / cols);
@@ -59,6 +72,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View className="flex-1 w-full">
         <FlatList
+          ref={list}
           key={`cols-${cols}`}
           numColumns={cols}
           columnWrapperStyle={cols > 1 ? { gap: 16 } : undefined}
@@ -138,6 +152,7 @@ export default function HomeScreen() {
               <ItemCard item={item} onPress={() => router.push(`/item/${item.id}`)} />
             </View>
           )}
+          ListFooterComponent={result ? <View className="mt-5"><Pager page={page} total={result.total} size={PAGE_SIZE} onChange={goTo} compact={!wide && !tablet} /></View> : undefined}
           ListEmptyComponent={
             !loading && !error ? (
               <View className="items-center p-6 gap-1.5" style={styles.empty}>

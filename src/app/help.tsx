@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Ground } from '@/components/brand';
 import { LegalLinks } from '@/components/legal-page';
+import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/form';
 import { BackButton } from '@/components/screen';
@@ -253,6 +254,7 @@ function MeetChecklist({ userId }: { userId: string }) {
 function AskTeam({ userId }: { userId: string }) {
   const t = useT();
   const { data, error, reload } = useQuery(`support|${userId}`, () => mySupportRequests(userId));
+  const paged = usePaged(data, 5);
   const [topic, setTopic] = useState<SupportTopic>('money');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -311,9 +313,10 @@ function AskTeam({ userId }: { userId: string }) {
       {!!data?.length && (
         <View style={{ gap: 10 }}>
           <Text className="text-[14px] font-strong text-text">{t('Kërkesat e mia')}</Text>
-          {data.map((r) => (
+          {paged.items.map((r) => (
             <RequestRow key={r.id} r={r} />
           ))}
+          <Pager page={paged.page} total={paged.total} size={paged.size} onChange={paged.setPage} compact />
         </View>
       )}
     </Card>
