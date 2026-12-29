@@ -4,7 +4,7 @@ import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, type Pr
 
 import { Button } from '@/components/button';
 import { Field } from '@/components/form';
-import { reportItem } from '@/lib/api';
+import { reportItem, trackOther } from '@/lib/api';
 import { t } from '@/lib/i18n';
 import { notify } from '@/lib/notify';
 import { colors, ink } from '@/theme';
@@ -56,6 +56,7 @@ export function ReportDialog({ itemId, reporterId, chatId, person, onClose }: { 
     setError(null);
     try {
       await reportItem(itemId, reporterId, reason!, comment.trim() || undefined, chatId, share, person?.id);
+      if (reason === 'other') trackOther(person ? 'person_reason' : 'report_reason', 'submit', comment);
       notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'), 'success');
       onClose();
     } catch (e) {
@@ -100,6 +101,7 @@ export function ReportDialog({ itemId, reporterId, chatId, person, onClose }: { 
                     role="radio"
                     aria-checked={on}
                     onPress={() => {
+                      if (r.key === 'other' && reason !== 'other') trackOther(person ? 'person_reason' : 'report_reason', 'click');
                       setReason(r.key);
                       setError(null);
                     }}

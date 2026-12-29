@@ -581,6 +581,56 @@ export async function deleteMySupportRequest(id: number): Promise<void> {
   emit();
 }
 
+export type OtherContext = 'category' | 'city' | 'city_filter' | 'report_reason' | 'person_reason' | 'help_topic';
+/**
+ * Saves that someone picked "Tjetër" (a click), or sent a form with it (a submit, with what they typed),
+ * so admins can see which options are missing. Never blocks or fails the person's action.
+ */
+export function trackOther(context: OtherContext, kind: 'click' | 'submit', value?: string | null): void {
+  const v = value?.trim().slice(0, 200) || null;
+  if (!supabase) {
+    demo.otherChoices.push({ context, kind, value: context === 'help_topic' ? null : v, created_at: new Date().toISOString() });
+    return;
+  }
+  void supabase.rpc('log_other_choice', { p_context: context, p_kind: kind, p_value: v }).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
+export type OtherSummary = {
+  totals: { context: OtherContext; clicks: number; submits: number; clicks_30: number; submits_30: number; people: number }[];
+  top: { context: OtherContext; value: string; n: number; last_at: string }[];
+};
+/** Admins: how often "Tjetër" is picked, and what people typed. */
+export async function adminOtherSummary(): Promise<OtherSummary> {
+  if (!supabase) {
+    const rows = demo.otherChoices;
+    const contexts = [...new Set(rows.map((r) => r.context))].sort();
+    const recent = (r: { created_at: string }) => Date.now() - new Date(r.created_at).getTime() < 30 * 864e5;
+    const totals = contexts.map((c) => {
+      const mine = rows.filter((r) => r.context === c);
+      return { context: c, clicks: mine.filter((r) => r.kind === 'click').length, submits: mine.filter((r) => r.kind === 'submit').length, clicks_30: mine.filter((r) => r.kind === 'click' && recent(r)).length, submits_30: mine.filter((r) => r.kind === 'submit' && recent(r)).length, people: 1 };
+    });
+    const top: OtherSummary['top'] = [];
+    contexts.forEach((c) => {
+      const counts = new Map<string, { value: string; n: number; last_at: string }>();
+      rows.filter((r) => r.context === c && r.kind === 'submit' && r.value).forEach((r) => {
+        const k = r.value!.toLowerCase();
+        const e = counts.get(k) ?? { value: r.value!, n: 0, last_at: r.created_at };
+        e.n++;
+        if (r.created_at > e.last_at) e.last_at = r.created_at;
+        counts.set(k, e);
+      });
+      [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 15).forEach((e) => top.push({ context: c, ...e }));
+    });
+    return { totals, top };
+  }
+  const { data, error } = await supabase.rpc('admin_other_summary');
+  fail(error);
+  return (data ?? { totals: [], top: [] }) as OtherSummary;
+}
+
 export async function adminSupportRequests(): Promise<SupportRequest[]> {
   if (!supabase) {
     return [...demo.supportRequests]

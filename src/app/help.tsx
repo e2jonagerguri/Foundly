@@ -32,7 +32,7 @@ import { UserTopNav } from '@/components/top-nav';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
-import { deleteMySupportRequest, myItems, mySupportRequests, sendSupportRequest } from '@/lib/api';
+import { deleteMySupportRequest, myItems, mySupportRequests, sendSupportRequest, trackOther } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -262,6 +262,7 @@ function AskTeam({ userId }: { userId: string }) {
     setBusy(true);
     try {
       await sendSupportRequest(userId, topic, message);
+      if (topic === 'other') trackOther('help_topic', 'submit');
       setMessage('');
       reload();
       notify(t('Mesazhi u dërgua te ekipi'), t('Përgjigjen e sheh këtu, zakonisht brenda një dite.'), 'success');
@@ -276,7 +277,15 @@ function AskTeam({ userId }: { userId: string }) {
     <Card icon={LifeBuoy} title={t('Kërko ndihmë nga ekipi')} sub={t('Na shkruaj për një problem; përgjigja vjen këtu.')}>
       <View className="flex-row flex-wrap gap-2" role="radiogroup" aria-label={t('Tema')}>
         {TOPICS.map((x) => (
-          <Chip key={x.key} label={t(x.label)} selected={topic === x.key} onPress={() => setTopic(x.key)} />
+          <Chip
+            key={x.key}
+            label={t(x.label)}
+            selected={topic === x.key}
+            onPress={() => {
+              if (x.key === 'other' && topic !== 'other') trackOther('help_topic', 'click');
+              setTopic(x.key);
+            }}
+          />
         ))}
       </View>
       <View>

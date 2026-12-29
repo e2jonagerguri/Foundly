@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
 import { ALL_CITIES, CITIES, colors, font, ink, tint } from '@/theme';
+import { trackOther } from '@/lib/api';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -33,7 +34,9 @@ export function CityPicker({
   const other = value && !(CITIES as readonly string[]).includes(value) ? value : null;
   const matches = ALL_CITIES.filter((c) => fold(c).includes(fold(q.trim())));
 
+  const where = allowAll ? 'city_filter' : 'city';
   const pick = (c: string | null) => {
+    if (open && c && !(CITIES as readonly string[]).includes(c)) trackOther(where, 'submit', c); // a municipality chosen from "Tjetër qytet"
     onChange(c);
     setOpen(false);
     setQ('');
@@ -53,7 +56,10 @@ export function CityPicker({
         <Pressable
           role="button"
           aria-expanded={open}
-          onPress={() => setOpen((o) => !o)}
+          onPress={() => {
+            if (!open) trackOther(where, 'click');
+            setOpen((o) => !o);
+          }}
           style={(s: Hover) => [styles.more, open && styles.moreOpen, s.hovered && styles.chipHover]}>
           <Text className="text-[15px] font-strong text-primary">{other ? t('Ndrysho') : t('Tjetër qytet')}</Text>
           <ChevronDown size={16} color={colors.primary} style={open ? { transform: [{ rotate: '180deg' }] } : undefined} />
@@ -71,7 +77,7 @@ export function CityPicker({
               placeholderTextColor={colors.muted}
               autoFocus
               aria-label={t('Kërko komunën')}
-              onSubmitEditing={() => matches[0] && pick(matches[0])}
+              onSubmitEditing={() => (matches[0] ? pick(matches[0]) : q.trim() && trackOther(where, 'submit', `nuk u gjet: ${q.trim()}`))}
               className="flex-1 text-[15px] font-body text-text py-2.5" style={styles.searchInput}
             />
             {!!q && (

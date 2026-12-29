@@ -198,6 +198,7 @@ const PRIVACY_SQ: LegalDoc = {
         'Që të funksionojë shërbimi: llogaria, postimet, bisedat dhe verifikimi.',
         'Për siguri: moderimi, raportimet, mbrojtja nga mashtrimet dhe dalja automatike pas mosaktivitetit.',
         'Për t’iu përgjigjur kërkesave që na dërgon.',
+        'Për ta përmirësuar aplikacionin: kur zgjedh “Tjetër” (kategori, qytet ose arsye raportimi), ruajmë që e zgjodhe dhe tekstin e shkurtër që shkruan, që të shtojmë opsionet që mungojnë. Mesazhet e ndihmës nuk ruhen aty.',
       ],
       p: ['Baza është marrëveshja jote me ne (këto kushte) dhe interesi ynë i ligjshëm për ta mbajtur GjejSendin të sigurt.'],
     },
@@ -285,7 +286,7 @@ const PRIVACY_EN: LegalDoc = {
       list: [
         'To make the service work: accounts, posts, chats and verification.',
         'For safety: moderation, reports, protection from scams and automatic sign-out after inactivity.',
-        'To answer the requests you send us.',
+        'To improve the app: when you choose “Other” (a category, a city or a report reason), we save that you chose it and the short text you write, so we can add the options that are missing. Help messages aren’t saved there.',
       ],
       p: ['The basis is your agreement with us (the terms) and our legitimate interest in keeping Foundly safe.'],
     },

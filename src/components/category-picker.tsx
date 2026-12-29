@@ -21,6 +21,7 @@ import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } fr
 
 import { useLayout } from '@/hooks/use-layout';
 import { CATEGORIES, colors, font, ink } from '@/theme';
+import { trackOther } from '@/lib/api';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -62,7 +63,10 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
               key={c.key}
               role="radio"
               aria-checked={on}
-              onPress={() => onChange(c.key)}
+              onPress={() => {
+                if (c.key === 'tjeter' && !on) trackOther('category', 'click');
+                onChange(c.key);
+              }}
               style={(s: Hover) => [
                 styles.tile,
                 { flexBasis: across === 3 ? '31.5%' : '23.5%' },

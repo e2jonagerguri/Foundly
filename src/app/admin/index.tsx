@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronRight, CircleCheck, Clock, Flag, Inbox, MapPin, Package, ShieldCheck } from 'lucide-react-native';
+import { ChevronRight, CircleCheck, Clock, Flag, Inbox, Lightbulb, MapPin, Package, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
@@ -9,7 +9,8 @@ import { Button } from '@/components/button';
 import { KindTag, Pill, StatusTag } from '@/components/tag';
 import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
-import { allItems, openReports, setItemStatus } from '@/lib/api';
+import { adminOtherSummary, allItems, openReports, setItemStatus } from '@/lib/api';
+import { OTHER_PLACES } from '@/lib/other-places';
 import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
@@ -23,6 +24,7 @@ export default function AdminDashboard() {
   const { profile } = useAuth();
   const items = useQuery('admin-items', allItems);
   const reports = useQuery('reports', openReports);
+  const other = useQuery('admin-other', adminOtherSummary);
   const { wide } = useLayout();
 
   const all = items.data ?? [];
@@ -150,6 +152,26 @@ export default function AdminDashboard() {
             )}
           </Panel>
       </View>
+
+      <Panel title={t('Zgjedhjet “Tjetër”')} right={<LinkText label={t('Shiko të gjitha')} onPress={() => router.push('/admin/other')} />}>
+        {other.data && other.data.top.length === 0 && <EmptyState inline icon={<Lightbulb size={16} color={colors.muted} />} title={t('Ende asgjë')} text={t('Kur dikush zgjedh “Tjetër”, del këtu: ndihmon të vendosësh cilat opsione të shtohen.')} />}
+        {other.data?.top
+          .slice()
+          .sort((a, b) => b.n - a.n)
+          .slice(0, 4)
+          .map((x) => (
+            <Row key={x.context + x.value} onPress={() => router.push('/admin/other')}>
+              <View className="w-10 h-10 rounded-[12px] bg-primary-light items-center justify-center">
+                <Lightbulb size={16} color={colors.primary} />
+              </View>
+              <View className="flex-1 min-w-[160px] gap-[3px]">
+                <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{x.value}</Text>
+                <Text className="font-body text-[13px] text-muted" numberOfLines={1}>{t(OTHER_PLACES.find((p) => p.key === x.context)?.label ?? '')}</Text>
+              </View>
+              <Text className="text-[15px] font-strong text-text">×{x.n}</Text>
+            </Row>
+          ))}
+      </Panel>
     </AdminPage>
   );
 }

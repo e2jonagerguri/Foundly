@@ -15,7 +15,7 @@ import { PhotoPicker } from '@/components/photo-picker';
 import { PageHeader, Screen } from '@/components/screen';
 import { dateToWhen, nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
 import { useLayout } from '@/hooks/use-layout';
-import { createItem, updateItem } from '@/lib/api';
+import { createItem, updateItem, trackOther } from '@/lib/api';
 import { notify } from '@/lib/notify';
 import { KindTag } from '@/components/tag';
 import { useAuth } from '@/lib/auth';
@@ -92,6 +92,7 @@ export function PostForm({ editing }: { editing?: Item }) {
       };
       if (e0) {
         await updateItem(e0.id, input, before.filter((p) => !paths.includes(p)));
+        if (category === 'tjeter' && e0.category !== 'tjeter') trackOther('category', 'submit', title);
         notify(
           e0.status === 'pending' || profile.role === 'admin' ? t('Ndryshimet u ruajtën') : t('Ndryshimet u ruajtën. Postimi kontrollohet sërish.'),
           undefined,
@@ -101,6 +102,7 @@ export function PostForm({ editing }: { editing?: Item }) {
         return;
       }
       await createItem(profile.id, { ...input, kind });
+      if (category === 'tjeter') trackOther('category', 'submit', title);
       reset();
       setSent(true);
     } catch (e) {

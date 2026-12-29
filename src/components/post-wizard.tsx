@@ -14,7 +14,7 @@ import { PhotoPicker } from '@/components/photo-picker';
 import { Screen } from '@/components/screen';
 import { nowWhen, WhenPicker, whenToDate, type WhenValue } from '@/components/when-picker';
 import { useLayout } from '@/hooks/use-layout';
-import { createItem } from '@/lib/api';
+import { createItem, trackOther } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { removePhotos, uploadPhotos, type LocalPhoto } from '@/lib/photos';
@@ -99,6 +99,7 @@ export function PostWizard() {
         verification_question: question.trim() || null,
         hide_personal_details: false,
       });
+      if (category === 'tjeter') trackOther('category', 'submit', title);
       reset();
       setSent(true);
     } catch (e) {

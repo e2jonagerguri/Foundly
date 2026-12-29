@@ -83,7 +83,19 @@ const claims: Claim[] = [{ id: 1, item_id: 7, conversation_id: 3, claimant_id: '
   { id: 2, item_id: 1, conversation_id: 2, claimant_id: 'u-dren', answer: 'Brenda ka një foto të vogël dhe një biletë kinemaje.', answer_where: 'Afër Grand Hotelit, në trotuar', answer_when: 'Dje në mbrëmje, rreth orës 20', status: 'pending', decided_at: null, created_at: ago(14) },
 ];
 
-export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 3 };
+// demo rows for the admin "Tjetër" page
+const otherChoices: { context: 'category' | 'city' | 'city_filter' | 'report_reason' | 'person_reason' | 'help_topic'; kind: 'click' | 'submit'; value: string | null; created_at: string }[] = [
+  ...['Karrocë fëmijësh', 'Karrocë fëmijësh', 'Karrocë fëmijësh', 'Biçikletë', 'Biçikletë', 'Kuletë monedhash', 'Kapele', 'Patina elektrike', 'Patina elektrike'].map((v, i) => ({ context: 'category' as const, kind: 'submit' as const, value: v, created_at: ago(60 * (i + 2)) })),
+  ...Array.from({ length: 14 }, (_, i) => ({ context: 'category' as const, kind: 'click' as const, value: null, created_at: ago(60 * i) })),
+  ...['Hani i Elezit', 'Kaçanik', 'Kaçanik', 'Shtërpcë'].map((v, i) => ({ context: 'city' as const, kind: 'submit' as const, value: v, created_at: ago(90 * (i + 1)) })),
+  ...Array.from({ length: 6 }, (_, i) => ({ context: 'city' as const, kind: 'click' as const, value: null, created_at: ago(80 * i) })),
+  { context: 'report_reason', kind: 'click', value: null, created_at: ago(30) },
+  { context: 'report_reason', kind: 'submit', value: 'Postimi ka numër telefoni në foto', created_at: ago(29) },
+  { context: 'help_topic', kind: 'click', value: null, created_at: ago(200) },
+  { context: 'help_topic', kind: 'submit', value: null, created_at: ago(199) },
+];
+
+export const demo = { profiles, items, reports, conversations, messages, supportRequests, claims, otherChoices, nextItemId: 8, nextConversationId: 4, nextMessageId: 6, nextSupportId: 2, nextClaimId: 3 };
 
 const listeners = new Set<() => void>();
 export function subscribe(fn: () => void) {
