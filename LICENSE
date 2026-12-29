@@ -1,21 +1,37 @@
-The MIT License (MIT)
+GjejSendin / Foundly
+Copyright (c) 2026 Erjona Gerguri. All rights reserved.
 
-Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+This repository and everything in it (source code, database migrations, designs,
+texts, logos, images and other files) are the property of the copyright holder.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may view this code on GitHub. You may NOT, without prior written permission
+from the copyright holder:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  - copy, reproduce or download it to use elsewhere, in whole or in part;
+  - modify it or create derivative works based on it;
+  - publish, distribute, sublicense, sell or rent it;
+  - run it as a website, app or service, including a competing lost-and-found service;
+  - use the names "GjejSendin" or "Foundly", their logos or their look.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Viewing the code does not grant any licence or right to it.
+
+Third-party open-source libraries used by this project (listed in package.json)
+remain under their own licences.
+
+To ask for permission, contact the copyright holder through GitHub:
+https://github.com/e2jonagerguri
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+---
+
+GjejSendin / Foundly
+Të drejtat e autorit (c) 2026 Erjona Gerguri. Të gjitha të drejtat e rezervuara.
+
+Ky kod dhe gjithçka në të (kodi, migrimet e databazës, dizajni, tekstet, logot dhe
+fotot) janë pronë e autores. Mund ta shikoni në GitHub, por pa leje me shkrim nuk
+lejohet ta kopjoni, ta ndryshoni, ta shpërndani, ta shisni, ta përdorni si faqe,
+aplikacion ose shërbim, as të përdorni emrat "GjejSendin" ose "Foundly" dhe logot e tyre.
+Libraritë me burim të hapur që përdor projekti mbeten nën licencat e tyre.

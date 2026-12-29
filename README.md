@@ -75,3 +75,7 @@ supabase/migrations database schema + security rules
 ```
 
 Design: Figma file "Foundly – App Designs".
+
+## License
+
+© 2026 Erjona Gerguri. **All rights reserved.** This code is public to view only: copying, changing, publishing or running it (as a website, app or service) is not allowed without written permission. See [LICENSE](LICENSE).

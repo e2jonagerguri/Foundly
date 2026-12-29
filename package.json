@@ -1,6 +1,7 @@
 {
   "name": "foundly",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/instrument-sans": "^0.4.2",
