@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Siren,
   type LucideIcon,
+  Trash2,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
@@ -31,11 +32,11 @@ import { UserTopNav } from '@/components/top-nav';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
 import { useQuery } from '@/hooks/use-query';
-import { myItems, mySupportRequests, sendSupportRequest } from '@/lib/api';
+import { deleteMySupportRequest, myItems, mySupportRequests, sendSupportRequest } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import { useT } from '@/lib/i18n';
-import { notify } from '@/lib/notify';
+import { confirm, notify } from '@/lib/notify';
 import type { SupportRequest, SupportTopic } from '@/lib/types';
 import { colors, font, ink, panel } from '@/theme';
 
@@ -325,6 +326,29 @@ function RequestRow({ r }: { r: SupportRequest }) {
         <Text className="text-[14px] font-strong text-text">{t(topic)}</Text>
         <Text className="text-[12px] font-strong px-[9px] py-0.5 rounded-[99px] overflow-hidden" style={{ backgroundColor: st.bg, color: st.fg }}>{st.label}</Text>
         <Text className="text-[13px] leading-[18px] font-body text-muted" style={{ marginLeft: 'auto' }}>{timeAgo(r.created_at)}</Text>
+        {r.status !== 'open' && (
+          <Pressable
+            role="button"
+            aria-label={t('Fshi kërkesën')}
+            onPress={() =>
+              confirm(t('Fshi kërkesën?'), t('Kërkesa dhe përgjigja e ekipit fshihen nga lista jote.'), async () => {
+                try {
+                  await deleteMySupportRequest(r.id);
+                  notify(t('Kërkesa u fshi'), undefined, 'success');
+                } catch (e) {
+                  notify(t('Nuk u fshi'), (e as Error).message, 'error');
+                }
+              }, t('Fshi'))
+            }
+            hitSlop={6}
+            style={(s: PressableStateCallbackType & { hovered?: boolean }) => [
+              { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+              s.hovered && { backgroundColor: colors.lostBg },
+              s.pressed && { transform: [{ scale: 0.92 }] },
+            ]}>
+            <Trash2 size={16} color={colors.muted} />
+          </Pressable>
+        )}
       </View>
       <Text className="text-[14px] leading-[20px] font-body text-text">{r.message}</Text>
       {!!r.admin_reply && (

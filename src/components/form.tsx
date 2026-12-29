@@ -1,6 +1,6 @@
-import { Check, Eye, EyeOff } from 'lucide-react-native';
-import { useId, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type TextInputProps } from 'react-native';
+import { ArrowBigUpDash, Check, Eye, EyeOff } from 'lucide-react-native';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType, type TextInputProps } from 'react-native';
 
 import { t } from '@/lib/i18n';
 import { colors, font, ink, panel, radius, tint } from '@/theme';
@@ -14,6 +14,21 @@ type HoverState = PressableStateCallbackType & { hovered?: boolean };
 export function Field({ label, hint, multiline, onFocus, onBlur, style, password, maxLength, ...props }: { label: string; hint?: string; password?: boolean } & TextInputProps) {
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
+  // Caps Lock warning on password fields (keyboards often don't show it). Web only: phones show capitals on their keyboard.
+  const isPassword = !!password || props.secureTextEntry !== undefined;
+  const [caps, setCaps] = useState(false);
+  useEffect(() => {
+    if (!isPassword || !focused || Platform.OS !== 'web') return;
+    const check = (e: KeyboardEvent | MouseEvent) => typeof e.getModifierState === 'function' && setCaps(e.getModifierState('CapsLock'));
+    window.addEventListener('keydown', check);
+    window.addEventListener('keyup', check);
+    window.addEventListener('mousedown', check);
+    return () => {
+      window.removeEventListener('keydown', check);
+      window.removeEventListener('keyup', check);
+      window.removeEventListener('mousedown', check);
+    };
+  }, [isPassword, focused]);
   // the counter appears once the text gets close to the limit
   const used = typeof props.value === 'string' ? props.value.length : 0;
   const near = !!maxLength && used >= maxLength * 0.8;
@@ -59,6 +74,12 @@ export function Field({ label, hint, multiline, onFocus, onBlur, style, password
           </Pressable>
         )}
       </View>
+      {isPassword && caps && focused && (
+        <View className="flex-row items-center gap-1.5" role="alert">
+          <ArrowBigUpDash size={16} color={colors.lost} />
+          <Text className="text-[13px] font-strong text-lost">{t('Caps Lock është i ndezur')}</Text>
+        </View>
+      )}
       {(hint || near) && (
         <View className="flex-row gap-3">
           <Text className="flex-1 text-[13px] font-body text-muted">{hint ?? ''}</Text>

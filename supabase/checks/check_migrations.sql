@@ -1,6 +1,6 @@
 -- Check: which migrations have been run on this database?
 -- Paste into the Supabase SQL Editor as a new query and press Run. It only reads; it changes nothing.
--- Every row should say ✅. A ❌ means that file still needs to be run (in number order).
+-- Every row should say ✅ (16 files). A ❌ means that file still needs to be run (in number order).
 
 with p as (
   select n.nspname as schema, f.proname as name, f.prosrc as src
@@ -24,7 +24,8 @@ checks(nr, query_name, file, ok) as (values
   ('12', 'GDPR',                 '20261215110000_gdpr.sql',              exists (select 1 from p where schema = 'public' and name = 'export_my_data')),
   ('13', 'Security',             '20261215120000_security.sql',          exists (select 1 from p where schema = 'public' and name = 'my_profile') and exists (select 1 from p where schema = 'private' and name = 'is_blocked')),
   ('14', 'Fix photo upload',     '20261215130000_fix_photo_upload.sql',  exists (select 1 from p where schema = 'private' and name = 'my_photo_count')),
-  ('15', 'Post limits',          '20261215140000_post_limits.sql',       exists (select 1 from c where conname = 'items_title_len') and not exists (select 1 from c where conname = 'items_no_document_photos'))
+  ('15', 'Post limits',          '20261215140000_post_limits.sql',       exists (select 1 from c where conname = 'items_title_len') and not exists (select 1 from c where conname = 'items_no_document_photos')),
+  ('16', 'Delete help requests', '20261215150000_delete_help_requests.sql', exists (select 1 from pg_policies where tablename = 'support_requests' and policyname = 'users delete own finished help requests'))
 )
 select nr, query_name, case when ok then '✅ done' else '❌ run this file' end as status, file
 from checks order by nr;

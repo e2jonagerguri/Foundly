@@ -515,6 +515,20 @@ export async function sendSupportRequest(userId: string, topic: SupportTopic, me
   changed(error);
 }
 
+/** The person deletes one of their own help requests once it is answered or closed. */
+export async function deleteMySupportRequest(id: number): Promise<void> {
+  if (!supabase) {
+    const i = demo.supportRequests.findIndex((x) => x.id === id && x.status !== 'open');
+    if (i >= 0) demo.supportRequests.splice(i, 1);
+    emit();
+    return;
+  }
+  const { data, error } = await supabase.from('support_requests').delete().eq('id', id).neq('status', 'open').select('id');
+  fail(error);
+  if (!data?.length) throw new Error(t('Kërkesa nuk u fshi. Kërkesat e hapura nuk mund të fshihen.'));
+  emit();
+}
+
 export async function adminSupportRequests(): Promise<SupportRequest[]> {
   if (!supabase) {
     return [...demo.supportRequests]
