@@ -40,7 +40,7 @@ revoke all on function private.is_blocked() from public, anon;
 grant execute on function private.is_blocked() to authenticated;
 
 -- Photo uploads: own folder, not when blocked (same rule as before, using the helper).
--- (The 60-photos limit is added by 20261215130000_fix_photo_upload.sql.)
+-- (A 60-photos limit was tried in 20261215130000_fix_photo_upload.sql and removed again in 20261215190000_photo_upload_simple.sql.)
 do $$
 begin
   if exists (select 1 from information_schema.tables where table_schema = 'storage' and table_name = 'objects') then
