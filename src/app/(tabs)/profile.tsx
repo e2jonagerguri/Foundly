@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronRight, LayoutDashboard, LogOut, MapPin, MessageSquare, PackageSearch, Pencil, Plus, Settings, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType, Platform } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { Tabs } from '@/components/admin-ui';
@@ -9,8 +9,7 @@ import { Avatar } from '@/components/avatar';
 import { Ground } from '@/components/brand';
 import { Pager, usePaged } from '@/components/pager';
 import { Button } from '@/components/button';
-import { ItemCard } from '@/components/item-card';
-import { OwnerActions } from '@/components/owner-actions';
+import { MyPostCard } from '@/components/my-post-card';
 import { Screen } from '@/components/screen';
 import { useConversations } from '@/hooks/use-conversations';
 import { useLayout } from '@/hooks/use-layout';
@@ -28,7 +27,8 @@ type Tab = 'all' | ItemStatus;
 export default function ProfileScreen() {
   const t = useT();
   const { profile, signOut } = useAuth();
-  const { unread } = useConversations();
+  const { unread, data: convs } = useConversations();
+  const chats = convs ?? [];
   const { wide, tablet } = useLayout();
   const [tab, setTab] = useState<Tab>('all');
   const { data, reload } = useQuery(`mine|${profile?.id}`, () => (profile ? myItems(profile.id) : Promise.resolve([])));
@@ -115,9 +115,9 @@ export default function ProfileScreen() {
       {items.length > 0 && shown.length === 0 && <Text className="text-[14px] font-body text-muted py-2">{t('Asnjë postim në këtë grup.')}</Text>}
       <View className="flex-row flex-wrap gap-3">
         {paged.items.map((i) => (
-          <View key={i.id} className={cn(wide ? 'grow basis-[300px] max-w-full' : 'w-full')}>
-            <ItemCard item={i} showStatus onPress={() => router.push(`/item/${i.id}`)} />
-            <OwnerActions item={i} variant="compact" onChanged={reload} onDeleted={reload} />
+          // two equal columns on wide screens (the last card keeps its width), one on phones
+          <View key={i.id} style={wide ? styles.half : styles.full}>
+            <MyPostCard item={i} chats={chats.filter((c) => c.item_id === i.id)} onChanged={reload} />
           </View>
         ))}
       </View>
@@ -191,6 +191,8 @@ function MenuRow({ icon: Icon, label, sub, onPress, danger, badge }: { icon: Luc
 }
 
 const styles = StyleSheet.create({
+  half: { width: Platform.OS === 'web' ? 'calc(50% - 6px)' : '48.5%', flexGrow: 0, flexShrink: 0 } as object,
+  full: { width: '100%' },
   hero: { borderRadius: 24 },
   heroInner: { flexDirection: 'row', alignItems: 'center', gap: 20, padding: 24 },
   factN: { fontSize: 15, fontFamily: font.medium, color: colors.text },

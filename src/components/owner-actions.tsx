@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Archive, Pencil, RotateCcw, Trash2 } from 'lucide-react-native';
+import { Archive, Pencil, RotateCcw, Trash2, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableStateCallbackType } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
@@ -11,7 +11,7 @@ import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { confirm, notify } from '@/lib/notify';
 import type { Item } from '@/lib/types';
-import { colors } from '@/theme';
+import { colors, ink } from '@/theme';
 
 /**
  * What the owner can do with their own post: edit, close (solved / not needed), reopen, delete.
@@ -51,8 +51,17 @@ export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: 
     }, t('Fshi përgjithmonë'));
 
   const compact = variant === 'compact';
-  const buttons = (
-    <View style={[styles.buttons, compact && styles.buttonsCompact]}>
+  const buttons = compact ? (
+    // inside a card in "Postimet e mia": quiet text buttons, delete on the right
+    <View className="flex-row items-center gap-1">
+      {!shut && <Ghost icon={Pencil} label={t('Ndrysho')} disabled={busy} onPress={() => router.push(`/edit/${item.id}`)} />}
+      {open && <Ghost icon={Archive} label={t('Mbyll')} disabled={busy} onPress={() => setClosing(true)} />}
+      {shut && <Ghost icon={RotateCcw} label={t('Rihap')} disabled={busy} onPress={() => run(() => reopenItem(item.id), t('Postimi u rihap'))} />}
+      <View className="flex-1" />
+      <Ghost icon={Trash2} label={t('Fshi')} danger disabled={busy} onPress={askDelete} />
+    </View>
+  ) : (
+    <View style={styles.buttons}>
       {!shut && (
         <Button small variant="secondary" icon={<Pencil size={15} color={colors.text} />} label={t('Ndrysho')} disabled={busy} onPress={() => router.push(`/edit/${item.id}`)} />
       )}
@@ -116,7 +125,24 @@ export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: 
   );
 }
 
+/** A quiet text button with an icon (used inside cards). */
+function Ghost({ icon: Icon, label, onPress, danger, disabled }: { icon: LucideIcon; label: string; onPress: () => void; danger?: boolean; disabled?: boolean }) {
+  const c = danger ? colors.lost : colors.text;
+  return (
+    <Pressable
+      role="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={(s: PressableStateCallbackType & { hovered?: boolean }) => [styles.ghost, disabled && { opacity: 0.5 }, s.hovered && { backgroundColor: danger ? colors.lostBg : ink(0.05) }, s.pressed && { transform: [{ scale: 0.97 }] }]}>
+      <Icon size={16} color={c} />
+      <Text className="text-[14px] font-strong" style={{ color: c }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  ghost: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 12, borderRadius: 12 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
-  buttonsCompact: { marginTop: 0, paddingTop: 10 },
 });
