@@ -131,7 +131,7 @@ export function UserForm({
                     value={role}
                     onChange={setRole}
                     tabs={[
-                      { key: 'user', label: t('Përdorues') },
+                      { key: 'user', label: t('Përdorues|roli') },
                       { key: 'admin', label: t('Admin') },
                     ]}
                   />

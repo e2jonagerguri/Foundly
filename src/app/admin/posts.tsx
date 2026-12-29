@@ -67,7 +67,7 @@ export default function AdminPosts() {
     confirm(
       t('Fshi postimin përgjithmonë?'),
       t('“{title}” fshihet bashkë me fotot, bisedat dhe raportimet e tij. Kjo nuk kthehet mbrapsht.', { title: i.title }),
-      () => run(() => deleteItem(i.id), 'Postimi u fshi'),
+      () => run(() => deleteItem(i.id), t('Postimi u fshi')),
       t('Fshi përgjithmonë'),
     );
 
@@ -151,8 +151,8 @@ export default function AdminPosts() {
               <View className="flex-row items-center gap-2 ml-auto">
                 {i.status === 'pending' && (
                   <>
-                    <Button small variant="secondary" label={t('Refuzo')} onPress={() => run(() => setItemStatus(i.id, 'rejected'), 'Postimi u refuzua', () => setItemStatus(i.id, 'pending'))} />
-                    <Button small label={t('Mirato')} onPress={() => run(() => setItemStatus(i.id, 'approved'), 'Postimi u miratua', () => setItemStatus(i.id, 'pending'))} />
+                    <Button small variant="secondary" label={t('Refuzo')} onPress={() => run(() => setItemStatus(i.id, 'rejected'), t('Postimi u refuzua'), () => setItemStatus(i.id, 'pending'))} />
+                    <Button small label={t('Mirato')} onPress={() => run(() => setItemStatus(i.id, 'approved'), t('Postimi u miratua'), () => setItemStatus(i.id, 'pending'))} />
                   </>
                 )}
                 {i.status === 'approved' && <Button small variant="secondary" icon={<EyeOff size={15} color={colors.text} />} label={t('Hiq nga publiku')} onPress={() => hide(i)} />}

@@ -30,7 +30,7 @@ export default function MessagesScreen() {
           <MessageSquare size={26} color={colors.primary} />
         </View>
         <Text className="text-[19px] font-strong tracking-[-0.4px] text-text">{t('Ende nuk ke biseda')}</Text>
-        <Text className="text-[15px] leading-[21px] font-body text-text text-center max-w-[360px]">{t('Hap një postim dhe shtyp “Dërgo mesazh”. Kur dikush të shkruan për postimin tënd, biseda del këtu.')}</Text>
+        <Text className="text-[15px] leading-[21px] font-body text-text text-center max-w-[360px]">{t('Kur kërkon një send ose dikush shkruan për postimin tënd, biseda del këtu.')}</Text>
         <Button small variant="secondary" label={t('Shiko postimet')} onPress={() => router.push('/home')} style={{ marginTop: 6, backgroundColor: colors.card }} />
       </View>
     </Ground>

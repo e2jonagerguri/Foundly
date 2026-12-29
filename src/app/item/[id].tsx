@@ -14,8 +14,9 @@ import { BackButton } from '@/components/screen';
 import { KindTag, StatusTag } from '@/components/tag';
 import { describeWhen } from '@/components/when-picker';
 import { useQuery } from '@/hooks/use-query';
-import { closeReportsForItem, deleteItem, getItem, reportItem, setItemStatus, startConversation } from '@/lib/api';
+import { closeReportsForItem, deleteItem, getItem, listConversations, setItemStatus, startConversation } from '@/lib/api';
 import { OwnerActions } from '@/components/owner-actions';
+import { ReportDialog } from '@/components/report-dialog';
 import { useLayout } from '@/hooks/use-layout';
 import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -31,6 +32,10 @@ export default function ItemScreen() {
   const { data: item, loading, reload } = useQuery(`item|${id}`, () => getItem(Number(id)));
   const { wide, tablet, pad } = useLayout();
   const [opening, setOpening] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  // already talking about this post (answers sent or chat open): the button goes back to that chat
+  const chats = useQuery(`my-chats|${profile?.id}`, () => (profile ? listConversations(profile.id) : Promise.resolve([])));
+  const existing = chats.data?.find((x) => x.item_id === Number(id));
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} color={colors.primary} />;
   if (!item) {
@@ -162,7 +167,7 @@ export default function ItemScreen() {
                 />
                 {mine ? null : (
                   <Button
-                    label={!profile ? t('Hyr për të shkruar') : lost ? t('E kam gjetur, kontakto') : t('Është i imi, kërko sendin')}
+                    label={!profile ? t('Hyr për të shkruar') : existing ? t('Shiko bisedën') : lost ? t('E kam gjetur, kontakto') : t('Është i imi, kërko sendin')}
                     style={{ flex: 1 }}
                     loading={opening}
                     onPress={async () => {
@@ -216,25 +221,12 @@ export default function ItemScreen() {
                 <Pressable
                   className="flex-row items-center gap-1.5 self-center p-2"
                   accessibilityRole="button"
-                  onPress={() =>
-                    confirm(
-                      t('Raporto postimin'),
-                      t('Do ta raportosh këtë postim te ekipi i GjejSendin?'),
-                      async () => {
-                        try {
-                          await reportItem(item.id, profile.id, 'Raportuar nga përdoruesi');
-                          notify(t('Faleminderit'), t('Ekipi do ta shqyrtojë raportimin.'));
-                        } catch (e) {
-                          notify(t('Nuk u dërgua'), (e as Error).message);
-                        }
-                      },
-                      t('Raporto'),
-                    )
-                  }>
+                  onPress={() => setReporting(true)}>
                   <Flag size={16} color={colors.muted} />
                   <Text className="font-body text-[14px] text-muted">{t('Raporto postimin')}</Text>
                 </Pressable>
               )}
+              {reporting && profile && <ReportDialog itemId={item.id} reporterId={profile.id} onClose={() => setReporting(false)} />}
             </View>
           </View>
         </ScrollView>

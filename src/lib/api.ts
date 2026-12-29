@@ -15,6 +15,12 @@ function withOwner(item: Item): Item {
   return { ...item, owner: p ? { full_name: p.full_name } : null };
 }
 
+/** After a change was saved: throws on error, else tells every open list or counter to reload (badges, admin numbers…). */
+function changed(error: { message: string } | null) {
+  fail(error);
+  emit();
+}
+
 function fail(error: { message: string } | null) {
   if (error) throw new Error(friendly(error.message));
 }
@@ -66,7 +72,7 @@ export async function createItem(userId: string, input: NewItem): Promise<void> 
     return;
   }
   const { error } = await supabase.from('items').insert({ ...input, owner_id: userId });
-  fail(error);
+  changed(error);
 }
 
 export async function markReturned(itemId: number): Promise<void> {
@@ -87,7 +93,7 @@ export async function updateItem(itemId: number, input: Omit<NewItem, 'kind'>, r
     return;
   }
   const { error } = await supabase.from('items').update(input).eq('id', itemId);
-  fail(error);
+  changed(error);
   if (removedPhotos.length) await removePhotos(removedPhotos).catch(() => undefined);
 }
 
@@ -108,7 +114,7 @@ export async function reportItem(itemId: number, reporterId: string, reason: str
     return;
   }
   const { error } = await supabase.from('reports').insert({ item_id: itemId, reporter_id: reporterId, reason, comment });
-  fail(error);
+  changed(error);
 }
 
 // ---------- Your data (GDPR / Ligji 06/L-082) ----------
@@ -161,7 +167,7 @@ export async function setItemStatus(itemId: number, status: ItemStatus): Promise
   }
   const { error } = await supabase.from('items').update({ status }).eq('id', itemId);
   if (error && /invalid input value for enum/i.test(error.message)) throw setupError(t('Mungon ndryshimi për postimet. Ekzekuto migrimin 20261215100000_my_posts.sql në Supabase.'));
-  fail(error);
+  changed(error);
 }
 
 /** Deletes a post for good: its chats and reports go with it (database cascade), and its photos are removed from storage. */
@@ -174,7 +180,7 @@ export async function deleteItem(itemId: number): Promise<void> {
   }
   const { data: item } = await supabase.from('items').select('photos').eq('id', itemId).maybeSingle();
   const { error } = await supabase.from('items').delete().eq('id', itemId);
-  fail(error);
+  changed(error);
   if (item?.photos?.length) await removePhotos(item.photos).catch(() => undefined); // the post is gone either way
 }
 
@@ -227,7 +233,7 @@ export async function closeReport(reportId: number): Promise<void> {
     return;
   }
   const { error } = await supabase.from('reports').update({ status: 'closed' }).eq('id', reportId);
-  fail(error);
+  changed(error);
 }
 
 /** Closes every open report about one post (after the admin acted on it). */
@@ -240,7 +246,7 @@ export async function closeReportsForItem(itemId: number): Promise<void> {
     return;
   }
   const { error } = await supabase.from('reports').update({ status: 'closed' }).eq('item_id', itemId).eq('status', 'open');
-  fail(error);
+  changed(error);
 }
 
 export async function listProfiles(): Promise<Profile[]> {
@@ -258,7 +264,7 @@ export async function setBlocked(userId: string, blocked: boolean): Promise<void
     return;
   }
   const { error } = await supabase.from('profiles').update({ is_blocked: blocked }).eq('id', userId);
-  fail(error);
+  changed(error);
 }
 
 // ---------- My account (Settings) ----------
@@ -272,7 +278,7 @@ export async function updateMyProfile(id: string, input: { full_name: string; ci
     return;
   }
   const { error } = await supabase.from('profiles').update({ full_name, city: input.city }).eq('id', id);
-  fail(error);
+  changed(error);
 }
 
 export async function myEmail(): Promise<string | null> {
@@ -311,7 +317,7 @@ export async function deleteMyAccount(id: string): Promise<void> {
   }
   const { data, error } = await supabase.rpc('delete_my_account');
   if (error && /delete_my_account/.test(error.message)) throw setupError(t('Mungon funksioni delete_my_account. Ekzekuto migrimin 20261215040000_delete_my_account.sql në Supabase.'));
-  fail(error);
+  changed(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
 }
@@ -369,7 +375,7 @@ export async function submitClaim(conversationId: number, me: string, input: Cla
   }
   const { error } = await supabase.rpc('submit_claim', { conv: conversationId, answer_text: answer, where_text: where, when_text: when });
   if (error && /submit_claim|answer_where|function/i.test(error.message) && /function|column|schema cache/i.test(error.message)) throw setupError(t(CLAIMS_SQL));
-  fail(error);
+  changed(error);
 }
 
 /** Every chat stays closed until the post's owner accepts the answers in it. */
@@ -396,7 +402,7 @@ export async function decideClaim(claimId: number, accept: boolean): Promise<voi
     return;
   }
   const { error } = await supabase.rpc('decide_claim', { claim: claimId, accept });
-  fail(error);
+  changed(error);
 }
 
 /** The answers don't match: which ones, and an optional short note for the sender. */
@@ -417,7 +423,7 @@ export async function rejectClaim(claimId: number, parts: ClaimPart[], note: str
   }
   const { error } = await supabase.rpc('reject_claim', { claim: claimId, parts, note: clean || null });
   if (error && /reject_claim/.test(error.message)) throw setupError(t(CLAIMS_SQL));
-  fail(error);
+  changed(error);
 }
 
 export async function withdrawClaim(claimId: number): Promise<void> {
@@ -428,7 +434,7 @@ export async function withdrawClaim(claimId: number): Promise<void> {
     return;
   }
   const { error } = await supabase.rpc('withdraw_claim', { claim: claimId });
-  fail(error);
+  changed(error);
 }
 
 /** Live: answers arrive or are decided in this chat (or in any of my chats, with null). */
@@ -506,7 +512,7 @@ export async function sendSupportRequest(userId: string, topic: SupportTopic, me
     return;
   }
   const { error } = await supabase.from('support_requests').insert({ user_id: userId, topic, message: body });
-  fail(error);
+  changed(error);
 }
 
 export async function adminSupportRequests(): Promise<SupportRequest[]> {
@@ -531,7 +537,7 @@ export async function answerSupportRequest(id: number, reply: string): Promise<v
     return;
   }
   const { error } = await supabase.from('support_requests').update({ admin_reply: text, status: 'answered' }).eq('id', id);
-  fail(error);
+  changed(error);
 }
 
 export async function setSupportStatus(id: number, status: SupportRequest['status']): Promise<void> {
@@ -542,7 +548,7 @@ export async function setSupportStatus(id: number, status: SupportRequest['statu
     return;
   }
   const { error } = await supabase.from('support_requests').update({ status }).eq('id', id);
-  fail(error);
+  changed(error);
 }
 
 // ---------- Admin: accounts ----------
@@ -593,6 +599,7 @@ export async function adminCreateUser(input: AdminUserInput & { email: string; p
     }
     throw new Error(msg ? friendly(msg) : friendly(error.message));
   }
+  emit();
   if ((data as { warning?: string })?.warning) throw new Error((data as { warning: string }).warning);
 }
 
@@ -604,7 +611,7 @@ export async function adminUpdateUser(id: string, input: AdminUserInput): Promis
     return;
   }
   const { error } = await supabase.rpc('admin_update_user', { target: id, new_name: input.full_name, new_city: input.city ?? '', new_role: input.role });
-  fail(error);
+  changed(error);
 }
 
 /** Deletes the account with everything it posted; then clears its photos from storage. */
@@ -618,7 +625,7 @@ export async function adminDeleteUser(id: string): Promise<void> {
     return;
   }
   const { data, error } = await supabase.rpc('admin_delete_user', { target: id });
-  fail(error);
+  changed(error);
   const paths = (data ?? []) as string[];
   if (paths.length) await removePhotos(paths).catch(() => undefined);
 }
@@ -716,7 +723,7 @@ export async function startConversation(itemId: number, me: string): Promise<num
     return id;
   }
   const { data, error } = await supabase.rpc('start_conversation', { p_item_id: itemId });
-  fail(error);
+  changed(error);
   return data as number;
 }
 

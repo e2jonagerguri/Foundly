@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { StatusTag } from '@/components/tag';
 import { closeItem, deleteItem, markReturned, reopenItem } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { confirm, notify } from '@/lib/notify';
 import type { Item } from '@/lib/types';
@@ -18,6 +19,7 @@ import { colors } from '@/theme';
  */
 export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: { item: Item; variant?: 'panel' | 'compact'; onChanged?: () => void; onDeleted?: () => void }) {
   const t = useT();
+  const admin = useAuth().profile?.role === 'admin'; // an admin's own edits go live straight away
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const lost = item.kind === 'lost';
@@ -64,7 +66,7 @@ export function OwnerActions({ item, variant = 'panel', onChanged, onDeleted }: 
 
   const statusText: Record<Item['status'], string> = {
     pending: t('Pret miratimin e një admini.'),
-    approved: t('Publik. Nëse e ndryshon, kontrollohet sërish para se të duket.'),
+    approved: admin ? t('Publik. Ndryshimet e tua dalin menjëherë.') : t('Publik. Nëse e ndryshon, kontrollohet sërish para se të duket.'),
     rejected: t('Nuk u miratua. Ndryshoje dhe dërgohet sërish për miratim.'),
     returned: lost ? t('Shënuar si i marrë. Nuk shfaqet më te postimet aktive.') : t('Shënuar si i kthyer. Nuk shfaqet më te postimet aktive.'),
     closed: t('E mbylle. Nuk e sheh askush tjetër derisa ta rihapësh.'),

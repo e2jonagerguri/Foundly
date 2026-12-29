@@ -129,8 +129,13 @@ const EN: Record<string, string> = { ...EN_BASE, ...EN_PAGES, ...EN_MORE, ...EN_
 
 export type Lang = 'sq' | 'en';
 
+/**
+ * Albanian text → the reader's language. A key may carry a context after "|" (e.g. "Përdorues|roli")
+ * when one Albanian word needs two English ones; the context is never shown.
+ */
 export function t(text: string, vars?: Record<string, string | number>): string {
-  let out = getPrefs().lang === 'en' ? (EN[text] ?? text) : text;
+  const bare = text.includes('|') ? text.slice(0, text.indexOf('|')) : text;
+  let out = getPrefs().lang === 'en' ? (EN[text] ?? EN[bare] ?? bare) : bare;
   if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
   return out;
 }

@@ -93,7 +93,7 @@ export function PostForm({ editing }: { editing?: Item }) {
       if (e0) {
         await updateItem(e0.id, input, before.filter((p) => !paths.includes(p)));
         notify(
-          e0.status === 'pending' ? t('Ndryshimet u ruajtën') : t('Ndryshimet u ruajtën. Postimi kontrollohet sërish.'),
+          e0.status === 'pending' || profile.role === 'admin' ? t('Ndryshimet u ruajtën') : t('Ndryshimet u ruajtën. Postimi kontrollohet sërish.'),
           undefined,
           'success',
         );

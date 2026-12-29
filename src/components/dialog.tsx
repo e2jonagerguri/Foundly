@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -20,7 +20,7 @@ export function Dialog({
   visual: ReactNode;
   title: string;
   children: ReactNode;
-  primary: { label: string; onPress: () => void; danger?: boolean };
+  primary: { label: string; onPress: () => void; danger?: boolean; disabled?: boolean; loading?: boolean };
   secondary: { label: string; onPress: () => void };
   onDismiss: () => void;
 }) {
@@ -55,17 +55,17 @@ export function Dialog({
           <Text nativeID="dialog-title" className="text-[22px] leading-[28px] font-strong tracking-[-0.5px] text-text text-center">
             {title}
           </Text>
-          <Text className="text-[15px] leading-[22px] font-body text-text text-center max-w-[340px]">{children}</Text>
+          {!isValidElement(children) ? <Text className="text-[15px] leading-[22px] font-body text-text text-center max-w-[340px]">{children}</Text> : <View className="self-stretch gap-3">{children}</View>}
           <View style={[styles.actions, stacked && styles.actionsStacked]}>
             {stacked ? (
               <>
-                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} />
+                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} disabled={primary.disabled} loading={primary.loading} />
                 <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} />
               </>
             ) : (
               <>
                 <Button label={secondary.label} variant="secondary" onPress={secondary.onPress} style={{ flex: 1 }} />
-                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} style={{ flex: 1 }} />
+                <Button label={primary.label} variant={primary.danger ? 'danger' : 'primary'} onPress={primary.onPress} disabled={primary.disabled} loading={primary.loading} style={{ flex: 1 }} />
               </>
             )}
           </View>

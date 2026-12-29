@@ -15,7 +15,7 @@ const app = join(dist, 'app.html');
 const head = [
   '<meta name="description" content="Posto, kërko dhe ndiq sendet e humbura dhe të gjetura në gjithë Kosovën.">',
   '<meta property="og:type" content="website">',
-  '<meta property="og:title" content="Foundly: sende të humbura dhe të gjetura në Kosovë">',
+  '<meta property="og:title" content="GjejSendin: sende të humbura dhe të gjetura në Kosovë">',
   '<meta property="og:description" content="Posto falas një send që ke humbur ose që ke gjetur. Çdo postim kontrollohet para publikimit.">',
   '<meta property="og:image" content="/share.jpg">',
   '<meta name="twitter:card" content="summary_large_image">',
@@ -25,7 +25,7 @@ const head = [
 ].join('');
 let html = readFileSync(app, 'utf8');
 if (!html.includes('og:title')) html = html.replace('</head>', head + '</head>');
-html = html.replace(/<html lang="[^"]*"/, '<html lang="sq" data-type="software"').replace(/<title>[^<]*<\/title>/, '<title>Foundly: sende të humbura dhe të gjetura</title>');
+html = html.replace(/<html lang="[^"]*"/, '<html lang="sq" data-type="software"').replace(/<title>[^<]*<\/title>/, '<title>GjejSendin: sende të humbura dhe të gjetura</title>');
 writeFileSync(app, html);
 for (const name of readdirSync(landing)) {
   if (name.startsWith('.')) continue; // .taste-skill build notes stay out of the site

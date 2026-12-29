@@ -12,6 +12,7 @@ import { timeAgo } from '@/lib/format';
 import { confirm, notify } from '@/lib/notify';
 import type { Report } from '@/lib/types';
 import { colors, panel } from '@/theme';
+import { reportReasonLabel } from '@/components/report-dialog';
 import { t } from '@/lib/i18n';
 
 type Tab = 'open' | 'closed';
@@ -91,7 +92,7 @@ export default function AdminReports() {
                     <View key={r.id} className="flex-row gap-3">
                       <View className="w-2 h-2 rounded-[4px] mt-[7px] bg-lost" />
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Text className="text-[15px] font-strong text-text">{r.reason}</Text>
+                        <Text className="text-[15px] font-strong text-text">{reportReasonLabel(r.reason)}</Text>
                         {!!r.comment && <Text className="text-[14px] leading-[20px] font-body text-text">“{r.comment}”</Text>}
                         <Text className="font-body text-[13px] text-muted">
                           {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
@@ -153,7 +154,7 @@ export default function AdminReports() {
           {closed.data?.map((r) => (
             <Row key={r.id} onPress={r.item ? () => router.push(`/item/${r.item_id}`) : undefined}>
               <View className="flex-1 min-w-[200px] gap-1">
-                <Text className="text-[15px] font-strong text-text">{r.reason}</Text>
+                <Text className="text-[15px] font-strong text-text">{reportReasonLabel(r.reason)}</Text>
                 <Text className="font-body text-[13px] text-muted">
                   “{r.item?.title ?? t('Postim i fshirë')}” · {t('nga {name}', { name: r.reporter?.full_name ?? t('një përdorues') })} · {timeAgo(r.created_at)}
                 </Text>

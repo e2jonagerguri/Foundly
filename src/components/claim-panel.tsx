@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Check, CircleCheck, Clock, KeyRound, LifeBuoy, Lock, PartyPopper, RotateCcw, Send, X } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type PressableStateCallbackType } from 'react-native';
 
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/button';
@@ -141,6 +141,10 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
   const [when, setWhen] = useState('');
   // the post's owner: "doesn't match" picker
   const [rejecting, setRejecting] = useState(false);
+  // marking wrong answers happens on the answers above the buttons: bring them into view (short screens)
+  useEffect(() => {
+    if (rejecting && Platform.OS === 'web') document.getElementById('claim-review')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [rejecting]);
   const [wrong, setWrong] = useState<ClaimPart[]>([]);
   const [note, setNote] = useState('');
 
@@ -180,6 +184,7 @@ export function ClaimSteps({ c, me, s }: { c: ConversationSummary; me: string; s
       };
       return (
         <Card tone="neutral" icon={<KeyRound size={18} color={colors.primary} />} title={t('{name} dërgoi përgjigjet', { name: other })} sub={timeAgo(latest.created_at)}>
+          <View nativeID="claim-review" />
           <Answers claim={latest} labels={labels} marked={rejecting ? wrong : undefined} onToggle={rejecting ? toggle : undefined} />
           {!rejecting ? (
             <>

@@ -79,7 +79,7 @@ export function PhotoPicker({ value, onChange, warning }: { value: LocalPhoto[];
                   <Text className="text-[12px] font-strong text-text">{t('Mbulo')}</Text>
                 </Pressable>
               ))}
-            <Pressable role="button" aria-label={`Hiq foton ${i + 1}`} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: ink(0.85) }]}>
+            <Pressable role="button" aria-label={t('Hiq foton {n}', { n: i + 1 })} onPress={() => remove(i)} style={(s: Hover) => [styles.remove, s.hovered && { backgroundColor: ink(0.85) }]}>
               <X size={16} color="#FFFFFF" />
             </Pressable>
           </View>

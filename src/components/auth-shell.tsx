@@ -56,7 +56,7 @@ export function AuthShell({ title, subtitle, children, below, keepForm }: { titl
         <Button label={`Vazhdo si ${first}`} icon={<ArrowRight size={18} color={colors.onPrimary} />} onPress={() => router.replace('/')} style={{ alignSelf: 'stretch', marginTop: 8 }} />
         <View className="flex-row items-center gap-2.5 self-stretch my-0.5" aria-hidden>
           <View className="flex-1 h-px bg-ink-10" />
-          <Text className="text-[13px] font-body text-muted">ose</Text>
+          <Text className="text-[13px] font-body text-muted">{t('ose')}</Text>
           <View className="flex-1 h-px bg-ink-10" />
         </View>
         <Pressable role="button" onPress={() => signOut()} style={(st: PressableStateCallbackType & { hovered?: boolean }) => [styles.leave, st.hovered && { backgroundColor: colors.lostBg }]}>

@@ -22,6 +22,10 @@ function apply() {
     theme === 'system' ? `${light}@media (prefers-color-scheme: dark){${dark}}` : theme === 'dark' ? dark : light;
   el.textContent += 'html,body{background:var(--fx-bg)}';
   document.documentElement.dataset.theme = theme;
+  // the tab title and page language follow the app language (GjejSendin in Albanian, Foundly in English)
+  const lang = getPrefs().lang;
+  document.documentElement.lang = lang;
+  document.title = lang === 'en' ? 'Foundly: lost and found items in Kosovo' : 'GjejSendin: sende të humbura dhe të gjetura';
 }
 
 if (Platform.OS === 'web' && typeof document !== 'undefined') {

@@ -204,7 +204,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
             </View>
           }
           title={t('Mirë se u ktheve, {name}', { name: first })}
-          primary={{ label: `Vazhdo si ${first}`, onPress: stay }}
+          primary={{ label: t('Vazhdo si {name}', { name: first }), onPress: stay }}
           secondary={{ label: t('Nuk jam unë, dil'), onPress: leave }}
           onDismiss={stay}>
           {t('Je ende i kyçur në këtë pajisje. Nëse kompjuteri është i përbashkët, dil nga llogaria.')}
@@ -217,7 +217,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
           primary={{ label: t('Qëndro i kyçur'), onPress: stay }}
           secondary={{ label: t('Dil tani'), onPress: expire }}
           onDismiss={stay}>
-          Për sigurinë e llogarisë, dalim automatikisht pas {IDLE_MINUTES} minutash pa aktivitet.
+          {t('Për sigurinë e llogarisë, dalim automatikisht pas {n} minutash pa aktivitet.', { n: IDLE_MINUTES })}
         </Dialog>
       )}
     </View>

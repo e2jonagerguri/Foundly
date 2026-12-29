@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { formatDate, timeAgo } from '@/lib/format';
 import { notify } from '@/lib/notify';
 import { colors, ink, panel } from '@/theme';
+import { reportReasonLabel } from '@/components/report-dialog';
 import { t } from '@/lib/i18n';
 
 type Hover = PressableStateCallbackType & { hovered?: boolean };
@@ -53,7 +54,7 @@ export default function AdminDashboard() {
     <AdminPage
       title={t('Përshëndetje, {name}', { name: first })}
       subtitle={`${formatDate(new Date().toISOString()).split(',')[0]} · ${
-        !loaded ? '…' : todo === 0 ? t('Gjithçka është në rregull, asgjë nuk pret ty.') : t('{n} gjëra presin vendimin tënd.', { n: todo })
+        !loaded ? '…' : todo === 0 ? t('Gjithçka është në rregull, asgjë nuk pret ty.') : todo === 1 ? t('1 gjë pret vendimin tënd.') : t('{n} gjëra presin vendimin tënd.', { n: todo })
       }`}>
       <View className={cn('flex-row overflow-hidden', !wide && 'flex-wrap')} style={styles.strip}>
         <Stat first compact={!wide} value={loaded ? pending.length : undefined} label={t('Në pritje')} hint={t('presin miratimin')} icon={<Clock size={18} color={pending.length ? colors.text : colors.muted} />} bg={colors.bg} alert={pending.length > 0} onPress={() => router.push({ pathname: '/admin/posts', params: { status: 'pending' } })} />
@@ -104,7 +105,7 @@ export default function AdminDashboard() {
                   <Flag size={16} color={colors.lost} />
                 </View>
                 <View className="flex-1 min-w-[160px] gap-[3px]">
-                  <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{r.reason}</Text>
+                  <Text className="text-[15px] font-strong text-text" numberOfLines={1}>{reportReasonLabel(r.reason)}</Text>
                   <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
                     “{r.item?.title ?? t('Postim i fshirë')}” · {timeAgo(r.created_at)}
                   </Text>

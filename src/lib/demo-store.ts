@@ -40,8 +40,8 @@ const items: Item[] = [
 ];
 
 const reports: Report[] = [
-  { id: 1, item_id: 6, reporter_id: 'u-liridona', reason: 'Kërkon para para kthimit', comment: 'Më kërkoi 50€ në mesazh para se të ma tregonte telefonin.', status: 'open', created_at: ago(170) },
-  { id: 2, item_id: 6, reporter_id: 'u-dren', reason: 'Kërkon para para kthimit', comment: 'I njëjti person ka bërë të njëjtën gjë edhe me një postim tjetër.', status: 'open', created_at: ago(125) },
+  { id: 1, item_id: 6, reporter_id: 'u-liridona', reason: 'money', comment: 'Më kërkoi 50€ në mesazh para se të ma tregonte telefonin.', status: 'open', created_at: ago(170) },
+  { id: 2, item_id: 6, reporter_id: 'u-dren', reason: 'money', comment: 'I njëjti person ka bërë të njëjtën gjë edhe me një postim tjetër.', status: 'open', created_at: ago(125) },
 ];
 
 // Two sample chats for Arta: she writes to Blerim about his found keys, and Dren writes about her lost wallet.

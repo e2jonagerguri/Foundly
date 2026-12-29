@@ -121,8 +121,8 @@ export default function AdminUsers() {
                 </View>
                 {!!p.email && <Text className="text-[14px] font-body text-text" numberOfLines={1}>{p.email}</Text>}
                 <Text className="font-body text-[13px] text-muted" numberOfLines={1}>
-                  {p.city ?? t('Pa qytet')} · u regjistrua {formatDate(p.created_at).split(',')[0]}
-                  {p.last_sign_in_at ? ` · hyri ${timeAgo(p.last_sign_in_at)}` : ''}
+                  {p.city ?? t('Pa qytet')} · {t('u regjistrua {date}', { date: formatDate(p.created_at).split(',')[0] })}
+                  {p.last_sign_in_at ? ` · ${t('hyri {when}', { when: timeAgo(p.last_sign_in_at) })}` : ''}
                 </Text>
               </View>
               <View className="flex-row items-center gap-2 ml-auto">

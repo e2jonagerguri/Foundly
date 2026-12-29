@@ -23,7 +23,7 @@ import { EmojiPanel } from '@/components/emoji-panel';
 import { Ticks } from '@/components/ticks';
 import { TypingDots } from '@/components/typing-dots';
 import { BackButton } from '@/components/screen';
-import { KindTag } from '@/components/tag';
+import { KindTag, StatusTag } from '@/components/tag';
 import { useQuery } from '@/hooks/use-query';
 import { getConversation, listMessages, markRead, sendMessage, tickState, typingChannel, watchConversation, watchMessages } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -155,6 +155,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           </Text>
           <Pressable role="link" onPress={() => router.push(`/item/${c.item_id}`)} className="flex-row items-center gap-1.5 self-start max-w-full">
             {c.item_kind && <KindTag kind={c.item_kind} />}
+            {claim.item && claim.item.status !== 'approved' && <StatusTag status={claim.item.status} />}
             <Text className="shrink text-[14px] font-body text-text underline" style={styles.itemTitle} numberOfLines={1}>
               {c.item_title}
             </Text>
@@ -179,7 +180,7 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
                 : t('Mos kërko dhe mos dërgo para. Takohuni në një vend publik ose te policia.')}
           </Text>
         </View>
-        {all.length === 0 && !claim.locked && <Text className="text-center text-[15px] font-body text-text mt-6">Shkruaj mesazhin e parë për “{c.item_title}”.</Text>}
+        {all.length === 0 && !claim.locked && <Text className="text-center text-[15px] font-body text-text mt-6">{t('Shkruaj mesazhin e parë për “{title}”.', { title: c.item_title })}</Text>}
         {all.map((m, i) => {
           const mine = m.sender_id === me;
           const prev = all[i - 1];
@@ -205,12 +206,12 @@ export function ChatThread({ conversationId, showBack = true }: { conversationId
           <View className="flex-row justify-start" aria-live="polite">
             <View style={[styles.bubble, styles.bubbleTheirs, styles.typingBubble]}>
               <TypingDots />
-              <Text className="text-[14px] font-body text-muted">{c.other_name.split(' ')[0]} po shkruan…</Text>
+              <Text className="text-[14px] font-body text-muted">{t('{name} po shkruan…', { name: c.other_name.split(' ')[0] })}</Text>
             </View>
           </View>
         )}
         {claim.locked && <ClaimSteps c={c} me={me} s={claim} />}
-        {!claim.locked && !all.some((m) => m.sender_id === me) && (
+        {!claim.locked && all.length === 0 && (
           <View className="gap-2 mt-2">
             <Text className="text-[13px] font-strong text-muted">{t('Fillo me një pyetje')}</Text>
             <View className="flex-row flex-wrap gap-2">
