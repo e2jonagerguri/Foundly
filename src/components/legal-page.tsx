@@ -132,16 +132,18 @@ export function LegalPage({ kind }: { kind: Kind }) {
   );
 }
 
-/** Small "Kushtet e përdorimit · Privatësia" links for page footers. */
+/** Small "Rreth nesh · Kushtet e përdorimit · Privatësia" links for page footers. */
 export function LegalLinks({ center }: { center?: boolean }) {
   const t = useT();
-  const link = (k: Kind, label: string) => (
+  const link = (k: Kind | 'about', label: string) => (
     <Pressable role="link" onPress={() => router.push(`/${k}`)} style={(s: Hover) => [s.hovered && { opacity: 0.7 }]}>
       <Text className="text-[13px] font-strong text-muted underline">{label}</Text>
     </Pressable>
   );
   return (
     <View className="flex-row items-center gap-2 flex-wrap" style={center && { justifyContent: 'center' }}>
+      {link('about', t('Rreth nesh'))}
+      <Text className="text-[13px] text-muted">·</Text>
       {link('terms', t('Kushtet e përdorimit'))}
       <Text className="text-[13px] text-muted">·</Text>
       {link('privacy', t('Privatësia'))}

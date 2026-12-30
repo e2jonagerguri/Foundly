@@ -1,5 +1,6 @@
 /** English for posting, the post page, chat, sign-in and the admin panel (keys are the Albanian texts). */
 export const EN_PAGES: Record<string, string> = {
+  'Rreth nesh': 'About',
   // session
   'A je ende këtu?': 'Are you still there?',
   Dil: 'Sign out',

@@ -213,6 +213,7 @@
     '© 2026 GjejSendin': '© 2026 Foundly',
     'Kushtet e përdorimit': 'Terms of use',
     'Privatësia': 'Privacy',
+    'Rreth nesh': 'About',
     'Dokumente ligjore': 'Legal documents',
     'Ndihmë': 'Help',
     // attributes
